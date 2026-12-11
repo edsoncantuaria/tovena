@@ -135,7 +135,15 @@
   justify-content: space-between;
   gap: var(--e2);
   margin-top: 10px;
-  flex-wrap: wrap;
+}
+.ima-lead .pe .btn {
+  min-height: 36px;
+  padding: 4px 8px;
+  font-size: var(--micro);
+  white-space: nowrap;
+}
+.ima-lead .pe .pe-perdida {
+  color: var(--falha);
 }
 
 /* Bolhas e fonte (landing e conversas) */

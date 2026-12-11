@@ -15,7 +15,7 @@ const WIDTHS = [
 
 const SCREENS = [
   { name: 'landing', path: '/', auth: false },
-  { name: 'painel', path: '/painel', auth: true },
+  { name: 'funil', path: '/painel', auth: true },
   { name: 'conversas', path: '/conversas', auth: true },
   { name: 'cobranca', path: '/cobranca', auth: true },
 ];

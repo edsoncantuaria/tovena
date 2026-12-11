@@ -133,7 +133,12 @@ export function FunnelPage({
             aria-label={t(locale, 'funnel.search')}
           />
           {query && (
-            <button type="button" className="limpa" onClick={() => setQuery('')} aria-label="Limpar busca">
+            <button
+              type="button"
+              className="limpa"
+              onClick={() => setQuery('')}
+              aria-label="Limpar busca"
+            >
               ×
             </button>
           )}
@@ -229,7 +234,6 @@ export function FunnelPage({
                       <button
                         type="button"
                         className="btn btn-fantasma"
-                        style={{ minHeight: 36, padding: '4px 8px', fontSize: 'var(--micro)' }}
                         onClick={() => navigate(`/conversas?lead=${lead.id}`)}
                       >
                         Abrir fio
@@ -238,7 +242,6 @@ export function FunnelPage({
                         <button
                           type="button"
                           className="btn btn-contorno"
-                          style={{ minHeight: 36, padding: '4px 10px', fontSize: 'var(--micro)' }}
                           onClick={() => void moveLead(lead, nextStageOf(lead.stage))}
                         >
                           Avançar →
@@ -247,8 +250,7 @@ export function FunnelPage({
                       {lead.stage !== 'perdida' && (
                         <button
                           type="button"
-                          className="btn btn-fantasma"
-                          style={{ minHeight: 36, padding: '4px 8px', fontSize: 'var(--micro)', color: 'var(--falha)' }}
+                          className="btn btn-fantasma pe-perdida"
                           onClick={() => void moveLead(lead, 'perdida')}
                         >
                           Perdida
@@ -266,7 +268,9 @@ export function FunnelPage({
       {filtered.length === 0 && (
         <div className="ima" style={{ padding: 32, textAlign: 'center', marginTop: 16 }}>
           <strong>Nenhum lead encontrado</strong>
-          <p style={{ color: 'var(--tinta-2)' }}>Limpe a busca ou os filtros para ver todo o quadro.</p>
+          <p style={{ color: 'var(--tinta-2)' }}>
+            Limpe a busca ou os filtros para ver todo o quadro.
+          </p>
           <button
             type="button"
             className="btn btn-contorno"
@@ -295,7 +299,11 @@ export function FunnelPage({
           </div>
           <div className="campo">
             <label htmlFor="novo-lead-canal">Canal de origem</label>
-            <select id="novo-lead-canal" value={newChannel} onChange={(e) => setNewChannel(e.target.value)}>
+            <select
+              id="novo-lead-canal"
+              value={newChannel}
+              onChange={(e) => setNewChannel(e.target.value)}
+            >
               <option value="whatsapp">WhatsApp</option>
               <option value="widget">Widget do site</option>
               <option value="instagram">Instagram</option>
@@ -322,9 +330,17 @@ export function FunnelPage({
               placeholder="O que o lead procura?"
             />
           </div>
-          {formError && <div className="erro-campo" role="alert">{formError}</div>}
+          {formError && (
+            <div className="erro-campo" role="alert">
+              {formError}
+            </div>
+          )}
           <div className="dialog-acoes">
-            <button type="button" className="btn btn-fantasma" onClick={() => setShowNewModal(false)}>
+            <button
+              type="button"
+              className="btn btn-fantasma"
+              onClick={() => setShowNewModal(false)}
+            >
               Cancelar
             </button>
             <button type="submit" className="btn btn-primario">
@@ -340,10 +356,15 @@ export function FunnelPage({
         onClose={() => setPendingLostLead(null)}
       >
         <p>
-          <strong>{pendingLostLead?.name}</strong> sai do fluxo ativo de vendas. O histórico continua guardado e pode ser reaberto quando quiser.
+          <strong>{pendingLostLead?.name}</strong> sai do fluxo ativo de vendas. O histórico
+          continua guardado e pode ser reaberto quando quiser.
         </p>
         <div className="dialog-acoes">
-          <button type="button" className="btn btn-fantasma" onClick={() => setPendingLostLead(null)}>
+          <button
+            type="button"
+            className="btn btn-fantasma"
+            onClick={() => setPendingLostLead(null)}
+          >
             Manter no quadro
           </button>
           <button

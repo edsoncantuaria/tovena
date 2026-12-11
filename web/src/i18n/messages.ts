@@ -50,7 +50,7 @@ export const MESSAGES: Record<Locale, Record<string, string>> = {
     'hero.cta.primary': 'Criar conta',
     'hero.cta.secondary': 'Entrar no painel',
     'funnel.title': 'Funil',
-    'funnel.search': 'Buscar lead no quadro (nome ou canal)',
+    'funnel.search': 'Buscar por nome ou canal',
     'funnel.newLead': 'Novo lead',
     'funnel.needsHuman': 'Precisa de humano',
     'funnel.leadsCount': 'leads no quadro',
