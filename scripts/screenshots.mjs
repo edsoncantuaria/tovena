@@ -57,7 +57,8 @@ const server = spawn(
     '--var',
     `APP_URL:${BASE}`,
   ],
-  { stdio: 'ignore' },
+  // grupo próprio: encerrar só o npx deixaria wrangler/workerd ocupando a porta
+  { stdio: 'ignore', detached: true },
 );
 
 try {
@@ -100,6 +101,11 @@ try {
           throw new Error(`Forbidden placeholder text found on ${screen.name} at ${vp.width}px`);
         }
         await page.screenshot({ path: `capturas/${screen.name}-${vp.width}.png` });
+        if (screen.name === 'conversas' && vp.width < 960) {
+          await page.locator('.ima-conversa').first().click();
+          await page.waitForLoadState('networkidle');
+          await page.screenshot({ path: `capturas/conversa-aberta-${vp.width}.png` });
+        }
       }
       await context.close();
     }
@@ -107,5 +113,5 @@ try {
     await browser.close();
   }
 } finally {
-  server.kill('SIGTERM');
+  process.kill(-server.pid, 'SIGTERM');
 }
