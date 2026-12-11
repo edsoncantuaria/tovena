@@ -1,6 +1,6 @@
 import { getPlatformProxy } from 'wrangler';
-import { createDb } from '../src/db/client.js';
-import { seedDemo } from '../src/seed/demo.js';
+import { createDb } from '../../src/db/client.js';
+import { seedDemo } from './seed-demo.js';
 
 const proxy = await getPlatformProxy<{ DB: D1Database }>({
   configPath: 'wrangler.toml',

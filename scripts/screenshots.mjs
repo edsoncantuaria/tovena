@@ -39,7 +39,7 @@ execFileSync('npx', ['wrangler', 'd1', 'migrations', 'apply', 'pronto-db', '--lo
   stdio: ['ignore', 'inherit', 'inherit'],
   env: { ...process.env, CI: '1' },
 });
-execFileSync('npx', ['tsx', 'scripts/seed-demo.ts'], {
+execFileSync('npx', ['tsx', 'tests/support/seed-demo-cli.ts'], {
   stdio: 'inherit',
   env: { ...process.env, PRONTO_PERSIST_TO: `${process.cwd()}/${PERSIST_DIR}/v3` },
 });
@@ -56,8 +56,6 @@ const server = spawn(
     PERSIST_DIR,
     '--var',
     `APP_URL:${BASE}`,
-    '--var',
-    'AI_STUB:1',
   ],
   { stdio: 'ignore' },
 );

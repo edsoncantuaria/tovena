@@ -23,7 +23,7 @@ export interface LlmProvider {
 const OPENROUTER_URL = 'https://openrouter.ai/api/v1/chat/completions';
 
 export function createOpenRouterProvider(env: Env): LlmProvider | null {
-  if (!env.OPENROUTER_API_KEY || env.AI_STUB === '1') return null;
+  if (!env.OPENROUTER_API_KEY) return null;
   const apiKey = env.OPENROUTER_API_KEY;
   const primaryModel = env.OPENROUTER_MODEL || 'deepseek/deepseek-v4.1-flash-1017';
   const fallbackModel = env.OPENROUTER_FALLBACK_MODEL || 'inclusionai/ling-3.0-flash';
