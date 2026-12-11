@@ -1,0 +1,8 @@
+{
+  "name": "Pronto — demonstração",
+  "short_name": "Pronto",
+  "background_color": "#F5F6F3",
+  "theme_color": "#F5F6F3",
+  "display": "browser",
+  "icons": [{ "src": "favicon.svg", "sizes": "any", "type": "image/svg+xml" }]
+}
