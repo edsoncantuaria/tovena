@@ -1,0 +1,185 @@
+import { Hono } from 'hono';
+import { eq } from 'drizzle-orm';
+import { createDb } from '../db/client.js';
+import { tenants } from '../db/schema.js';
+import type { Env } from '../env.js';
+import { createOpenRouterProvider } from '../agent/provider.js';
+import { processInboundMessage } from '../channels/inbound.js';
+import { classifyInstagramDm } from '../channels/instagram.js';
+import { verifyHeaderSecret, verifyMetaSignature, verifyStripeSignature } from '../channels/verify.js';
+import { recordWebhookIdempotent } from '../billing/service.js';
+import { defaultLimiter, RATE_LIMITS } from '../lib/rate-limit.js';
+
+export const webhookRoutes = new Hono<{ Bindings: Env }>();
+
+webhookRoutes.use('*', async (c, next) => {
+  const ip = c.req.header('cf-connecting-ip') ?? c.req.header('x-forwarded-for') ?? 'local';
+  const limit = defaultLimiter.check(`webhook:${ip}`, RATE_LIMITS.webhook);
+  if (!limit.allowed) return c.json({ error: 'Rate limit exceeded.' }, 429);
+  await next();
+});
+
+webhookRoutes.post('/waha/:slug', async (c) => {
+  const secretOk = verifyHeaderSecret(c.req.header('x-waha-secret'), c.env.WAHA_WEBHOOK_SECRET);
+  if (!secretOk) return c.json({ error: 'Invalid WAHA signature.' }, 401);
+
+  const slug = c.req.param('slug');
+  const body = (await c.req.json().catch(() => null)) as {
+    payload?: { from?: string; body?: string; _data?: { notifyName?: string } };
+  } | null;
+  const text = body?.payload?.body?.trim() ?? '';
+  const from = body?.payload?.from?.trim() ?? '';
+  if (!text || !from) return c.json({ ignored: true });
+
+  const db = createDb(c.env.DB);
+  const tenant = await db.select().from(tenants).where(eq(tenants.slug, slug)).get();
+  if (!tenant) return c.json({ error: 'Tenant not found.' }, 404);
+
+  const outcome = await processInboundMessage(
+    db,
+    {
+      tenantId: tenant.id,
+      channel: 'whatsapp',
+      senderName: body?.payload?._data?.notifyName ?? from,
+      senderContact: from,
+      text,
+    },
+    createOpenRouterProvider(c.env),
+  );
+  return c.json({ ok: true, leadId: outcome.leadId, reply: outcome.turn?.reply ?? null });
+});
+
+webhookRoutes.post('/meta/:slug', async (c) => {
+  const rawBody = await c.req.text();
+  const sigOk = await verifyMetaSignature(rawBody, c.req.header('x-hub-signature-256'), c.env.META_APP_SECRET);
+  if (!sigOk) return c.json({ error: 'Invalid Meta signature.' }, 401);
+
+  const slug = c.req.param('slug');
+  const parsed = JSON.parse(rawBody) as {
+    entry?: Array<{
+      changes?: Array<{
+        value?: {
+          contacts?: Array<{ profile?: { name?: string } }>;
+          messages?: Array<{ from?: string; text?: { body?: string } }>;
+        };
+      }>;
+    }>;
+  };
+  const msg = parsed.entry?.[0]?.changes?.[0]?.value?.messages?.[0];
+  const senderName = parsed.entry?.[0]?.changes?.[0]?.value?.contacts?.[0]?.profile?.name ?? msg?.from ?? 'WhatsApp';
+  if (!msg?.from || !msg.text?.body) return c.json({ ignored: true });
+
+  const db = createDb(c.env.DB);
+  const tenant = await db.select().from(tenants).where(eq(tenants.slug, slug)).get();
+  if (!tenant) return c.json({ error: 'Tenant not found.' }, 404);
+
+  const outcome = await processInboundMessage(
+    db,
+    {
+      tenantId: tenant.id,
+      channel: 'whatsapp',
+      senderName,
+      senderContact: msg.from,
+      text: msg.text.body,
+    },
+    createOpenRouterProvider(c.env),
+  );
+  return c.json({ ok: true, leadId: outcome.leadId, reply: outcome.turn?.reply ?? null });
+});
+
+webhookRoutes.post('/telegram/:slug', async (c) => {
+  const secretOk = verifyHeaderSecret(
+    c.req.header('x-telegram-bot-api-secret-token'),
+    c.env.TELEGRAM_WEBHOOK_SECRET,
+  );
+  if (!secretOk) return c.json({ error: 'Invalid Telegram secret token.' }, 401);
+
+  const slug = c.req.param('slug');
+  const body = (await c.req.json().catch(() => null)) as {
+    message?: { chat?: { id?: number }; from?: { first_name?: string; username?: string }; text?: string };
+  } | null;
+  const text = body?.message?.text?.trim() ?? '';
+  const chatId = body?.message?.chat?.id;
+  if (!text || chatId === undefined) return c.json({ ignored: true });
+
+  const db = createDb(c.env.DB);
+  const tenant = await db.select().from(tenants).where(eq(tenants.slug, slug)).get();
+  if (!tenant) return c.json({ error: 'Tenant not found.' }, 404);
+
+  const outcome = await processInboundMessage(
+    db,
+    {
+      tenantId: tenant.id,
+      channel: 'telegram',
+      senderName: body?.message?.from?.first_name ?? body?.message?.from?.username ?? `tg_${chatId}`,
+      senderContact: `tg:${chatId}`,
+      text,
+    },
+    createOpenRouterProvider(c.env),
+  );
+  return c.json({ ok: true, leadId: outcome.leadId, reply: outcome.turn?.reply ?? null });
+});
+
+webhookRoutes.post('/instagram/:slug', async (c) => {
+  const rawBody = await c.req.text();
+  const sigOk = await verifyMetaSignature(rawBody, c.req.header('x-hub-signature-256'), c.env.INSTAGRAM_APP_SECRET);
+  if (!sigOk) return c.json({ error: 'Invalid Instagram signature.' }, 401);
+
+  const slug = c.req.param('slug');
+  const parsed = JSON.parse(rawBody) as {
+    entry?: Array<{ messaging?: Array<{ sender?: { id?: string }; message?: { text?: string } }> }>;
+  };
+  const evt = parsed.entry?.[0]?.messaging?.[0];
+  const text = evt?.message?.text?.trim() ?? '';
+  const senderId = evt?.sender?.id ?? '';
+  if (!text || !senderId) return c.json({ ignored: true });
+
+  const intent = classifyInstagramDm(text);
+  if (intent === 'spam') {
+    return c.json({ ok: true, ignored: true, classification: 'spam' });
+  }
+
+  const db = createDb(c.env.DB);
+  const tenant = await db.select().from(tenants).where(eq(tenants.slug, slug)).get();
+  if (!tenant) return c.json({ error: 'Tenant not found.' }, 404);
+
+  const outcome = await processInboundMessage(
+    db,
+    {
+      tenantId: tenant.id,
+      channel: 'instagram',
+      senderName: `Instagram ${senderId.slice(-4)}`,
+      senderContact: `ig:${senderId}`,
+      text,
+    },
+    createOpenRouterProvider(c.env),
+  );
+  return c.json({ ok: true, classification: intent, leadId: outcome.leadId, reply: outcome.turn?.reply ?? null });
+});
+
+webhookRoutes.post('/stripe', async (c) => {
+  const rawBody = await c.req.text();
+  const sigOk = await verifyStripeSignature(rawBody, c.req.header('stripe-signature'), c.env.STRIPE_WEBHOOK_SECRET);
+  if (!sigOk) return c.json({ error: 'Invalid Stripe signature.' }, 401);
+
+  const event = JSON.parse(rawBody) as { id?: string; type?: string };
+  if (!event.id) return c.json({ error: 'Missing event id.' }, 400);
+
+  const db = createDb(c.env.DB);
+  const { duplicate } = await recordWebhookIdempotent(db, 'stripe', event.id, rawBody);
+  return c.json({ ok: true, duplicate });
+});
+
+webhookRoutes.post('/mercadopago', async (c) => {
+  const rawBody = await c.req.text();
+  const sigOk = verifyHeaderSecret(c.req.header('x-signature'), c.env.MERCADOPAGO_WEBHOOK_SECRET);
+  if (!sigOk) return c.json({ error: 'Invalid Mercado Pago signature.' }, 401);
+
+  const event = JSON.parse(rawBody) as { id?: string | number };
+  const eventId = String(event.id ?? '');
+  if (!eventId) return c.json({ error: 'Missing event id.' }, 400);
+
+  const db = createDb(c.env.DB);
+  const { duplicate } = await recordWebhookIdempotent(db, 'mercadopago', eventId, rawBody);
+  return c.json({ ok: true, duplicate });
+});
