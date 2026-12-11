@@ -9,7 +9,7 @@
 ```bash
 npm ci
 npm run db:migrate:local
-npm run seed:demo
+npm run seed:demo   # fixture in tests/support
 npm run dev
 ```
 

@@ -150,6 +150,8 @@ export const invoices = sqliteTable('invoices', {
   status: text('status').notNull().default('paid'),
   provider: text('provider').notNull().default('mercadopago'),
   providerRef: text('provider_ref'),
+  chargeCents: integer('charge_cents').notNull().default(0),
+  checkoutUrl: text('checkout_url'),
   dueAt: text('due_at').notNull(),
   paidAt: text('paid_at'),
   createdAt: text('created_at').notNull(),

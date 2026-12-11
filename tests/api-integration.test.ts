@@ -1,9 +1,11 @@
-import { readFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { Miniflare } from 'miniflare';
-import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import { app } from '../src/index.js';
 import type { Env } from '../src/env.js';
+import { hmacSha256Hex } from '../src/lib/crypto.js';
+import { fakeMercadoPago } from './support/fake-mercadopago.js';
 import { defaultLimiter } from '../src/lib/rate-limit.js';
 
 let mf: Miniflare;
@@ -16,18 +18,18 @@ beforeAll(async () => {
     d1Databases: { DB: 'test-db' },
   });
   const d1 = await mf.getD1Database('DB');
-  const sql = readFileSync(resolve('migrations/0001_initial.sql'), 'utf-8');
-  const statements = sql
-    .split(';')
-    .map((s) => s.trim())
-    .filter(Boolean);
-  for (const stmt of statements) {
-    await d1.prepare(stmt).run();
+  for (const file of readdirSync(resolve('migrations')).sort()) {
+    const sql = readFileSync(resolve('migrations', file), 'utf-8');
+    for (const stmt of sql
+      .split(';')
+      .map((s) => s.trim())
+      .filter(Boolean)) {
+      await d1.prepare(stmt).run();
+    }
   }
   env = {
     DB: d1,
     APP_URL: 'http://127.0.0.1:8791',
-    AI_STUB: '1',
     STRIPE_WEBHOOK_SECRET: 'whsec_test',
     MERCADOPAGO_WEBHOOK_SECRET: 'mp_secret_test',
     WAHA_WEBHOOK_SECRET: 'waha_secret_test',
@@ -144,8 +146,33 @@ describe('Pronto API integration', () => {
     );
     expect(forgotRes.status).toBe(503);
 
-    // Billing checkout (annual 6x) + Mercado Pago webhook idempotency
-    const checkoutRes = await app.request(
+    // Billing: real provider checkout (double), signed webhook, provider confirmation, idempotency
+    const mp = fakeMercadoPago();
+    vi.stubGlobal('fetch', mp.fetch);
+    const billingEnv: Env = {
+      ...env,
+      MERCADOPAGO_ACCESS_TOKEN: 'mp_token_test',
+      MERCADOPAGO_API_BASE: 'https://mp.test',
+    };
+    const post = (path: string, body: unknown) =>
+      app.request(
+        path,
+        {
+          method: 'POST',
+          headers: { 'content-type': 'application/json', cookie: cookieA },
+          body: JSON.stringify(body),
+        },
+        billingEnv,
+      );
+    const readBilling = async () =>
+      (await (
+        await app.request('/api/billing', { headers: { cookie: cookieA } }, billingEnv)
+      ).json()) as {
+        currentPlan: { id: string };
+        invoices: Array<{ id: string; status: string; paidCents: number; remainingCents: number }>;
+      };
+
+    const unconfigured = await app.request(
       '/api/billing/checkout',
       {
         method: 'POST',
@@ -153,36 +180,101 @@ describe('Pronto API integration', () => {
         body: JSON.stringify({
           planId: 'rede',
           billingCycle: 'annual',
-          paymentMethod: 'card_installments',
-          installments: 6,
+          paymentMethod: 'pix',
           provider: 'mercadopago',
         }),
       },
       env,
     );
+    expect(unconfigured.status).toBe(503);
+
+    const checkoutRes = await post('/api/billing/checkout', {
+      planId: 'rede',
+      billingCycle: 'annual',
+      paymentMethod: 'card_installments',
+      installments: 6,
+      provider: 'mercadopago',
+    });
     expect(checkoutRes.status).toBe(201);
+    const checkout = (await checkoutRes.json()) as {
+      checkoutUrl: string;
+      invoice: { id: string; status: string };
+    };
+    expect(checkout.checkoutUrl).toContain('mp.test');
+    expect(checkout.invoice.status).toBe('pending');
+    expect(mp.preferences[0]?.installments).toBe(6);
+    expect((await readBilling()).currentPlan.id).not.toBe('rede');
 
-    const wh1 = await app.request(
-      '/api/webhooks/mercadopago',
-      {
-        method: 'POST',
-        headers: { 'content-type': 'application/json', 'x-signature': 'mp_secret_test' },
-        body: JSON.stringify({ id: 'mp_evt_99' }),
-      },
-      env,
-    );
+    const webhook = async (dataId: string, secret: string | null, eventId = 77) => {
+      const ts = '1700000000';
+      const headers: Record<string, string> = {
+        'content-type': 'application/json',
+        'x-request-id': 'req-1',
+      };
+      if (secret) {
+        headers['x-signature'] =
+          `ts=${ts},v1=${await hmacSha256Hex(secret, `id:${dataId};request-id:req-1;ts:${ts};`)}`;
+      }
+      return app.request(
+        `/api/webhooks/mercadopago?data.id=${dataId}&type=payment`,
+        {
+          method: 'POST',
+          headers,
+          body: JSON.stringify({ id: eventId, type: 'payment', data: { id: dataId } }),
+        },
+        billingEnv,
+      );
+    };
+    expect((await webhook('pay_1', null)).status).toBe(401);
+    expect((await webhook('pay_1', 'wrong-secret')).status).toBe(401);
+
+    mp.payments.set('pay_1', { invoiceId: checkout.invoice.id, status: 'pending', cents: 397000 });
+    await webhook('pay_1', 'mp_secret_test', 70);
+    expect((await readBilling()).invoices[0]?.status).toBe('pending');
+
+    mp.payments.set('pay_1', { invoiceId: checkout.invoice.id, status: 'approved', cents: 397000 });
+    const wh1 = await webhook('pay_1', 'mp_secret_test');
     expect(((await wh1.json()) as { duplicate: boolean }).duplicate).toBe(false);
-
-    const wh2 = await app.request(
-      '/api/webhooks/mercadopago',
-      {
-        method: 'POST',
-        headers: { 'content-type': 'application/json', 'x-signature': 'mp_secret_test' },
-        body: JSON.stringify({ id: 'mp_evt_99' }),
-      },
-      env,
-    );
+    const wh2 = await webhook('pay_1', 'mp_secret_test');
     expect(((await wh2.json()) as { duplicate: boolean }).duplicate).toBe(true);
+    const afterPay = await readBilling();
+    expect(afterPay.currentPlan.id).toBe('rede');
+    expect(afterPay.invoices[0]).toMatchObject({
+      status: 'paid',
+      paidCents: 397000,
+      remainingCents: 0,
+    });
+
+    // Half now, half later: first half confirmed -> partial; balance goes through a second checkout
+    const halfRes = await post('/api/billing/checkout', {
+      planId: 'base',
+      billingCycle: 'monthly',
+      paymentMethod: 'partial_50',
+      provider: 'mercadopago',
+    });
+    const half = (await halfRes.json()) as { invoice: { id: string } };
+    expect(mp.preferences.at(-1)?.cents).toBe(4850);
+    mp.payments.set('pay_2', { invoiceId: half.invoice.id, status: 'approved', cents: 4850 });
+    await webhook('pay_2', 'mp_secret_test', 81);
+    const partial = (await readBilling()).invoices.find((i) => i.id === half.invoice.id);
+    expect(partial).toMatchObject({ status: 'partial', paidCents: 4850, remainingCents: 4850 });
+
+    const balanceRes = await post(`/api/billing/invoices/${half.invoice.id}/pay`, {});
+    expect(balanceRes.status).toBe(200);
+    expect(mp.preferences.at(-1)?.cents).toBe(4850);
+    // an approved payment with the wrong amount never settles the invoice
+    mp.payments.set('pay_3', { invoiceId: half.invoice.id, status: 'approved', cents: 100 });
+    await webhook('pay_3', 'mp_secret_test', 82);
+    expect((await readBilling()).invoices.find((i) => i.id === half.invoice.id)?.status).toBe(
+      'partial',
+    );
+    mp.payments.set('pay_4', { invoiceId: half.invoice.id, status: 'approved', cents: 4850 });
+    await webhook('pay_4', 'mp_secret_test', 83);
+    expect((await readBilling()).invoices.find((i) => i.id === half.invoice.id)).toMatchObject({
+      status: 'paid',
+      remainingCents: 0,
+    });
+    vi.unstubAllGlobals();
 
     // MCP token + allowlist enforcement
     const mcpIssue = await app.request(
@@ -202,7 +294,12 @@ describe('Pronto API integration', () => {
       {
         method: 'POST',
         headers: { 'content-type': 'application/json', authorization: `Bearer ${rawToken}` },
-        body: JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'tools/call', params: { name: 'list_leads' } }),
+        body: JSON.stringify({
+          jsonrpc: '2.0',
+          id: 1,
+          method: 'tools/call',
+          params: { name: 'list_leads' },
+        }),
       },
       env,
     );
@@ -213,7 +310,12 @@ describe('Pronto API integration', () => {
       {
         method: 'POST',
         headers: { 'content-type': 'application/json', authorization: `Bearer ${rawToken}` },
-        body: JSON.stringify({ jsonrpc: '2.0', id: 2, method: 'tools/call', params: { name: 'get_agenda' } }),
+        body: JSON.stringify({
+          jsonrpc: '2.0',
+          id: 2,
+          method: 'tools/call',
+          params: { name: 'get_agenda' },
+        }),
       },
       env,
     );

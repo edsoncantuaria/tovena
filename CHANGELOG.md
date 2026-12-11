@@ -14,3 +14,11 @@ All notable changes to Pronto are documented in this file.
 - Owner-scoped JSON-RPC MCP server with explicit tool allowlist.
 - Python evals harness (`evals/cases/golden.jsonl`, 22 cases) with `ruff` and `pytest`.
 - Full EN, pt-BR, and ES interface translations and documentation.
+
+## [1.0.1] - 2026-12-11
+### Changed
+- Password recovery sends real SMTP mail over `cloudflare:sockets` (STARTTLS/implicit TLS, AUTH PLAIN); HTTP bridge remains an alternative.
+- Billing creates a real Stripe/Mercado Pago checkout; invoices become paid only after a signed webhook and a provider lookup confirming status and amount. Balance of "half now, half later" and failed charges reopen a new checkout (`POST /api/billing/invoices/:id/pay`).
+- Mercado Pago webhooks now verify the documented `x-signature` HMAC manifest.
+### Removed
+- `AI_STUB` flag from production code and the demo seed (with its fixed credentials) from `src/`; both live in `tests/` only.

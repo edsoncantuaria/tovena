@@ -1,23 +1,58 @@
-import { and, desc, eq } from 'drizzle-orm';
+import { and, desc, eq, gt } from 'drizzle-orm';
 import type { Database } from '../db/client.js';
 import { channels, invoices, tenants, webhookEvents } from '../db/schema.js';
 import { newId, randomToken, sha256Hex } from '../lib/crypto.js';
+import type { Env } from '../env.js';
 import { calculateCheckoutAmounts, getPlanById } from './plans.js';
+import {
+  createCheckoutSession,
+  type PaymentMethod,
+  type PaymentOutcome,
+  type PaymentProvider,
+} from './providers.js';
 
 export interface CheckoutRequest {
   tenantId: string;
   planId: 'base' | 'estudio' | 'rede';
   billingCycle: 'monthly' | 'annual';
-  paymentMethod: 'pix' | 'card_installments' | 'partial_50';
+  paymentMethod: PaymentMethod;
   installments: number;
-  provider: 'stripe' | 'mercadopago';
+  provider: PaymentProvider;
 }
 
-export async function createPlanCheckout(db: Database, req: CheckoutRequest) {
+type InvoiceRow = typeof invoices.$inferSelect;
+
+function describeCharge(planId: string, cycle: string, receiptNumber: string): string {
+  const plan = getPlanById(planId);
+  return `Pronto ${plan.name} (${cycle === 'annual' ? 'anual' : 'mensal'}) · ${receiptNumber}`;
+}
+
+function firstChargeCents(invoice: InvoiceRow): number {
+  return invoice.paymentMethod === 'partial_50'
+    ? Math.ceil(invoice.amountCents / 2)
+    : invoice.amountCents;
+}
+
+/** Cria a fatura pendente e o checkout no provedor real; a fatura só é paga quando o webhook confirmar. */
+export async function createPlanCheckout(
+  db: Database,
+  env: Env,
+  appUrl: string,
+  req: CheckoutRequest,
+) {
   const amounts = calculateCheckoutAmounts(req);
   const now = new Date().toISOString();
   const invoiceId = newId('inv');
-  const receiptNumber = `PR-${new Date().getUTCFullYear()}-${randomToken(2).toUpperCase()}`;
+  const receiptNumber = `PR-${new Date().getUTCFullYear()}-${randomToken(3).toUpperCase()}`;
+
+  const session = await createCheckoutSession(env, req.provider, {
+    invoiceId,
+    description: describeCharge(req.planId, req.billingCycle, receiptNumber),
+    amountCents: amounts.paidNowCents,
+    method: req.paymentMethod,
+    installments: amounts.installments,
+    appUrl,
+  });
 
   await db.insert(invoices).values({
     id: invoiceId,
@@ -28,48 +63,133 @@ export async function createPlanCheckout(db: Database, req: CheckoutRequest) {
     amountCents: amounts.totalCents,
     paymentMethod: req.paymentMethod,
     installments: amounts.installments,
-    paidCents: amounts.paidNowCents,
-    remainingCents: amounts.remainingCents,
+    paidCents: 0,
+    remainingCents: amounts.totalCents,
     secondDueAt: amounts.secondDueIso,
-    status: amounts.remainingCents > 0 ? 'partial' : 'paid',
+    status: 'pending',
     provider: req.provider,
-    providerRef: `${req.provider}_${randomToken(6)}`,
+    providerRef: session.providerRef,
+    chargeCents: amounts.paidNowCents,
+    checkoutUrl: session.url,
     dueAt: now,
-    paidAt: now,
     createdAt: now,
   });
-
-  await db
-    .update(tenants)
-    .set({ planId: req.planId, billingCycle: req.billingCycle })
-    .where(eq(tenants.id, req.tenantId));
-
-  const plan = getPlanById(req.planId);
-  if (plan.includesVoice) {
-    await db
-      .update(channels)
-      .set({ status: 'disconnected', updatedAt: now })
-      .where(and(eq(channels.tenantId, req.tenantId), eq(channels.kind, 'voz'), eq(channels.status, 'plan_locked')));
-  }
 
   return db.select().from(invoices).where(eq(invoices.id, invoiceId)).get();
 }
 
-export async function retryFailedInvoice(db: Database, tenantId: string, invoiceId: string) {
-  const existing = await db
+/** Abre um novo checkout para o saldo em aberto (falha anterior ou segunda metade). */
+export async function startInvoicePayment(
+  db: Database,
+  env: Env,
+  appUrl: string,
+  tenantId: string,
+  invoiceId: string,
+) {
+  const invoice = await db
     .select()
     .from(invoices)
     .where(and(eq(invoices.id, invoiceId), eq(invoices.tenantId, tenantId)))
     .get();
-  if (!existing || existing.status !== 'failed') return null;
+  if (!invoice || invoice.status === 'paid') return null;
 
-  const now = new Date().toISOString();
+  const chargeCents =
+    invoice.status === 'partial' ? invoice.remainingCents : firstChargeCents(invoice);
+  const provider = invoice.provider === 'stripe' ? 'stripe' : 'mercadopago';
+  const session = await createCheckoutSession(env, provider, {
+    invoiceId: invoice.id,
+    description: describeCharge(invoice.planId, invoice.billingCycle, invoice.receiptNumber),
+    amountCents: chargeCents,
+    method: invoice.status === 'partial' ? 'pix' : (invoice.paymentMethod as PaymentMethod),
+    installments: invoice.installments,
+    appUrl,
+  });
+
   await db
     .update(invoices)
-    .set({ status: 'paid', paidCents: existing.amountCents, remainingCents: 0, paidAt: now })
-    .where(eq(invoices.id, existing.id));
+    .set({
+      status: invoice.status === 'failed' ? 'pending' : invoice.status,
+      providerRef: session.providerRef,
+      chargeCents,
+      checkoutUrl: session.url,
+    })
+    .where(eq(invoices.id, invoice.id));
+  return db.select().from(invoices).where(eq(invoices.id, invoice.id)).get();
+}
 
-  return db.select().from(invoices).where(eq(invoices.id, existing.id)).get();
+/** Aplica um pagamento aprovado pelo provedor. Idempotente: só consome a cobrança em aberto uma vez. */
+export async function applyApprovedPayment(
+  db: Database,
+  outcome: PaymentOutcome,
+): Promise<boolean> {
+  const claimed = await db
+    .update(invoices)
+    .set({ chargeCents: 0, checkoutUrl: null })
+    .where(
+      and(
+        eq(invoices.id, outcome.invoiceId),
+        eq(invoices.chargeCents, outcome.amountCents),
+        gt(invoices.chargeCents, 0),
+      ),
+    )
+    .returning()
+    .get();
+  if (!claimed) return false;
+
+  const now = new Date().toISOString();
+  const paidCents = claimed.paidCents + outcome.amountCents;
+  const remainingCents = Math.max(0, claimed.amountCents - paidCents);
+  await db
+    .update(invoices)
+    .set({
+      paidCents,
+      remainingCents,
+      status: remainingCents > 0 ? 'partial' : 'paid',
+      paidAt: now,
+    })
+    .where(eq(invoices.id, claimed.id));
+
+  if (claimed.status === 'pending') await activatePlan(db, claimed, now);
+  return true;
+}
+
+export async function applyFailedPayment(db: Database, invoiceId: string): Promise<void> {
+  const invoice = await db.select().from(invoices).where(eq(invoices.id, invoiceId)).get();
+  if (!invoice || invoice.chargeCents === 0) return;
+  await db
+    .update(invoices)
+    .set({
+      status: invoice.status === 'pending' ? 'failed' : invoice.status,
+      chargeCents: 0,
+      checkoutUrl: null,
+    })
+    .where(eq(invoices.id, invoice.id));
+}
+
+async function activatePlan(db: Database, invoice: InvoiceRow, now: string): Promise<void> {
+  await db
+    .update(tenants)
+    .set({ planId: invoice.planId, billingCycle: invoice.billingCycle })
+    .where(eq(tenants.id, invoice.tenantId));
+
+  if (getPlanById(invoice.planId).includesVoice) {
+    await db
+      .update(channels)
+      .set({ status: 'disconnected', updatedAt: now })
+      .where(
+        and(
+          eq(channels.tenantId, invoice.tenantId),
+          eq(channels.kind, 'voz'),
+          eq(channels.status, 'plan_locked'),
+        ),
+      );
+  }
+}
+
+export function applyPaymentOutcome(db: Database, outcome: PaymentOutcome): Promise<unknown> {
+  if (outcome.state === 'approved') return applyApprovedPayment(db, outcome);
+  if (outcome.state === 'failed') return applyFailedPayment(db, outcome.invoiceId);
+  return Promise.resolve();
 }
 
 export async function recordWebhookIdempotent(

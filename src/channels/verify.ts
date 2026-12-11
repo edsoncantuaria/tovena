@@ -39,3 +39,27 @@ export async function verifyStripeSignature(
   const expected = await hmacSha256Hex(webhookSecret, `${timestamp}.${rawBody}`);
   return timingSafeEqual(v1.toLowerCase(), expected);
 }
+
+/** Mercado Pago: x-signature = "ts=<epoch>,v1=<hmac>" sobre "id:<data.id>;request-id:<x-request-id>;ts:<ts>;". */
+export async function verifyMercadoPagoSignature(
+  sigHeader: string | undefined,
+  requestId: string | undefined,
+  dataId: string,
+  secret: string | undefined,
+): Promise<boolean> {
+  if (!secret || !sigHeader || !requestId || !dataId) return false;
+  const parts = Object.fromEntries(
+    sigHeader.split(',').map((kv) => {
+      const [k, ...v] = kv.split('=');
+      return [k?.trim() ?? '', v.join('=').trim()];
+    }),
+  );
+  const ts = parts['ts'];
+  const v1 = parts['v1'];
+  if (!ts || !v1) return false;
+  const expected = await hmacSha256Hex(
+    secret,
+    `id:${dataId.toLowerCase()};request-id:${requestId};ts:${ts};`,
+  );
+  return timingSafeEqual(v1.toLowerCase(), expected);
+}

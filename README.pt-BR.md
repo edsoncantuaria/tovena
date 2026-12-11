@@ -32,7 +32,7 @@ npm run db:migrate:local
 npm run seed:demo
 npm run dev
 ```
-Abra `http://127.0.0.1:8791`. O script opcional `seed:demo` imprime as credenciais locais do negócio fictício *Estúdio Vento*.
+Abra `http://127.0.0.1:8791`. O script opcional `seed:demo` (fixture em `tests/support/`, fora do bundle do Worker) imprime as credenciais locais do negócio fictício *Estúdio Vento*.
 
 ## O que valida
 - Cadastro, login e recuperação de senha por e-mail de uso único (falha visível em HTTP 503 sem servidor de e-mail configurado).
@@ -53,3 +53,10 @@ cd python && uv run ruff check . && uv run pytest -q
 
 ## Licença
 MIT — Edson Cantuaria A. Neto ([edsondev.com.br](https://edsondev.com.br)).
+
+## Configuração e deploy
+1. Crie o D1 (`wrangler d1 create pronto-db`), coloque o id em `wrangler.toml` e aplique as migrações com `wrangler d1 migrations apply pronto-db --remote`.
+2. Defina os segredos com `wrangler secret put <NOME>` (nomes em `.env.example`): `SESSION_SECRET`, `OPENROUTER_API_KEY` (modelo em `OPENROUTER_MODEL`), segredos dos canais e dos provedores abaixo. `APP_URL` é a origem https pública.
+3. **E-mail (recuperação de senha):** `SMTP_HOST`, `SMTP_PORT` (587 = STARTTLS, 465 = TLS direto), `SMTP_USER`, `SMTP_PASS`, `SMTP_FROM` enviam por socket TCP real (`cloudflare:sockets`); alternativamente `MAILER_WEBHOOK_URL` (+ `MAILER_WEBHOOK_SECRET`) para uma ponte HTTP. Sem nenhum dos dois, a recuperação falha de forma visível (HTTP 503).
+4. **Pagamentos:** defina `MERCADOPAGO_ACCESS_TOKEN` e/ou `STRIPE_SECRET_KEY`. O checkout é criado no provedor; a fatura só vira paga depois do webhook assinado e da confirmação do pagamento e do valor junto ao provedor. Aponte os webhooks para `https://<APP_URL>/api/webhooks/mercadopago` (`MERCADOPAGO_WEBHOOK_SECRET`, HMAC `x-signature`) e `https://<APP_URL>/api/webhooks/stripe` (`STRIPE_WEBHOOK_SECRET`, eventos `checkout.session.*`). Parcelamento no cartão (2–12×) só no anual; "metade agora, metade depois" abre um segundo checkout para o saldo.
+5. `npm run build` e `wrangler deploy`.

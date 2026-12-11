@@ -1,4 +1,4 @@
-import { Hono } from 'hono';
+import { Hono, type Context } from 'hono';
 import { eq } from 'drizzle-orm';
 import { createDb } from '../db/client.js';
 import { channels, leads, tenants } from '../db/schema.js';
@@ -6,7 +6,8 @@ import type { Env } from '../env.js';
 import { requireAuth, type AppVariables } from '../auth/middleware.js';
 import { checkoutSchema } from '../lib/validation.js';
 import { getPlanById, PLANS } from '../billing/plans.js';
-import { createPlanCheckout, listTenantInvoices, retryFailedInvoice } from '../billing/service.js';
+import { ProviderNotConfiguredError, ProviderRequestError } from '../billing/providers.js';
+import { createPlanCheckout, listTenantInvoices, startInvoicePayment } from '../billing/service.js';
 
 export const billingRoutes = new Hono<{ Bindings: Env; Variables: AppVariables }>();
 
@@ -20,8 +21,14 @@ billingRoutes.get('/', async (c) => {
   if (!tenant) return c.json({ error: 'Negócio não encontrado.' }, 404);
 
   const plan = getPlanById(tenant.planId);
-  const tenantLeads = await db.select({ id: leads.id }).from(leads).where(eq(leads.tenantId, session.tenantId));
-  const tenantChannels = await db.select().from(channels).where(eq(channels.tenantId, session.tenantId));
+  const tenantLeads = await db
+    .select({ id: leads.id })
+    .from(leads)
+    .where(eq(leads.tenantId, session.tenantId));
+  const tenantChannels = await db
+    .select()
+    .from(channels)
+    .where(eq(channels.tenantId, session.tenantId));
   const activeChannels = tenantChannels.filter((ch) => ch.status === 'connected').length;
   const invoiceList = await listTenantInvoices(db, session.tenantId);
 
@@ -35,6 +42,7 @@ billingRoutes.get('/', async (c) => {
       maxChannels: plan.maxChannels,
     },
     plans: Object.values(PLANS),
+    providers: configuredProviders(c.env),
     invoices: invoiceList,
   });
 });
@@ -44,29 +52,62 @@ billingRoutes.post('/checkout', async (c) => {
   const body = await c.req.json().catch(() => null);
   const parsed = checkoutSchema.safeParse(body);
   if (!parsed.success) {
-    return c.json({ error: parsed.error.issues[0]?.message ?? 'Dados de cobrança inválidos.' }, 400);
+    return c.json(
+      { error: parsed.error.issues[0]?.message ?? 'Dados de cobrança inválidos.' },
+      400,
+    );
   }
 
   const db = createDb(c.env.DB);
   try {
-    const invoice = await createPlanCheckout(db, {
+    const invoice = await createPlanCheckout(db, c.env, appUrlOf(c.env), {
       tenantId: session.tenantId,
       ...parsed.data,
     });
-    return c.json({ invoice }, 201);
+    return c.json({ invoice, checkoutUrl: invoice?.checkoutUrl ?? null }, 201);
   } catch (err) {
-    if (err instanceof Error && err.message === 'INSTALLMENTS_REQUIRE_ANNUAL') {
-      return c.json({ error: 'O parcelamento em 2 a 12× está disponível apenas no pacote anual.' }, 400);
-    }
-    return c.json({ error: 'Não foi possível concluir a cobrança.' }, 500);
+    return paymentError(c, err);
   }
 });
 
-billingRoutes.post('/invoices/:id/retry', async (c) => {
+billingRoutes.post('/invoices/:id/pay', async (c) => {
   const session = c.get('session');
-  const invoiceId = c.req.param('id');
   const db = createDb(c.env.DB);
-  const updated = await retryFailedInvoice(db, session.tenantId, invoiceId);
-  if (!updated) return c.json({ error: 'Fatura não encontrada ou já quitada.' }, 404);
-  return c.json({ invoice: updated });
+  try {
+    const invoice = await startInvoicePayment(
+      db,
+      c.env,
+      appUrlOf(c.env),
+      session.tenantId,
+      c.req.param('id'),
+    );
+    if (!invoice) return c.json({ error: 'Fatura não encontrada ou já quitada.' }, 404);
+    return c.json({ invoice, checkoutUrl: invoice.checkoutUrl });
+  } catch (err) {
+    return paymentError(c, err);
+  }
 });
+
+function configuredProviders(env: Env): Array<'mercadopago' | 'stripe'> {
+  const list: Array<'mercadopago' | 'stripe'> = [];
+  if (env.MERCADOPAGO_ACCESS_TOKEN) list.push('mercadopago');
+  if (env.STRIPE_SECRET_KEY) list.push('stripe');
+  return list;
+}
+
+function appUrlOf(env: Env): string {
+  return (env.APP_URL ?? 'http://127.0.0.1:8791').replace(/\/$/, '');
+}
+
+function paymentError(c: Context, err: unknown) {
+  if (err instanceof Error && err.message === 'INSTALLMENTS_REQUIRE_ANNUAL') {
+    return c.json(
+      { error: 'O parcelamento em 2 a 12× está disponível apenas no pacote anual.' },
+      400,
+    );
+  }
+  if (err instanceof ProviderNotConfiguredError) return c.json({ error: err.message }, 503);
+  if (err instanceof ProviderRequestError)
+    return c.json({ error: 'O provedor de pagamento recusou a cobrança. Tente de novo.' }, 502);
+  return c.json({ error: 'Não foi possível concluir a cobrança.' }, 500);
+}

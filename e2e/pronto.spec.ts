@@ -1,9 +1,12 @@
+import { createHmac } from 'node:crypto';
 import { expect, test } from '@playwright/test';
 
 const WIDTHS = [390, 768, 1366, 1440] as const;
 
 test.describe('Pronto end-to-end flows and responsive layout', () => {
-  test('landing widget aligns customer right and Pronto left, responds live with zero console errors', async ({ page }) => {
+  test('landing widget aligns customer right and Pronto left, responds live with zero console errors', async ({
+    page,
+  }) => {
     const errors: string[] = [];
     page.on('console', (msg) => {
       if (msg.type() === 'error') errors.push(msg.text());
@@ -17,14 +20,16 @@ test.describe('Pronto end-to-end flows and responsive layout', () => {
     const prontoBox = await page.locator('.widget-fio .msg-pronto').first().boundingBox();
     expect(leadBox).not.toBeNull();
     expect(prontoBox).not.toBeNull();
-    expect((leadBox?.x ?? 0)).toBeGreaterThan((prontoBox?.x ?? 0));
+    expect(leadBox?.x ?? 0).toBeGreaterThan(prontoBox?.x ?? 0);
 
     await page.getByRole('button', { name: 'Posso agendar amanhã?' }).click();
     await expect(page.locator('.widget-fio .msg-pronto').last()).toContainText(/horários livres/i);
     expect(errors).toEqual([]);
   });
 
-  test('full SaaS flow: login, funnel + human filter, conversations, channels, billing (annual 12x & partial 50/50)', async ({ page }) => {
+  test('full SaaS flow: login, funnel + human filter, conversations, channels, billing (annual 12x & partial 50/50)', async ({
+    page,
+  }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto('/entrar');
     await page.fill('#auth-email', 'demo@pronto.test');
@@ -72,15 +77,43 @@ test.describe('Pronto end-to-end flows and responsive layout', () => {
     await expect(page.getByRole('button', { name: 'Confirmar plano' })).toBeEnabled();
     await page.getByRole('button', { name: 'Confirmar plano' }).click();
     await page.getByRole('button', { name: 'Confirmar', exact: true }).click();
+
+    // Real provider checkout: the browser is sent to the provider, the invoice stays pending until the signed webhook
+    await expect(page).toHaveURL(/127\.0\.0\.1:18792\/pay\/pref_1/);
+    await page.goto('/cobranca');
+    await expect(page.getByText('aguardando pagamento')).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Concluir pagamento' }).first()).toBeVisible();
+
+    const dataId = 'pref_1';
+    const ts = '1700000000';
+    const v1 = createHmac('sha256', 'e2e-mp-secret')
+      .update(`id:${dataId};request-id:e2e-req;ts:${ts};`)
+      .digest('hex');
+    const hook = await page.request.post(
+      `/api/webhooks/mercadopago?data.id=${dataId}&type=payment`,
+      {
+        headers: { 'x-signature': `ts=${ts},v1=${v1}`, 'x-request-id': 'e2e-req' },
+        data: { id: 1, type: 'payment', data: { id: dataId } },
+      },
+    );
+    expect(hook.ok()).toBe(true);
+
+    await page.reload();
+    await expect(page.getByText('aguardando pagamento')).toHaveCount(0);
+    await page.getByRole('button', { name: 'Comprovante' }).first().click();
     await expect(page.getByRole('alertdialog')).toContainText('Comprovante');
   });
 
-  test('zero horizontal overflow across 390, 768, 1366, and 1440 widths and reduced-motion respected', async ({ page }) => {
+  test('zero horizontal overflow across 390, 768, 1366, and 1440 widths and reduced-motion respected', async ({
+    page,
+  }) => {
     await page.emulateMedia({ reducedMotion: 'reduce' });
     for (const width of WIDTHS) {
       await page.setViewportSize({ width, height: width < 600 ? 844 : 900 });
       await page.goto('/');
-      const overflow = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth + 1);
+      const overflow = await page.evaluate(
+        () => document.documentElement.scrollWidth > window.innerWidth + 1,
+      );
       expect(overflow, `Landing overflow at ${width}px`).toBe(false);
     }
 
@@ -94,7 +127,9 @@ test.describe('Pronto end-to-end flows and responsive layout', () => {
     for (const width of WIDTHS) {
       await page.setViewportSize({ width, height: width < 600 ? 844 : 900 });
       await page.goto('/painel');
-      const overflow = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth + 1);
+      const overflow = await page.evaluate(
+        () => document.documentElement.scrollWidth > window.innerWidth + 1,
+      );
       expect(overflow, `Funnel overflow at ${width}px`).toBe(false);
     }
   });

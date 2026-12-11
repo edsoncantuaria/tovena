@@ -1,0 +1,2 @@
+ALTER TABLE invoices ADD COLUMN charge_cents INTEGER NOT NULL DEFAULT 0;
+ALTER TABLE invoices ADD COLUMN checkout_url TEXT;
