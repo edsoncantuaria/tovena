@@ -1,0 +1,135 @@
+:root {
+  --quadro: #F5F6F3;
+  --superficie: #FFFFFF;
+  --recua: #F1F0EA;
+  --tinta: #26241E;
+  --tinta-2: #6B675D;
+  --traco: #D9D6CC;
+  --ok: #1E6E48;
+  --aguardando: #2E4FA3;
+  --falha: #B3362B;
+
+  --canal-whatsapp: #1DA851;
+  --canal-instagram: #D62E8A;
+  --canal-telegram: #229ED9;
+  --canal-widget: #26241E;
+  --canal-voz: #6B675D;
+
+  --micro: 0.75rem;
+  --pequeno: 0.875rem;
+  --corpo: 1rem;
+  --sub: 1.25rem;
+  --h3: 1.5rem;
+  --h2: 2rem;
+  --h1: 2.5rem;
+  --display: clamp(2.5rem, 4.4vw, 3.8rem);
+
+  --e1: 4px;
+  --e2: 8px;
+  --e3: 16px;
+  --e4: 24px;
+  --e5: 32px;
+  --e6: 48px;
+  --e7: 64px;
+  --e8: 96px;
+
+  --r-ima: 12px;
+  --r-botao: 10px;
+  --r-chip: 8px;
+  --borda-ima: #C4C0B4;
+
+  --dur-fast: 140ms;
+  --dur-base: 320ms;
+  --dur-assinatura: 460ms;
+  --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --ease-mola: cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+@font-face {
+  font-family: 'Onest';
+  src: url('/fonts/onest-var.woff2') format('woff2');
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}
+
+* {
+  box-sizing: border-box;
+}
+[hidden] {
+  display: none !important;
+}
+html {
+  scroll-behavior: smooth;
+}
+body {
+  margin: 0;
+  background: var(--quadro);
+  color: var(--tinta);
+  font-family: 'Onest', system-ui, sans-serif;
+  font-size: var(--corpo);
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+}
+h1,
+h2,
+h3,
+h4 {
+  text-wrap: balance;
+  margin: 0;
+  line-height: 1.15;
+}
+p {
+  text-wrap: pretty;
+}
+a {
+  color: inherit;
+}
+img,
+svg {
+  display: block;
+}
+::selection {
+  background: rgba(46, 79, 163, 0.22);
+}
+:focus-visible {
+  outline: 2px solid var(--tinta);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+.sobre-tinta :focus-visible,
+.sobre-tinta:focus-visible {
+  outline-color: var(--quadro);
+}
+.invisivel {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  clip-path: inset(50%);
+  overflow: hidden;
+  white-space: nowrap;
+}
+.tab,
+.chip,
+.price,
+time {
+  font-variant-numeric: tabular-nums;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+  .surge {
+    opacity: 1 !important;
+    transform: none !important;
+  }
+}
