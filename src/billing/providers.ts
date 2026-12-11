@@ -95,10 +95,13 @@ async function createStripeSession(env: Env, req: ChargeRequest): Promise<Checko
 async function createMercadoPagoPreference(env: Env, req: ChargeRequest): Promise<CheckoutSession> {
   const { token, base } = mercadoPagoConfig(env);
   const back = (state: string): string => `${req.appUrl}/cobranca?pagamento=${state}`;
-  const excluded =
-    req.method === 'pix'
-      ? [{ id: 'credit_card' }, { id: 'debit_card' }, { id: 'ticket' }]
-      : [{ id: 'ticket' }, { id: 'bank_transfer' }];
+  // Metade agora aceita Pix ou cartão; o parcelamento é só no cartão.
+  const excludedByMethod: Record<PaymentMethod, string[]> = {
+    pix: ['credit_card', 'debit_card', 'ticket'],
+    card_installments: ['ticket', 'bank_transfer'],
+    partial_50: ['ticket'],
+  };
+  const excluded = excludedByMethod[req.method].map((id) => ({ id }));
   const res = await fetch(`${base}/checkout/preferences`, {
     method: 'POST',
     headers: { authorization: `Bearer ${token}`, 'content-type': 'application/json' },
