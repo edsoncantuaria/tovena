@@ -1,0 +1,22 @@
+name = "pronto"
+main = "src/index.ts"
+compatibility_date = "2025-06-01"
+compatibility_flags = ["nodejs_compat"]
+
+[assets]
+directory = "./public"
+binding = "ASSETS"
+run_worker_first = ["/api/*", "/mcp", "/widget/*", "/health"]
+not_found_handling = "single-page-application"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "pronto-db"
+database_id = "00000000-0000-0000-0000-000000000000"
+migrations_dir = "migrations"
+
+[vars]
+APP_URL = "http://127.0.0.1:8791"
+OPENROUTER_MODEL = "deepseek/deepseek-v4.1-flash-1017"
+OPENROUTER_FALLBACK_MODEL = "inclusionai/ling-3.0-flash"
+META_GRAPH_VERSION = "v27.0"
