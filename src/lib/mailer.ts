@@ -1,4 +1,5 @@
 import type { Env } from '../env.js';
+import { sendSmtp, type SmtpConfig } from './smtp.js';
 
 export interface EmailMessage {
   to: string;
@@ -41,13 +42,14 @@ export function createMailer(env: Env): Mailer {
   }
 
   if (env.SMTP_HOST && env.SMTP_USER && env.SMTP_PASS) {
-    return {
-      async send(): Promise<void> {
-        throw new Error(
-          'Direct TCP SMTP requires a Workers SMTP relay or MAILER_WEBHOOK_URL; configure MAILER_WEBHOOK_URL for edge delivery.',
-        );
-      },
+    const config: SmtpConfig = {
+      host: env.SMTP_HOST,
+      port: Number.parseInt(env.SMTP_PORT ?? '587', 10) || 587,
+      user: env.SMTP_USER,
+      pass: env.SMTP_PASS,
+      from: env.SMTP_FROM || env.SMTP_USER,
     };
+    return { send: (message) => sendSmtp(config, message) };
   }
 
   return {
