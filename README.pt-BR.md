@@ -1,0 +1,55 @@
+<a id="readme-top"></a>
+
+<div align="center">
+  <img src="web/public/favicon.svg" alt="Logo do Pronto" width="80" height="80" />
+  <h1>Pronto</h1>
+  <p><strong>Vendedor com IA para pequenos negócios no widget do site, WhatsApp, voz, Telegram e DMs do Instagram.</strong></p>
+  <p>Responde leads em segundos citando a fonte exata do catálogo, agenda direto na agenda do negócio, extrai comprovantes e passa para o time quando precisa.</p>
+  <p>
+    <a href="#inicio-rapido">Início rápido</a> ·
+    <a href="#o-que-valida">O que valida</a> ·
+    <a href="#como-testar">Como testar</a> ·
+    <a href="docs/decisions.md">Decisões</a> ·
+    <a href="LICENSE">Licença</a>
+  </p>
+  <p><a href="README.md">English</a> · <strong>Português (BR)</strong> · <a href="README.es.md">Español</a></p>
+</div>
+
+> [!IMPORTANT]
+> Os dados de demonstração (*Estúdio Vento*) são opcionais via `npm run seed:demo`. Em produção, todos os provedores reais (OpenRouter, e-mail, WAHA/Meta, Telegram, Instagram, Voz, Stripe e Mercado Pago) são configurados por variáveis de ambiente (`.env.example`).
+
+## O que é
+O Pronto é um SaaS multi-tenant construído com **Cloudflare Workers**, **D1**, **Hono**, **Drizzle ORM**, **React 19 + Vite (TypeScript)** e uma suíte de **evals em Python (`pytest`/`ruff`)**. Todos os canais convergem para um funil kanban único (`Nova → Em conversa → Agendada → Cliente → Perdida`) e uma caixa de conversas com citações, trajetória do agente e revisão de comprovantes.
+
+## O que não é
+- Não inventa preço nem desconto: sem fonte confirmada na base de conhecimento, encaminha para atendimento humano.
+- Não substitui um ERP completo: foca em resposta rápida, qualificação, agendamento e cobrança de planos.
+
+## Início rápido
+```bash
+npm ci
+npm run db:migrate:local
+npm run seed:demo
+npm run dev
+```
+Abra `http://127.0.0.1:8791`. O script opcional `seed:demo` imprime as credenciais locais do negócio fictício *Estúdio Vento*.
+
+## O que valida
+- Cadastro, login e recuperação de senha por e-mail de uso único (falha visível em HTTP 503 sem servidor de e-mail configurado).
+- Isolamento estrito por dono (`tenant_id`) em leads, mensagens, base de conhecimento, canais, faturas e servidor MCP.
+- Parcelamento 2–12× exclusivo para pacotes anuais; plano mensal com Pix ou metade agora e metade em 15 dias.
+- Verificação de assinatura HMAC-SHA256 e idempotência de webhooks (Meta, Stripe, WAHA, Telegram, Mercado Pago).
+- Extração estruturada de comprovantes/orçamentos com `needs_review` e revisão humana no painel.
+
+## Como testar
+```bash
+npm run check
+npm run test
+npm run build
+npm run test:e2e
+npm run screenshots
+cd python && uv run ruff check . && uv run pytest -q
+```
+
+## Licença
+MIT — Edson Cantuaria A. Neto ([edsondev.com.br](https://edsondev.com.br)).

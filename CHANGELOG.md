@@ -1,0 +1,16 @@
+# Changelog
+
+All notable changes to Pronto are documented in this file.
+
+## [1.0.0] - 2026-12-11
+### Added
+- Full SaaS application on Cloudflare Workers, D1, Hono, Drizzle ORM, and React + Vite (TypeScript).
+- Multi-tenant authentication: registration, login, logout, and single-use email password recovery.
+- Grounded AI sales agent with typed Zod tools (`search_catalog`, `search_knowledge`, `check_availability`, `book_appointment`, `create_or_update_lead`, `transfer_to_human`, `draft_reply`) and OpenRouter integration with fallback.
+- Section-aware RAG with document + anchor citations and strict no-source refusal/handoff.
+- Unified omnichannel inbox: embeddable site widget, WhatsApp (WAHA & Meta Cloud API), Telegram Bot API, Instagram DMs (with classification and 24h window), and server-minted Voice tokens.
+- Structured document extraction for receipts/quotes/orders with `needs_review` workflow.
+- Billing with monthly (Pix, 50/50 partial) and annual (2–12× installments) cycles, receipts, invoice history, and idempotent Stripe/Mercado Pago webhooks.
+- Owner-scoped JSON-RPC MCP server with explicit tool allowlist.
+- Python evals harness (`evals/cases/golden.jsonl`, 22 cases) with `ruff` and `pytest`.
+- Full EN, pt-BR, and ES interface translations and documentation.
