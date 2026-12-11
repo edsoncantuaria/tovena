@@ -138,92 +138,7 @@
   flex-wrap: wrap;
 }
 
-/* Conversas: expande o fio quando trajetória está fechada + fade de rolagem */
-.conversa-grid {
-  display: grid;
-  grid-template-columns: 280px minmax(0, 1fr) 290px;
-  gap: var(--e4);
-  align-items: start;
-}
-.conversa-grid.trajetoria-fechada {
-  grid-template-columns: 280px minmax(0, 1fr) 56px;
-}
-.lista-conversas {
-  display: grid;
-  gap: var(--e2);
-}
-.ima-conversa {
-  display: block;
-  width: 100%;
-  padding: 12px 14px;
-  cursor: pointer;
-  text-align: left;
-  border: 1.5px solid var(--borda-ima);
-  background: var(--superficie);
-  border-radius: var(--r-ima);
-  font-family: inherit;
-}
-.ima-conversa[aria-current='true'] {
-  background: var(--recua);
-  border-color: var(--tinta);
-}
-.regua-horizontal {
-  display: flex;
-  align-items: center;
-  gap: var(--e2);
-  flex-wrap: wrap;
-  padding-bottom: var(--e3);
-  margin-bottom: var(--e3);
-  border-bottom: 1.5px dashed var(--traco);
-}
-.etapa-ponto {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  font-size: var(--micro);
-  font-weight: 700;
-  color: var(--tinta-2);
-}
-.etapa-ponto.feita {
-  color: var(--tinta);
-}
-.etapa-ponto.atual {
-  color: var(--aguardando);
-}
-.fio {
-  background: var(--superficie);
-  border: 1.5px solid var(--borda-ima);
-  border-radius: var(--r-ima);
-  padding: var(--e4);
-}
-.fio-cab {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: var(--e3);
-  padding-bottom: var(--e3);
-  border-bottom: 1.5px dashed var(--traco);
-  flex-wrap: wrap;
-}
-.mensagens-wrap {
-  position: relative;
-}
-.mensagens {
-  display: grid;
-  gap: var(--e3);
-  padding: var(--e3) 0 var(--e5);
-  max-height: 410px;
-  overflow-y: auto;
-}
-.mensagens-fade {
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  height: 36px;
-  pointer-events: none;
-  background: linear-gradient(to bottom, rgba(255, 255, 255, 0), rgba(255, 255, 255, 0.96));
-}
+/* Bolhas e fonte (landing e conversas) */
 .msg {
   max-width: 78%;
   padding: 10px 14px;
@@ -279,19 +194,6 @@
     sans-serif;
   color: var(--tinta);
 }
-.trajetoria {
-  background: var(--superficie);
-  border: 1.5px solid var(--traco);
-  border-radius: var(--r-ima);
-  padding: var(--e3);
-}
-.trajetoria-cab {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--e2);
-}
-
 /* Config, Canais & Cobrança */
 .secao-config {
   background: var(--superficie);
@@ -306,12 +208,6 @@
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: var(--e4);
-}
-.cobranca-grid {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  gap: var(--e4);
-  align-items: start;
 }
 .planos {
   display: grid;
@@ -344,11 +240,6 @@
   font-size: var(--micro);
   color: var(--tinta-2);
 }
-.lista-faturas-wrap {
-  max-height: 360px;
-  overflow-y: auto;
-  padding-right: 4px;
-}
 .lista-linha {
   display: flex;
   align-items: center;
@@ -359,11 +250,6 @@
 }
 .lista-linha:last-child {
   border-bottom: none;
-}
-.acoes-fatura {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--e2);
 }
 .lista-linha .cresce {
   flex: 1 1 200px;
@@ -381,25 +267,6 @@
   overflow-x: auto;
   width: 100%;
 }
-.barra-uso {
-  margin-top: var(--e2);
-}
-.pista-uso {
-  height: 10px;
-  border-radius: 999px;
-  background: var(--recua);
-  overflow: hidden;
-}
-.preenchido {
-  height: 100%;
-  border-radius: 999px;
-  background: var(--tinta);
-  transform-origin: left;
-}
-.preenchido.no-limite {
-  background: var(--falha);
-}
-
 /* Auth & Landing */
 .auth-palco {
   min-height: 100vh;
@@ -543,7 +410,6 @@
 
 @media (max-width: 960px) {
   .barra .palavras,
-  .barra-fim .btn-fantasma,
   .nome-conta {
     display: none;
   }
@@ -574,8 +440,20 @@
     color: var(--tinta-2);
     text-decoration: none;
   }
+  .barra-baixo a svg {
+    width: 22px;
+    height: 22px;
+    padding: 0;
+    transition: transform var(--dur-base) var(--ease-mola);
+  }
+  .barra-baixo a:active svg {
+    transform: scale(0.88);
+  }
   .barra-baixo a[aria-current='page'] {
     color: var(--tinta);
+  }
+  .barra-baixo a[aria-current='page'] svg {
+    transform: translateY(-2px) scale(1.1);
   }
   .app main {
     padding: var(--e3) var(--e3) calc(var(--e7) + 68px + env(safe-area-inset-bottom));
@@ -611,9 +489,6 @@
     color: var(--tinta);
     background: var(--recua);
   }
-  .conversa-grid,
-  .conversa-grid.trajetoria-fechada,
-  .cobranca-grid,
   .grade-config,
   .planos,
   .hero,
@@ -627,4 +502,57 @@
   .funil-topo .btn-novo-lead {
     margin-left: 0;
   }
+}
+
+.conta {
+  position: relative;
+}
+.conta-botao {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--e2);
+  min-height: 44px;
+  padding: 0 6px;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  font:
+    700 var(--pequeno) 'Onest',
+    sans-serif;
+  color: var(--tinta);
+}
+.conta-sigla {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: var(--tinta);
+  color: var(--quadro);
+  font-size: var(--micro);
+}
+.conta-menu {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 6px);
+  z-index: 60;
+  display: grid;
+  gap: var(--e2);
+  width: 240px;
+  padding: var(--e3);
+  background: var(--superficie);
+  border: 2px solid var(--tinta);
+  border-radius: var(--r-ima);
+  box-shadow: 0 8px 24px rgba(38, 36, 30, 0.14);
+  font-size: var(--pequeno);
+  animation: surge var(--dur-fast) var(--ease-out);
+}
+.conta-menu label {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--e2);
+}
+.conta-menu .btn {
+  justify-content: flex-start;
 }

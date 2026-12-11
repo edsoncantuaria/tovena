@@ -1,3 +1,4 @@
+import { channelLabel } from '../lib/format.js';
 import { useEffect, useState, type FormEvent, type ReactNode } from 'react';
 import { ChannelIcon, SearchIcon } from '../components/Icons.js';
 import { Modal } from '../components/Modal.js';
@@ -210,7 +211,7 @@ export function FunnelPage({
                     <div className="linha2">
                       <span className="pino">
                         <ChannelIcon kind={lead.channel} />
-                        {lead.channel}
+                        {channelLabel(lead.channel)}
                       </span>
                       {lead.estimatedValueCents > 0 && (
                         <span className="tab" style={{ fontSize: 'var(--micro)', fontWeight: 700 }}>

@@ -22,3 +22,12 @@ All notable changes to Pronto are documented in this file.
 - Mercado Pago webhooks now verify the documented `x-signature` HMAC manifest.
 ### Removed
 - `AI_STUB` flag from production code and the demo seed (with its fixed credentials) from `src/`; both live in `tests/` only.
+
+## [1.0.2] - 2026-12-11
+### Changed
+- Conversations: separate list and thread views on phones, full-height columns, stage progress bar, trajectory as side panel or bottom sheet, loading and error states.
+- Billing: usage summary, plan and payment rows, sliding billing-cycle switch, aligned invoice list; "half now" accepts Pix on Mercado Pago.
+- Account menu (language and sign out) available on every screen size; icons on the phone tab bar.
+### Fixed
+- Message times use the viewer's time zone.
+- `npm run screenshots` no longer leaves `wrangler dev` running.

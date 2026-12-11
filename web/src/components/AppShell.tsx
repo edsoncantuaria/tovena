@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
-import { BrandLogo } from './Icons.js';
+import { AccountMenu } from './AccountMenu.js';
+import { BrandLogo, NavIcon } from './Icons.js';
 import type { SessionUser } from '../lib/api.js';
 import { t, type Locale } from '../i18n/messages.js';
 
@@ -56,25 +57,12 @@ export function AppShell({
               </a>
             ))}
           </nav>
-          <div className="barra-fim">
-            <select
-              className="lang-select"
-              aria-label="Idioma"
-              value={locale}
-              onChange={(e) => onLocaleChange(e.target.value as Locale)}
-            >
-              <option value="pt-BR">PT</option>
-              <option value="en">EN</option>
-              <option value="es">ES</option>
-            </select>
-            {session.isDemo && <span className="chip">demo</span>}
-            <span className="nome-conta" style={{ fontSize: 'var(--pequeno)', fontWeight: 700 }}>
-              {session.tenantName}
-            </span>
-            <button type="button" className="btn btn-fantasma" onClick={onLogout}>
-              Sair
-            </button>
-          </div>
+          <AccountMenu
+            session={session}
+            locale={locale}
+            onLocaleChange={onLocaleChange}
+            onLogout={onLogout}
+          />
         </div>
       </header>
 
@@ -88,6 +76,7 @@ export function AppShell({
             aria-current={route === item.path ? 'page' : undefined}
             onClick={go(item.path)}
           >
+            <NavIcon path={item.path} />
             {t(locale, item.key)}
           </a>
         ))}

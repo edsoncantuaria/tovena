@@ -1,0 +1,24 @@
+@keyframes surge {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+@keyframes entra-lado {
+  from {
+    opacity: 0;
+    transform: translateX(24px);
+  }
+}
+@keyframes preenche {
+  from {
+    transform: scaleX(0);
+  }
+}
+.surgir {
+  animation: surge var(--dur-base) var(--ease-out);
+}
+.esqueleto {
+  border-radius: var(--r-ima);
+  background: var(--recua);
+}

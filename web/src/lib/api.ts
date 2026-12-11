@@ -27,6 +27,4 @@ export async function apiFetch<T>(url: string, init?: RequestInit): Promise<T> {
   return data;
 }
 
-export function formatBrl(cents: number): string {
-  return `R$ ${(cents / 100).toFixed(2).replace('.', ',')}`;
-}
+export { formatBrl } from './format.js';

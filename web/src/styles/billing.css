@@ -1,0 +1,346 @@
+.cobranca-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: var(--e4);
+  align-items: start;
+}
+.cobranca-grid > .secao-config {
+  margin: 0;
+  animation: surge var(--dur-base) var(--ease-out) backwards;
+}
+.cobranca-grid > .secao-config:nth-child(2) {
+  animation-delay: 60ms;
+}
+.cobranca-grid > .secao-config:nth-child(3) {
+  animation-delay: 120ms;
+}
+.secao-config h2 {
+  font-size: var(--sub);
+}
+.cob-resumo {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) repeat(2, minmax(0, 1.2fr));
+  gap: var(--e5);
+  align-items: center;
+}
+.cob-resumo p {
+  margin: 4px 0 0;
+  color: var(--tinta-2);
+  font-size: var(--pequeno);
+}
+.medidor {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: var(--e2);
+  font-size: var(--pequeno);
+  font-weight: 600;
+}
+.pista-uso {
+  grid-column: 1 / -1;
+  height: 10px;
+  border-radius: 999px;
+  background: var(--recua);
+  overflow: hidden;
+}
+.preenchido {
+  height: 100%;
+  border-radius: 999px;
+  background: var(--tinta);
+  transform-origin: left;
+  animation: preenche var(--dur-assinatura) var(--ease-out) backwards;
+}
+.preenchido.perto {
+  background: var(--aguardando);
+}
+.preenchido.no-limite {
+  background: var(--falha);
+}
+
+.cob-troca,
+.cob-faturas {
+  display: grid;
+  gap: var(--e3);
+  align-content: start;
+}
+.cob-troca h3 {
+  font-size: var(--corpo);
+  margin-top: var(--e2);
+}
+.cob-cab {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--e2) var(--e3);
+}
+.segmento {
+  flex: 0 1 280px;
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  padding: 4px;
+  background: var(--recua);
+  border-radius: var(--r-ima);
+}
+.segmento::before {
+  content: '';
+  position: absolute;
+  top: 4px;
+  bottom: 4px;
+  left: 4px;
+  width: calc(50% - 4px);
+  border-radius: var(--r-chip);
+  background: var(--superficie);
+  border: 1.5px solid var(--tinta);
+  transition: transform var(--dur-base) var(--ease-out);
+}
+.segmento[data-lado='annual']::before {
+  transform: translateX(100%);
+}
+.segmento button {
+  position: relative;
+  min-height: 44px;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  font:
+    700 var(--pequeno) 'Onest',
+    sans-serif;
+  color: var(--tinta-2);
+}
+.segmento button[aria-pressed='true'] {
+  color: var(--tinta);
+}
+.opcoes {
+  display: grid;
+  gap: var(--e2);
+}
+.opcao {
+  display: flex;
+  align-items: center;
+  gap: var(--e3);
+  min-height: 56px;
+  padding: 8px 14px;
+  border: 1.5px solid var(--traco);
+  border-radius: var(--r-ima);
+  cursor: pointer;
+  transition:
+    transform var(--dur-fast) var(--ease-out),
+    background-color var(--dur-fast) linear,
+    border-color var(--dur-fast) linear;
+}
+.opcao:hover {
+  border-color: var(--borda-ima);
+}
+.opcao:active {
+  transform: scale(0.99);
+}
+.opcao:has(input:checked) {
+  border-color: var(--tinta);
+  background: var(--recua);
+}
+.opcao input {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  margin: 0;
+  accent-color: var(--tinta);
+}
+.opcao-texto {
+  display: grid;
+  flex: 1;
+  min-width: 0;
+}
+.opcao-texto strong {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--e2);
+  font-size: 0.9375rem;
+}
+.opcao small,
+.cob-fecho small,
+.fatura small {
+  font-size: var(--micro);
+  color: var(--tinta-2);
+}
+.opcao .chip {
+  background: var(--superficie);
+}
+.opcao-preco {
+  flex: none;
+  font-weight: 800;
+  font-size: var(--corpo);
+  text-align: right;
+}
+.opcao-preco small {
+  font-weight: 500;
+}
+.provedores {
+  display: flex;
+  gap: var(--e2);
+}
+.provedores button {
+  flex: 1;
+  min-height: 44px;
+  border: 1.5px solid var(--traco);
+  border-radius: var(--r-chip);
+  background: var(--superficie);
+  cursor: pointer;
+  font:
+    600 var(--pequeno) 'Onest',
+    sans-serif;
+  color: var(--tinta-2);
+}
+.provedores button[aria-pressed='true'] {
+  border-color: var(--tinta);
+  background: var(--recua);
+  color: var(--tinta);
+}
+.parcelas {
+  display: grid;
+  gap: 6px;
+  font-size: var(--pequeno);
+  font-weight: 700;
+}
+.cob-fecho {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--e2) var(--e3);
+  padding-top: var(--e3);
+  border-top: 1.5px dashed var(--traco);
+}
+.cob-fecho strong {
+  display: block;
+  font-size: var(--h3);
+}
+.cob-fecho p {
+  width: 100%;
+  margin: 0;
+  font-size: var(--micro);
+  color: var(--tinta-2);
+}
+.troca-valor {
+  animation: surge var(--dur-base) var(--ease-out);
+}
+
+.faturas-rolagem {
+  position: relative;
+  max-height: 480px;
+  overflow-y: auto;
+  /* sombra só aparece quando há mais faturas para rolar */
+  background:
+    linear-gradient(var(--superficie) 40%, transparent) top / 100% 36px no-repeat local,
+    linear-gradient(transparent, var(--superficie) 60%) bottom / 100% 36px no-repeat local,
+    linear-gradient(rgba(38, 36, 30, 0.12), transparent) top / 100% 10px no-repeat scroll,
+    linear-gradient(transparent, rgba(38, 36, 30, 0.12)) bottom / 100% 10px no-repeat scroll;
+}
+.faturas-rolagem ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.fatura {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 168px;
+  grid-template-areas:
+    'id valor'
+    'situacao acoes';
+  gap: var(--e2) var(--e3);
+  align-items: center;
+  padding: var(--e3) 0;
+  border-bottom: 1.5px dashed var(--traco);
+}
+.fatura:last-child {
+  border-bottom: 0;
+}
+.fatura-id {
+  grid-area: id;
+  display: grid;
+  font-size: 0.9375rem;
+}
+.fatura-valor {
+  grid-area: valor;
+  align-self: start;
+  justify-self: end;
+}
+.fatura > .chip {
+  grid-area: situacao;
+  justify-self: start;
+}
+.fatura-acoes {
+  grid-area: acoes;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: var(--e2);
+}
+.fatura-acoes .btn-fantasma {
+  padding-right: 0;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.recibo {
+  margin: var(--e3) 0 var(--e4);
+}
+.recibo div {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--e3);
+  padding: var(--e2) 0;
+  border-bottom: 1.5px dashed var(--traco);
+  font-size: var(--pequeno);
+}
+.recibo dt {
+  color: var(--tinta-2);
+}
+.recibo dd {
+  margin: 0;
+  font-weight: 700;
+  text-align: right;
+}
+.cob-aviso {
+  margin: 0 0 var(--e3);
+  font-size: var(--pequeno);
+}
+.cob-esqueleto {
+  height: 112px;
+}
+.cob-esqueleto.alto {
+  height: 420px;
+}
+
+@media (max-width: 960px) {
+  .cobranca-grid,
+  .cob-resumo {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .cob-resumo {
+    gap: var(--e3);
+  }
+  .cobranca-grid .secao-config {
+    padding: var(--e3);
+  }
+  .segmento {
+    flex-basis: 100%;
+  }
+  .opcao:has(.opcao-preco) {
+    display: grid;
+    grid-template-columns: 18px minmax(0, 1fr);
+    row-gap: 4px;
+  }
+  .opcao-preco {
+    grid-column: 2;
+    text-align: left;
+  }
+  .faturas-rolagem {
+    max-height: none;
+    background: none;
+  }
+  .cob-fecho .btn {
+    flex: 1;
+  }
+}

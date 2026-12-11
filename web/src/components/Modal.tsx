@@ -1,4 +1,4 @@
-import { useEffect, type ReactNode } from 'react';
+import { useEffect, useRef, type ReactNode } from 'react';
 
 interface ModalProps {
   open: boolean;
@@ -8,6 +8,16 @@ interface ModalProps {
 }
 
 export function Modal({ open, title, onClose, children }: ModalProps): ReactNode {
+  const card = useRef<HTMLDivElement>(null);
+
+  // Leva o foco para o diálogo e devolve a quem o abriu.
+  useEffect(() => {
+    if (!open) return;
+    const opener = document.activeElement as HTMLElement | null;
+    card.current?.querySelector<HTMLElement>('input, select, button')?.focus();
+    return () => opener?.focus();
+  }, [open]);
+
   useEffect(() => {
     if (!open) return;
     const onKey = (e: KeyboardEvent) => {
@@ -29,7 +39,7 @@ export function Modal({ open, title, onClose, children }: ModalProps): ReactNode
         if (e.target === e.currentTarget) onClose();
       }}
     >
-      <div className="modal-card">
+      <div className="modal-card" ref={card}>
         <h3>{title}</h3>
         {children}
       </div>

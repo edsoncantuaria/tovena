@@ -1,31 +1,53 @@
 import { useState, type ReactNode } from 'react';
 import { SearchIcon } from '../../components/Icons.js';
-import { formatBrl } from '../../lib/api.js';
+import { formatBrl, formatDate } from '../../lib/format.js';
+import { METHOD_LABEL, planName, STATUS_CHIP } from './labels.js';
 import type { InvoiceInfo } from './types.js';
 
 interface InvoiceSectionProps {
   invoices: InvoiceInfo[];
-  onPay: (id: string) => void;
+  onPay: (id: string) => Promise<void>;
   onReceipt: (invoice: InvoiceInfo) => void;
+}
+
+const PAY_LABEL: Record<string, string> = {
+  partial: 'Pagar o restante',
+  failed: 'Tentar de novo',
+  pending: 'Concluir pagamento',
+};
+
+function dateLine(inv: InvoiceInfo): string {
+  if (inv.status === 'paid' && inv.paidAt) return `pago em ${formatDate(inv.paidAt)}`;
+  const due = inv.status === 'partial' ? (inv.secondDueAt ?? inv.dueAt) : inv.dueAt;
+  return `vencimento em ${formatDate(due)}`;
 }
 
 export function InvoiceSection({ invoices, onPay, onReceipt }: InvoiceSectionProps): ReactNode {
   const [search, setSearch] = useState('');
-  const term = search.toLowerCase();
-  const visibleInvoices = invoices.filter(
-    (inv) =>
-      inv.receiptNumber.toLowerCase().includes(term) ||
-      inv.paymentMethod.toLowerCase().includes(term) ||
-      inv.status.toLowerCase().includes(term),
+  const [paying, setPaying] = useState<string | null>(null);
+  const term = search.trim().toLowerCase();
+  const visible = invoices.filter((inv) =>
+    [
+      inv.receiptNumber,
+      planName(inv.planId),
+      METHOD_LABEL[inv.paymentMethod],
+      STATUS_CHIP[inv.status]?.label,
+    ]
+      .join(' ')
+      .toLowerCase()
+      .includes(term),
   );
 
+  async function pay(id: string): Promise<void> {
+    setPaying(id);
+    await onPay(id);
+    setPaying(null);
+  }
+
   return (
-    <section className="secao-config">
-      <h2>Faturas</h2>
-      <p style={{ color: 'var(--tinta-2)', fontSize: 'var(--pequeno)', margin: '4px 0 12px' }}>
-        Role para ver todo o histórico · comprovante por fatura
-      </p>
-      <span className="busca" style={{ maxWidth: 320, marginBottom: 10 }}>
+    <section className="secao-config cob-faturas" aria-labelledby="faturas">
+      <h2 id="faturas">Faturas</h2>
+      <span className="busca">
         <SearchIcon />
         <input
           type="text"
@@ -35,56 +57,46 @@ export function InvoiceSection({ invoices, onPay, onReceipt }: InvoiceSectionPro
           aria-label="Buscar fatura"
         />
       </span>
-      <div className="lista-faturas-wrap">
-        {visibleInvoices.map((inv) => {
-          const dateLabel =
-            inv.status === 'paid' && inv.paidAt
-              ? `pago em ${formatShortDate(inv.paidAt)}`
-              : `vencimento em ${formatShortDate(inv.dueAt)}`;
-          return (
-            <div key={inv.id} className="lista-linha">
-              <span className="cresce">
-                <strong style={{ fontSize: '0.9375rem' }}>{inv.receiptNumber}</strong>
-                <span style={{ fontSize: 'var(--micro)', color: 'var(--tinta-2)' }}>
-                  {dateLabel} · Plano {inv.planId}
-                </span>
+      <div className="faturas-rolagem">
+        <ul>
+          {visible.map((inv) => (
+            <li key={inv.id} className="fatura">
+              <span className="fatura-id">
+                <strong>{inv.receiptNumber}</strong>
+                <small>
+                  {dateLine(inv)} · {planName(inv.planId)} · {METHOD_LABEL[inv.paymentMethod]}
+                </small>
               </span>
-              <strong className="tab">{formatBrl(inv.amountCents)}</strong>
-              <span>
-                {inv.status === 'paid' && <span className="chip chip-ok">pago</span>}
-                {inv.status === 'partial' && (
-                  <span className="chip chip-aguardando">parcial (50%)</span>
-                )}
-                {inv.status === 'pending' && (
-                  <span className="chip chip-aguardando">aguardando pagamento</span>
-                )}
-                {inv.status === 'failed' && <span className="chip chip-falha">falhou</span>}
+              <strong className="tab fatura-valor">{formatBrl(inv.amountCents)}</strong>
+              <span className={`chip ${STATUS_CHIP[inv.status]?.tone ?? ''}`}>
+                {STATUS_CHIP[inv.status]?.label ?? inv.status}
               </span>
-              <span className="acoes-fatura">
+              <span className="fatura-acoes">
                 {inv.status !== 'paid' && (
-                  <button type="button" className="btn btn-contorno" onClick={() => onPay(inv.id)}>
-                    {inv.status === 'partial'
-                      ? 'Pagar o restante'
-                      : inv.status === 'failed'
-                        ? 'Tentar de novo'
-                        : 'Concluir pagamento'}
+                  <button
+                    type="button"
+                    className="btn btn-contorno"
+                    disabled={paying === inv.id}
+                    onClick={() => void pay(inv.id)}
+                  >
+                    {paying === inv.id ? 'Abrindo…' : PAY_LABEL[inv.status]}
                   </button>
                 )}
                 {(inv.status === 'paid' || inv.status === 'partial') && (
-                  <button type="button" className="btn btn-contorno" onClick={() => onReceipt(inv)}>
+                  <button type="button" className="btn btn-fantasma" onClick={() => onReceipt(inv)}>
                     Comprovante
                   </button>
                 )}
               </span>
-            </div>
-          );
-        })}
+            </li>
+          ))}
+        </ul>
+        {visible.length === 0 && (
+          <p className="conv-vazio">
+            {invoices.length === 0 ? 'Nenhuma fatura ainda.' : 'Nenhuma fatura com essa busca.'}
+          </p>
+        )}
       </div>
     </section>
   );
-}
-
-function formatShortDate(iso: string): string {
-  const parts = iso.slice(0, 10).split('-');
-  return `${parts[2] ?? '01'}/${parts[1] ?? '01'}/${parts[0] ?? '2026'}`;
 }

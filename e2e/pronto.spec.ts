@@ -133,4 +133,44 @@ test.describe('Pronto end-to-end flows and responsive layout', () => {
       expect(overflow, `Funnel overflow at ${width}px`).toBe(false);
     }
   });
+
+  test('phone: conversation list and thread are separate views, account menu signs out', async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto('/entrar');
+    await page.fill('#auth-email', 'demo@pronto.test');
+    await page.fill('#auth-password', 'demo-pronto-2026');
+    await page.getByRole('button', { name: 'Entrar' }).click();
+    await expect(page).toHaveURL(/\/painel/);
+
+    await page.goto('/conversas');
+    await expect(page.locator('#human-reply')).toBeHidden();
+    await page.getByRole('button', { name: /Beatriz Nogueira/ }).click();
+    await expect(page).toHaveURL(/\?lead=/);
+    await expect(page.locator('#human-reply')).toBeInViewport();
+
+    const composer = await page.locator('.compositor').boundingBox();
+    const bottomBar = await page.locator('.barra-baixo').boundingBox();
+    expect((composer?.y ?? 0) + (composer?.height ?? 0)).toBeLessThanOrEqual(bottomBar?.y ?? 0);
+
+    await page.getByRole('button', { name: 'Alternar trajetória do agente' }).click();
+    await expect(page.locator('.trajetoria')).toBeInViewport();
+    await page.locator('.trajetoria').getByRole('button', { name: 'Fechar' }).click();
+
+    await page.goBack();
+    await expect(page.getByRole('button', { name: /Beatriz Nogueira/ })).toBeVisible();
+    await expect(page.locator('#human-reply')).toBeHidden();
+
+    await page.goto('/cobranca');
+    await expect(page.getByRole('heading', { name: 'Cobrança' })).toBeVisible();
+    const overflow = await page.evaluate(
+      () => document.documentElement.scrollWidth > window.innerWidth + 1,
+    );
+    expect(overflow).toBe(false);
+
+    await page.getByRole('button', { name: 'Conta de Estúdio Vento' }).click();
+    await page.getByRole('button', { name: 'Sair' }).click();
+    await expect(page).toHaveURL(/\/$/);
+  });
 });
