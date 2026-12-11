@@ -103,7 +103,8 @@ try {
         await page.screenshot({ path: `capturas/${screen.name}-${vp.width}.png` });
         if (screen.name === 'conversas' && vp.width < 960) {
           await page.locator('.ima-conversa').first().click();
-          await page.waitForLoadState('networkidle');
+          await page.waitForSelector('.fio .msg');
+          await page.waitForTimeout(300);
           await page.screenshot({ path: `capturas/conversa-aberta-${vp.width}.png` });
         }
       }
