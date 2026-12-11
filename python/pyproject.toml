@@ -1,0 +1,17 @@
+[project]
+name = "pronto-evals"
+version = "1.0.0"
+description = "Pronto offline evals harness and document ingestion utilities"
+requires-python = ">=3.11"
+dependencies = []
+
+[dependency-groups]
+dev = ["pytest>=8.3.0", "ruff>=0.8.0"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+testpaths = ["tests"]

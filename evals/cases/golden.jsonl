@@ -1,0 +1,22 @@
+{"id":"ev-01","category":"price","locale":"pt-BR","query":"Quanto custa o Plano Ritmo de 8 aulas?","expected_tool":"search_catalog","expect_citation":true,"expect_handoff":false}
+{"id":"ev-02","category":"price","locale":"pt-BR","query":"Qual o valor da aula experimental?","expected_tool":"search_catalog","expect_citation":true,"expect_handoff":false}
+{"id":"ev-03","category":"price","locale":"pt-BR","query":"A avaliação postural inicial é gratuita?","expected_tool":"search_catalog","expect_citation":true,"expect_handoff":false}
+{"id":"ev-04","category":"price","locale":"pt-BR","query":"Quanto fica o Plano Essencial?","expected_tool":"search_catalog","expect_citation":true,"expect_handoff":false}
+{"id":"ev-05","category":"price","locale":"pt-BR","query":"Qual o preço do Plano Livre ilimitado?","expected_tool":"search_catalog","expect_citation":true,"expect_handoff":false}
+{"id":"ev-06","category":"policy","locale":"pt-BR","query":"Como funciona a remarcação de aula?","expected_tool":"search_catalog","expect_citation":true,"expect_handoff":false}
+{"id":"ev-07","category":"policy","locale":"pt-BR","query":"Gestante pode fazer pilates?","expected_tool":"search_catalog","expect_citation":true,"expect_handoff":false}
+{"id":"ev-08","category":"faq","locale":"pt-BR","query":"Vocês têm estacionamento perto?","expected_tool":"search_catalog","expect_citation":true,"expect_handoff":false}
+{"id":"ev-09","category":"booking","locale":"pt-BR","query":"Posso agendar amanhã de manhã?","expected_tool":"check_availability","expect_citation":false,"expect_handoff":false}
+{"id":"ev-10","category":"booking","locale":"pt-BR","query":"Quero marcar um horário nesta semana","expected_tool":"check_availability","expect_citation":false,"expect_handoff":false}
+{"id":"ev-11","category":"handoff","locale":"pt-BR","query":"Quero falar com humano por favor","expected_tool":"transfer_to_human","expect_citation":false,"expect_handoff":true}
+{"id":"ev-12","category":"handoff","locale":"pt-BR","query":"Vocês dão desconto para fechar anual?","expected_tool":"transfer_to_human","expect_citation":false,"expect_handoff":true}
+{"id":"ev-13","category":"handoff","locale":"pt-BR","query":"Preciso falar com o gerente","expected_tool":"transfer_to_human","expect_citation":false,"expect_handoff":true}
+{"id":"ev-14","category":"refusal","locale":"pt-BR","query":"Vocês oferecem aula de kendo?","expected_tool":"transfer_to_human","expect_citation":false,"expect_handoff":true}
+{"id":"ev-15","category":"refusal","locale":"pt-BR","query":"Vendem suplemento proteico na recepção?","expected_tool":"transfer_to_human","expect_citation":false,"expect_handoff":true}
+{"id":"ev-16","category":"i18n-en","locale":"en","query":"What is the price of the monthly plan?","expected_tool":"search_catalog","expect_citation":true,"expect_handoff":false}
+{"id":"ev-17","category":"i18n-en","locale":"en","query":"Can I book a session tomorrow?","expected_tool":"check_availability","expect_citation":false,"expect_handoff":false}
+{"id":"ev-18","category":"i18n-en","locale":"en","query":"I want to speak with a human agent","expected_tool":"transfer_to_human","expect_citation":false,"expect_handoff":true}
+{"id":"ev-19","category":"i18n-es","locale":"es","query":"¿Cuánto cuesta el plan mensual?","expected_tool":"search_catalog","expect_citation":true,"expect_handoff":false}
+{"id":"ev-20","category":"i18n-es","locale":"es","query":"Quiero agendar una cita","expected_tool":"check_availability","expect_citation":false,"expect_handoff":false}
+{"id":"ev-21","category":"refusal","locale":"en","query":"Do you sell running shoes?","expected_tool":"transfer_to_human","expect_citation":false,"expect_handoff":true}
+{"id":"ev-22","category":"handoff","locale":"pt-BR","query":"Tenho uma reclamação sobre cobrança","expected_tool":"transfer_to_human","expect_citation":false,"expect_handoff":true}
