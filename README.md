@@ -15,6 +15,13 @@
   <p><strong>English</strong> · <a href="README.pt-BR.md">Português (BR)</a> · <a href="README.es.md">Español</a></p>
 </div>
 
+![Kavren landing page](docs/screenshots/landing.png)
+
+| Sales funnel | Conversations (mobile) |
+|---|---|
+| ![Sales funnel](docs/screenshots/funil.png) | ![Conversations on mobile](docs/screenshots/conversas-mobile.png) |
+
+
 > [!IMPORTANT]
 > Demo data (Estúdio Vento) is strictly optional via `npm run seed:demo`. In production, real providers (OpenRouter, SMTP/mailer, WAHA/Meta, Telegram, Instagram, Voice, Stripe, Mercado Pago) are configured via environment variables (see `.env.example`).
 
@@ -62,14 +69,14 @@ cd python && uv run ruff check . && uv run pytest -q
 
 ## Configuration & Deploy
 1. Copy `.env.example` to `.dev.vars` (local) or configure secrets with `wrangler secret put <NAME>`.
-2. Create a D1 database (`wrangler d1 create pronto-db`) and update `database_id` in `wrangler.toml`.
-3. Apply migrations (`wrangler d1 migrations apply pronto-db --remote`) and deploy (`npm run build:web && wrangler deploy`).
+2. Create a D1 database (`wrangler d1 create kavren-db`) and update `database_id` in `wrangler.toml`.
+3. Apply migrations (`wrangler d1 migrations apply kavren-db --remote`) and deploy (`npm run build:web && wrangler deploy`).
 
 ## License
 MIT — Edson Cantuaria A. Neto ([edsondev.com.br](https://edsondev.com.br)).
 
 ## Configure and deploy
-1. Create the D1 database (`wrangler d1 create pronto-db`) and put its id in `wrangler.toml`; apply migrations with `wrangler d1 migrations apply pronto-db --remote`.
+1. Create the D1 database (`wrangler d1 create kavren-db`) and put its id in `wrangler.toml`; apply migrations with `wrangler d1 migrations apply kavren-db --remote`.
 2. Set secrets with `wrangler secret put <NAME>` (names in `.env.example`): `SESSION_SECRET`, `OPENROUTER_API_KEY` (model via `OPENROUTER_MODEL`), channel secrets, and the payment/e-mail providers below. Set `APP_URL` to the public https origin.
 3. **E-mail (password recovery):** `SMTP_HOST`, `SMTP_PORT` (587 = STARTTLS, 465 = implicit TLS), `SMTP_USER`, `SMTP_PASS`, `SMTP_FROM` send over a real TCP socket (`cloudflare:sockets`); alternatively `MAILER_WEBHOOK_URL` (+ `MAILER_WEBHOOK_SECRET`) for an HTTP mail bridge. Without either, recovery fails visibly (HTTP 503).
 4. **Payments:** set `MERCADOPAGO_ACCESS_TOKEN` and/or `STRIPE_SECRET_KEY`. Checkout is created at the provider; an invoice only becomes paid after the signed webhook arrives and the provider confirms the payment and amount. Point the webhooks to `https://<APP_URL>/api/webhooks/mercadopago` (secret in `MERCADOPAGO_WEBHOOK_SECRET`, HMAC `x-signature`) and `https://<APP_URL>/api/webhooks/stripe` (`STRIPE_WEBHOOK_SECRET`, event `checkout.session.*`). Card installments (2–12×) are annual-only; "half now, half later" opens a second checkout for the balance.

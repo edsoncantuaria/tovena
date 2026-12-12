@@ -36,13 +36,13 @@ async function waitForHealth(timeoutMs = 60_000) {
 }
 
 rmSync(PERSIST_DIR, { recursive: true, force: true });
-execFileSync('npx', ['wrangler', 'd1', 'migrations', 'apply', 'pronto-db', '--local', '--persist-to', PERSIST_DIR], {
+execFileSync('npx', ['wrangler', 'd1', 'migrations', 'apply', 'kavren-db', '--local', '--persist-to', PERSIST_DIR], {
   stdio: ['ignore', 'inherit', 'inherit'],
   env: { ...process.env, CI: '1' },
 });
 execFileSync('npx', ['tsx', 'tests/support/seed-demo-cli.ts'], {
   stdio: 'inherit',
-  env: { ...process.env, PRONTO_PERSIST_TO: `${process.cwd()}/${PERSIST_DIR}/v3` },
+  env: { ...process.env, KAVREN_PERSIST_TO: `${process.cwd()}/${PERSIST_DIR}/v3` },
 });
 
 const server = spawn(

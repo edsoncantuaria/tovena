@@ -25,7 +25,7 @@ channelRoutes.get('/', requireAuth, async (c) => {
     activeCount,
     maxChannels: plan.maxChannels,
     includesVoice: plan.includesVoice,
-    widgetSnippet: `<script src="${(c.env.APP_URL ?? 'https://pronto.edsondev.com.br').replace(/\/$/, '')}/widget/${session.tenantSlug}.js" defer></script>`,
+    widgetSnippet: `<script src="${(c.env.APP_URL ?? 'https://kavren.edsondev.com.br').replace(/\/$/, '')}/widget/${session.tenantSlug}.js" defer></script>`,
   });
 });
 

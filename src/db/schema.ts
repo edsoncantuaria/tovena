@@ -6,7 +6,7 @@ export const tenants = sqliteTable('tenants', {
   slug: text('slug').notNull().unique(),
   locale: text('locale').notNull().default('pt-BR'),
   openingHours: text('opening_hours').notNull().default('07:00-20:00'),
-  agentName: text('agent_name').notNull().default('Pronto'),
+  agentName: text('agent_name').notNull().default('Kavren'),
   agentTone: text('agent_tone').notNull().default('profissional'),
   followupHours: integer('followup_hours').notNull().default(4),
   minConfidence: integer('min_confidence').notNull().default(85),

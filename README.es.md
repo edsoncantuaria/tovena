@@ -7,6 +7,13 @@
   <p><a href="README.md">English</a> · <a href="README.pt-BR.md">Português (BR)</a> · <strong>Español</strong></p>
 </div>
 
+![Página principal de Kavren](docs/screenshots/landing.png)
+
+| Embudo de ventas | Conversaciones (móvil) |
+|---|---|
+| ![Embudo de ventas](docs/screenshots/funil.png) | ![Conversaciones en el móvil](docs/screenshots/conversas-mobile.png) |
+
+
 ## Inicio rápido
 ```bash
 npm ci

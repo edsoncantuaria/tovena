@@ -4,7 +4,7 @@ import { seedDemo } from './seed-demo.js';
 
 const proxy = await getPlatformProxy<{ DB: D1Database }>({
   configPath: 'wrangler.toml',
-  persist: process.env.PRONTO_PERSIST_TO ? { path: process.env.PRONTO_PERSIST_TO } : true,
+  persist: process.env.KAVREN_PERSIST_TO ? { path: process.env.KAVREN_PERSIST_TO } : true,
 });
 
 try {

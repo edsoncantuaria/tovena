@@ -45,7 +45,7 @@ app.post('/mcp', async (c) => {
 
 app.get('/widget/:slug.js', (c) => {
   const slug = (c.req.param('slug') ?? '').replace(/[^a-z0-9-]/gi, '');
-  const appUrl = (c.env.APP_URL ?? 'https://pronto.edsondev.com.br').replace(/\/$/, '');
+  const appUrl = (c.env.APP_URL ?? 'https://kavren.edsondev.com.br').replace(/\/$/, '');
   const script = `(() => {
   const endpoint = "${appUrl}/api/channels/public/widget/${slug}/message";
   window.KavrenWidget = { slug: "${slug}", endpoint };

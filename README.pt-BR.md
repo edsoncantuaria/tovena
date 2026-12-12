@@ -15,6 +15,13 @@
   <p><a href="README.md">English</a> · <strong>Português (BR)</strong> · <a href="README.es.md">Español</a></p>
 </div>
 
+![Página inicial do Kavren](docs/screenshots/landing.png)
+
+| Funil de vendas | Conversas (celular) |
+|---|---|
+| ![Funil de vendas](docs/screenshots/funil.png) | ![Conversas no celular](docs/screenshots/conversas-mobile.png) |
+
+
 > [!IMPORTANT]
 > Os dados de demonstração (*Estúdio Vento*) são opcionais via `npm run seed:demo`. Em produção, todos os provedores reais (OpenRouter, e-mail, WAHA/Meta, Telegram, Instagram, Voz, Stripe e Mercado Pago) são configurados por variáveis de ambiente (`.env.example`).
 
@@ -55,7 +62,7 @@ cd python && uv run ruff check . && uv run pytest -q
 MIT — Edson Cantuaria A. Neto ([edsondev.com.br](https://edsondev.com.br)).
 
 ## Configuração e deploy
-1. Crie o D1 (`wrangler d1 create pronto-db`), coloque o id em `wrangler.toml` e aplique as migrações com `wrangler d1 migrations apply pronto-db --remote`.
+1. Crie o D1 (`wrangler d1 create kavren-db`), coloque o id em `wrangler.toml` e aplique as migrações com `wrangler d1 migrations apply kavren-db --remote`.
 2. Defina os segredos com `wrangler secret put <NOME>` (nomes em `.env.example`): `SESSION_SECRET`, `OPENROUTER_API_KEY` (modelo em `OPENROUTER_MODEL`), segredos dos canais e dos provedores abaixo. `APP_URL` é a origem https pública.
 3. **E-mail (recuperação de senha):** `SMTP_HOST`, `SMTP_PORT` (587 = STARTTLS, 465 = TLS direto), `SMTP_USER`, `SMTP_PASS`, `SMTP_FROM` enviam por socket TCP real (`cloudflare:sockets`); alternativamente `MAILER_WEBHOOK_URL` (+ `MAILER_WEBHOOK_SECRET`) para uma ponte HTTP. Sem nenhum dos dois, a recuperação falha de forma visível (HTTP 503).
 4. **Pagamentos:** defina `MERCADOPAGO_ACCESS_TOKEN` e/ou `STRIPE_SECRET_KEY`. O checkout é criado no provedor; a fatura só vira paga depois do webhook assinado e da confirmação do pagamento e do valor junto ao provedor. Aponte os webhooks para `https://<APP_URL>/api/webhooks/mercadopago` (`MERCADOPAGO_WEBHOOK_SECRET`, HMAC `x-signature`) e `https://<APP_URL>/api/webhooks/stripe` (`STRIPE_WEBHOOK_SECRET`, eventos `checkout.session.*`). Parcelamento no cartão (2–12×) só no anual; "metade agora, metade depois" abre um segundo checkout para o saldo.
