@@ -25,6 +25,10 @@ export function App(): ReactNode {
   }, []);
 
   useEffect(() => {
+    document.documentElement.lang = locale;
+  }, [locale]);
+
+  useEffect(() => {
     void apiFetch<{ session: SessionUser | null }>('/api/auth/me')
       .then((res) => setSession(res.session))
       .catch(() => setSession(null))
@@ -46,8 +50,15 @@ export function App(): ReactNode {
 
   if (loading) {
     return (
-      <div style={{ minHeight: '100vh', display: 'grid', placeItems: 'center', color: 'var(--tinta-2)' }}>
-        Carregando Pronto…
+      <div
+        style={{
+          minHeight: '100vh',
+          display: 'grid',
+          placeItems: 'center',
+          color: 'var(--texto-2)',
+        }}
+      >
+        Carregando Kavren…
       </div>
     );
   }
@@ -99,10 +110,10 @@ export function App(): ReactNode {
   }
 
   return (
-    <div className="auth-palco pautado">
+    <div className="auth-palco">
       <div className="ima auth-card" style={{ textAlign: 'center', display: 'grid', gap: 12 }}>
         <h1 style={{ fontSize: 'var(--h2)' }}>Este ímã não gruda em nada.</h1>
-        <p style={{ color: 'var(--tinta-2)', margin: 0 }}>A página que você procurou não existe.</p>
+        <p style={{ color: 'var(--texto-2)', margin: 0 }}>A página que você procurou não existe.</p>
         <button type="button" className="btn btn-primario" onClick={() => navigate('/')}>
           Voltar para o início
         </button>
