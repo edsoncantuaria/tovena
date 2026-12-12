@@ -1,4 +1,4 @@
-# Contributing to Pronto
+# Contributing to Kavren
 
 ## Prerequisites
 - Node.js 22+

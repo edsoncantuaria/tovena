@@ -1,10 +1,10 @@
 <a id="readme-top"></a>
 
 <div align="center">
-  <img src="web/public/favicon.svg" alt="Logo do Pronto" width="80" height="80" />
-  <h1>Pronto</h1>
-  <p><strong>Vendedor com IA para pequenos negócios no widget do site, WhatsApp, voz, Telegram e DMs do Instagram.</strong></p>
-  <p>Responde leads em segundos citando a fonte exata do catálogo, agenda direto na agenda do negócio, extrai comprovantes e passa para o time quando precisa.</p>
+  <img src="web/public/favicon.svg" alt="Logo do Kavren" width="80" height="80" />
+  <h1>Kavren</h1>
+  <p><strong>Vendedor com IA multicanal para clínicas, estúdios, oficinas e escolas: widget do site, WhatsApp, voz, Telegram e DMs do Instagram, com funil, agenda e cobrança.</strong></p>
+  <p>Responde leads em segundos citando a fonte exata do catálogo, agenda direto na agenda do negócio, extrai comprovantes para o time aprovar e passa para o time quando precisa.</p>
   <p>
     <a href="#inicio-rapido">Início rápido</a> ·
     <a href="#o-que-valida">O que valida</a> ·
@@ -19,7 +19,7 @@
 > Os dados de demonstração (*Estúdio Vento*) são opcionais via `npm run seed:demo`. Em produção, todos os provedores reais (OpenRouter, e-mail, WAHA/Meta, Telegram, Instagram, Voz, Stripe e Mercado Pago) são configurados por variáveis de ambiente (`.env.example`).
 
 ## O que é
-O Pronto é um SaaS multi-tenant construído com **Cloudflare Workers**, **D1**, **Hono**, **Drizzle ORM**, **React 19 + Vite (TypeScript)** e uma suíte de **evals em Python (`pytest`/`ruff`)**. Todos os canais convergem para um funil kanban único (`Nova → Em conversa → Agendada → Cliente → Perdida`) e uma caixa de conversas com citações, trajetória do agente e revisão de comprovantes.
+O Kavren é um SaaS multi-tenant para negócios que vivem de hora marcada, construído com **Cloudflare Workers**, **D1**, **Hono**, **Drizzle ORM**, **React 19 + Vite (TypeScript)** e uma suíte de **evals em Python (`pytest`/`ruff`)**. Todos os canais convergem para um funil único em formato de lousa (`Nova → Em conversa → Agendada → Cliente → Perdida`) e uma caixa de conversas com citações, trajetória do agente e revisão de comprovantes.
 
 ## O que não é
 - Não inventa preço nem desconto: sem fonte confirmada na base de conhecimento, encaminha para atendimento humano.

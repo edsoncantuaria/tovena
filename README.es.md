@@ -1,9 +1,9 @@
 <a id="readme-top"></a>
 
 <div align="center">
-  <img src="web/public/favicon.svg" alt="Logo de Pronto" width="80" height="80" />
-  <h1>Pronto</h1>
-  <p><strong>Vendedor con IA para pequeños negocios en widget web, WhatsApp, voz, Telegram y DMs de Instagram.</strong></p>
+  <img src="web/public/favicon.svg" alt="Logo de Kavren" width="80" height="80" />
+  <h1>Kavren</h1>
+  <p><strong>Vendedor con IA multicanal para clínicas, estudios, talleres y escuelas: widget web, WhatsApp, voz, Telegram y DMs de Instagram, con embudo, agenda y cobro.</strong></p>
   <p><a href="README.md">English</a> · <a href="README.pt-BR.md">Português (BR)</a> · <strong>Español</strong></p>
 </div>
 

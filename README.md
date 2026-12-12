@@ -1,10 +1,10 @@
 <a id="readme-top"></a>
 
 <div align="center">
-  <img src="web/public/favicon.svg" alt="Pronto logo" width="80" height="80" />
-  <h1>Pronto</h1>
-  <p><strong>AI sales agent for small businesses across site widget, WhatsApp, voice, Telegram, and Instagram DMs.</strong></p>
-  <p>Answers leads in seconds citing exact catalog sources, books appointments directly into your schedule, extracts payment receipts, and hands off to your team when needed.</p>
+  <img src="web/public/favicon.svg" alt="Kavren logo" width="80" height="80" />
+  <h1>Kavren</h1>
+  <p><strong>Multichannel AI salesperson for clinics, studios, workshops and schools: site widget, WhatsApp, voice, Telegram and Instagram DMs, with funnel, scheduling and billing.</strong></p>
+  <p>Answers leads in seconds citing exact catalog sources, books appointments directly into your schedule, extracts payment receipts for your team to approve, and hands off to your team when needed.</p>
   <p>
     <a href="#quickstart">Quickstart</a> ·
     <a href="#what-it-validates">What it validates</a> ·
@@ -19,10 +19,10 @@
 > Demo data (Estúdio Vento) is strictly optional via `npm run seed:demo`. In production, real providers (OpenRouter, SMTP/mailer, WAHA/Meta, Telegram, Instagram, Voice, Stripe, Mercado Pago) are configured via environment variables (see `.env.example`).
 
 ## What it is
-Pronto is a multi-tenant SaaS sales platform built with **Cloudflare Workers**, **D1**, **Hono**, **Drizzle ORM**, **React 19 + Vite (TypeScript)**, and a **Python (`pytest`/`ruff`) evals harness**. Every lead across site widget, WhatsApp (WAHA & Meta Cloud API), Telegram, Instagram DMs, and Voice lands in a single whiteboard kanban funnel (`Nova → Em conversa → Agendada → Cliente → Perdida`) and unified conversation inbox.
+Kavren is a multi-tenant SaaS sales platform for businesses that run on appointments, built with **Cloudflare Workers**, **D1**, **Hono**, **Drizzle ORM**, **React 19 + Vite (TypeScript)**, and a **Python (`pytest`/`ruff`) evals harness**. Every lead across site widget, WhatsApp (WAHA & Meta Cloud API), Telegram, Instagram DMs, and Voice lands in a single chalkboard funnel (`Nova → Em conversa → Agendada → Cliente → Perdida`) and unified conversation inbox.
 
 ## What it is not
-- Not an unrestricted chatbot: Pronto refuses to invent prices or discounts and escalates to a human agent when no catalog source matches.
+- Not an unrestricted chatbot: Kavren refuses to invent prices or discounts and escalates to a human agent when no catalog source matches.
 - Not a full ERP/CRM: focused on fast lead response, qualification, booking, and plan billing.
 - Not a standalone demo: agent tool use, RAG with citations, document extraction, MCP server, and evals are integrated directly into the product lifecycle.
 
@@ -46,7 +46,7 @@ Open `http://127.0.0.1:8791`. The optional `seed:demo` script (fixture in `tests
 | Billing cycles (2–12× annual only, 50/50 partial, Pix) | `calculateCheckoutAmounts` + server enforcement | [tests/billing-and-channels.test.ts](tests/billing-and-channels.test.ts) |
 | Payments only settle via provider confirmation: signed webhook → provider lookup → amount match → idempotent apply | HMAC-SHA256 (Meta/Stripe/Mercado Pago) + `webhook_events` + atomic charge claim | [tests/api-integration.test.ts](tests/api-integration.test.ts) |
 | MCP token auth & tool allowlist | Bearer hash lookup + explicit `ALLOWED_MCP_TOOLS` | [tests/api-integration.test.ts](tests/api-integration.test.ts) |
-| Responsive layout (390/768/1366/1440) & reduced-motion | Playwright E2E assertions | [e2e/pronto.spec.ts](e2e/pronto.spec.ts) |
+| Responsive layout (390/768/1366/1440) & reduced-motion | Playwright E2E assertions | [e2e/kavren.spec.ts](e2e/kavren.spec.ts) |
 | 22 golden agent/RAG/refusal/i18n eval cases | Offline Python runner | [python/tests/test_evals.py](python/tests/test_evals.py) |
 
 ## How to test

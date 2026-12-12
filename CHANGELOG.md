@@ -1,6 +1,16 @@
 # Changelog
 
-All notable changes to Pronto are documented in this file.
+All notable changes to Kavren are documented in this file.
+
+## [Unreleased]
+### Changed
+- Product renamed from Pronto to Kavren: interface, landing, metadata, e-mails, receipts, MCP token prefix (`kavren_mcp_`; issued tokens keep working) and widget global (`window.KavrenWidget`). Database, Worker and session cookie names are unchanged.
+- New visual identity: green chalkboard field, magnet surfaces, yellow action color; status is always shown with icon and label.
+- Landing rewritten for clinics, studios, workshops and schools, fully translated to EN, pt-BR and ES.
+### Fixed
+- The landing demo no longer fabricates a reply when the API fails; it says it is unavailable.
+- The sample conversation in the landing demo is labelled as an example.
+- The phone funnel shows that more stage tabs can be scrolled into view.
 
 ## [1.0.0] - 2026-12-11
 ### Added
