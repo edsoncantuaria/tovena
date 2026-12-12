@@ -5,7 +5,7 @@ All notable changes to Kavren are documented in this file.
 ## [Unreleased]
 ### Changed
 - Product renamed from Pronto to Kavren: interface, landing, metadata, e-mails, receipts, MCP token prefix (`kavren_mcp_`; issued tokens keep working) and widget global (`window.KavrenWidget`). Database, Worker and session cookie names are unchanged.
-- New visual identity: green chalkboard field, magnet surfaces, yellow action color; status is always shown with icon and label.
+- New visual identity: deep green field with a fine grid, flat aligned surfaces, yellow reserved for the primary action; status is always shown with icon and label.
 - Landing rewritten for clinics, studios, workshops and schools, fully translated to EN, pt-BR and ES.
 ### Fixed
 - The landing demo no longer fabricates a reply when the API fails; it says it is unavailable.

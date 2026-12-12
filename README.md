@@ -19,7 +19,7 @@
 > Demo data (Estúdio Vento) is strictly optional via `npm run seed:demo`. In production, real providers (OpenRouter, SMTP/mailer, WAHA/Meta, Telegram, Instagram, Voice, Stripe, Mercado Pago) are configured via environment variables (see `.env.example`).
 
 ## What it is
-Kavren is a multi-tenant SaaS sales platform for businesses that run on appointments, built with **Cloudflare Workers**, **D1**, **Hono**, **Drizzle ORM**, **React 19 + Vite (TypeScript)**, and a **Python (`pytest`/`ruff`) evals harness**. Every lead across site widget, WhatsApp (WAHA & Meta Cloud API), Telegram, Instagram DMs, and Voice lands in a single chalkboard funnel (`Nova → Em conversa → Agendada → Cliente → Perdida`) and unified conversation inbox.
+Kavren is a multi-tenant SaaS sales platform for businesses that run on appointments, built with **Cloudflare Workers**, **D1**, **Hono**, **Drizzle ORM**, **React 19 + Vite (TypeScript)**, and a **Python (`pytest`/`ruff`) evals harness**. Every lead across site widget, WhatsApp (WAHA & Meta Cloud API), Telegram, Instagram DMs, and Voice lands in a single funnel (`Nova → Em conversa → Agendada → Cliente → Perdida`) and unified conversation inbox.
 
 ## What it is not
 - Not an unrestricted chatbot: Kavren refuses to invent prices or discounts and escalates to a human agent when no catalog source matches.

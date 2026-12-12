@@ -37,10 +37,9 @@ export function DemoBoard({
   return (
     <section id="demo" aria-labelledby="demo-titulo">
       <h2 id="demo-titulo">{copy.title}</h2>
-      <span className="traco" />
       <p className="secao-intro">{copy.intro}</p>
 
-      <div className="conversa-lousa">
+      <div className="conversa-demo">
         <header className="conversa-cab">
           <ChannelIcon kind="widget" />
           <strong>{copy.business}</strong>

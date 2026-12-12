@@ -29,45 +29,26 @@
   min-height: 0;
   overflow-y: auto;
 }
-.ima-conversa {
-  position: relative;
+.item-conversa {
   flex: none;
   display: grid;
   justify-items: start;
   gap: 4px;
   width: 100%;
-  padding: 12px 30px 12px 18px;
+  padding: 10px 12px 10px 15px;
   cursor: pointer;
   text-align: left;
-  border: 2px solid var(--giz);
+  border: 0;
   background: var(--superficie);
-  border-radius: var(--r-ima);
+  border-radius: var(--r-painel);
   font-family: inherit;
-  transition: transform var(--dur-fast) var(--ease-out);
+  transition: box-shadow var(--dur-fast) linear;
 }
-.ima-conversa::before {
-  content: '';
-  position: absolute;
-  left: 6px;
-  top: 12px;
-  bottom: 12px;
-  width: 4px;
-  border-radius: 2px;
-  background: var(--lousa);
-  transform: scaleY(0);
-  transition: transform var(--dur-base) var(--ease-out);
+.item-conversa:hover {
+  box-shadow: 0 0 0 1px var(--claro);
 }
-.ima-conversa:hover {
-  transform: translateY(-2px);
-}
-.ima-conversa:active {
-  transform: scale(0.985);
-}
-.ima-conversa[aria-current='true'] {
-  box-shadow: 0 0 0 3px var(--acao);
-}
-.ima-conversa[aria-current='true']::before {
-  transform: scaleY(1);
+.item-conversa[aria-current='true'] {
+  box-shadow: 0 0 0 2px var(--acao);
 }
 .conv-linha {
   display: flex;
@@ -110,8 +91,9 @@
   gap: var(--e3);
   min-width: 0;
   min-height: 0;
-  border: 2px solid var(--giz-traco);
-  border-radius: var(--r-ima);
+  background: var(--campo);
+  border: 1px solid var(--linha-campo);
+  border-radius: var(--r-painel);
   padding: var(--e4);
 }
 .fio-cab {
@@ -121,7 +103,7 @@
   gap: var(--e3);
   flex-wrap: wrap;
   padding-bottom: var(--e3);
-  border-bottom: 1.5px dashed var(--traco);
+  border-bottom: 1px solid var(--linha-campo);
 }
 .fio-quem {
   display: flex;
@@ -158,12 +140,11 @@
   content: '';
   position: absolute;
   inset: 0 0 auto;
-  height: 4px;
-  border-radius: 2px;
-  background: var(--giz-traco);
+  height: 2px;
+  background: var(--linha-campo);
 }
 .etapas li::after {
-  background: var(--giz);
+  background: var(--claro);
   transform: scaleX(0);
   transform-origin: left;
 }
@@ -184,7 +165,7 @@
   animation-delay: 270ms;
 }
 .etapas li[aria-current='step'] {
-  font-weight: 800;
+  font-weight: 700;
 }
 .etapas li[aria-current='step']::after {
   background: var(--aguardando);
@@ -212,8 +193,8 @@
   gap: var(--e2);
   padding: var(--e3);
   background: var(--superficie);
-  border: 2px solid var(--giz);
-  border-radius: var(--r-ima);
+  border: 1px solid var(--traco);
+  border-radius: var(--r-painel);
   font-size: var(--micro);
   font-weight: 700;
 }
@@ -225,8 +206,8 @@
   gap: var(--e2);
   padding: var(--e2) var(--e3);
   background: var(--superficie);
-  border: 2px solid var(--giz);
-  border-radius: var(--r-ima);
+  border: 1px solid var(--traco);
+  border-radius: var(--r-painel);
   font-size: var(--micro);
 }
 .extraido strong {
@@ -249,7 +230,7 @@
   height: 20px;
   z-index: 1;
   pointer-events: none;
-  background: linear-gradient(var(--lousa), transparent);
+  background: linear-gradient(var(--campo), transparent);
 }
 .fio .mensagens-wrap::before {
   top: 0;
@@ -278,7 +259,7 @@
 .fonte-trecho {
   margin-top: var(--e2);
   padding: var(--e2) var(--e3);
-  border-left: 3px solid var(--acao);
+  border-left: 2px solid var(--tinta-2);
   border-radius: var(--r-chip);
   background: var(--recua);
   font-size: var(--micro);
@@ -296,15 +277,15 @@
   display: flex;
   gap: var(--e2);
   padding-top: var(--e3);
-  border-top: 1.5px dashed var(--traco);
+  border-top: 1px solid var(--linha-campo);
 }
 
 .trajetoria {
   min-height: 0;
   overflow-y: auto;
   background: var(--superficie);
-  border: 2px solid var(--giz);
-  border-radius: var(--r-ima);
+  border: 1px solid var(--traco);
+  border-radius: var(--r-painel);
   padding: var(--e3);
   font-size: var(--micro);
   animation: surge var(--dur-base) var(--ease-out);
@@ -331,7 +312,7 @@
 }
 .passos li {
   padding: var(--e3) 0;
-  border-top: 1.5px dashed var(--traco);
+  border-top: 1px solid var(--traco);
 }
 .passos li strong {
   display: block;
@@ -350,7 +331,7 @@
     bottom: var(--e3);
     width: 320px;
     z-index: 45;
-    box-shadow: 0 18px 60px rgba(38, 36, 30, 0.2);
+    box-shadow: 0 18px 60px rgba(10, 26, 21, 0.2);
   }
 }
 
@@ -413,6 +394,6 @@
     bottom: calc(74px + env(safe-area-inset-bottom));
     max-height: 60dvh;
     z-index: 55;
-    box-shadow: 0 -12px 48px rgba(38, 36, 30, 0.22);
+    box-shadow: 0 -12px 48px rgba(10, 26, 21, 0.22);
   }
 }

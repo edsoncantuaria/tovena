@@ -39,7 +39,7 @@ export function FunnelPage({
   const [query, setQuery] = useState('');
   const [onlyHuman, setOnlyHuman] = useState(false);
   const [mobileStage, setMobileStage] = useState<LeadItem['stage']>('nova');
-  const [stuckLeadId, setStuckLeadId] = useState<string | null>(null);
+  const [recentLeadId, setRecentLeadId] = useState<string | null>(null);
   const [showNewModal, setShowNewModal] = useState(false);
   const [pendingLostLead, setPendingLostLead] = useState<LeadItem | null>(null);
 
@@ -84,8 +84,8 @@ export function FunnelPage({
       body: JSON.stringify({ stage: nextStage }),
     });
     setLeads((prev) => prev.map((l) => (l.id === leadId ? res.lead : l)));
-    setStuckLeadId(leadId);
-    setTimeout(() => setStuckLeadId((curr) => (curr === leadId ? null : curr)), 500);
+    setRecentLeadId(leadId);
+    setTimeout(() => setRecentLeadId((curr) => (curr === leadId ? null : curr)), 500);
   }
 
   async function handleCreateLead(e: FormEvent): Promise<void> {
@@ -106,7 +106,7 @@ export function FunnelPage({
       }),
     });
     setLeads((prev) => [res.lead, ...prev]);
-    setStuckLeadId(res.lead.id);
+    setRecentLeadId(res.lead.id);
     setNewName('');
     setNewSummary('');
     setShowNewModal(false);
@@ -207,7 +207,6 @@ export function FunnelPage({
               <header className="coluna-cab">
                 <div>
                   <h2>{st.label}</h2>
-                  <span className="traco" />
                   <span className="valor-coluna tab">{formatBrl(totalCents)}</span>
                 </div>
                 <span className="chip tab">{items.length}</span>
@@ -216,12 +215,12 @@ export function FunnelPage({
                 {items.map((lead) => (
                   <article
                     key={lead.id}
-                    className={`ima ima-interativa ima-lead ${stuckLeadId === lead.id ? 'grudou' : ''}`}
+                    className={`painel painel-interativo cartao-lead ${recentLeadId === lead.id ? 'realce' : ''}`}
                     data-canal={lead.channel}
                   >
                     <div className="nome">{lead.name}</div>
                     <div className="linha2">
-                      <span className="pino">
+                      <span className="canal">
                         <ChannelIcon kind={lead.channel} />
                         {channelLabel(lead.channel)}
                       </span>
@@ -273,10 +272,10 @@ export function FunnelPage({
       </div>
 
       {filtered.length === 0 && (
-        <div className="ima" style={{ padding: 32, textAlign: 'center', marginTop: 16 }}>
+        <div className="painel" style={{ padding: 32, textAlign: 'center', marginTop: 16 }}>
           <strong>Nenhum lead encontrado</strong>
           <p style={{ color: 'var(--texto-2)' }}>
-            Limpe a busca ou os filtros para ver todo o quadro.
+            Limpe a busca ou os filtros para ver todo o funil.
           </p>
           <button
             type="button"
@@ -291,7 +290,7 @@ export function FunnelPage({
         </div>
       )}
 
-      <Modal open={showNewModal} title="Novo lead no quadro" onClose={() => setShowNewModal(false)}>
+      <Modal open={showNewModal} title="Novo lead" onClose={() => setShowNewModal(false)}>
         <form onSubmit={handleCreateLead} noValidate>
           <div className="campo">
             <label htmlFor="novo-lead-nome">Nome do lead</label>
@@ -351,7 +350,7 @@ export function FunnelPage({
               Cancelar
             </button>
             <button type="submit" className="btn btn-primario">
-              Colar no quadro
+              Adicionar lead
             </button>
           </div>
         </form>
@@ -372,7 +371,7 @@ export function FunnelPage({
             className="btn btn-fantasma"
             onClick={() => setPendingLostLead(null)}
           >
-            Manter no quadro
+            Manter no funil
           </button>
           <button
             type="button"

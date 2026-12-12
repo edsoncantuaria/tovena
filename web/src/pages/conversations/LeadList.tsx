@@ -57,7 +57,7 @@ export function LeadList({ leads, selectedId, locale, onSelect }: LeadListProps)
           <button
             key={lead.id}
             type="button"
-            className="ima-conversa"
+            className="item-conversa"
             data-canal={lead.channel}
             aria-current={lead.id === selectedId ? 'true' : undefined}
             onClick={() => onSelect(lead.id)}
@@ -66,7 +66,7 @@ export function LeadList({ leads, selectedId, locale, onSelect }: LeadListProps)
               <strong className="conv-nome">{lead.name}</strong>
               <time dateTime={lead.lastMessageAt}>{formatElapsed(lead.lastMessageAt)}</time>
             </span>
-            <span className="pino">
+            <span className="canal">
               <ChannelIcon kind={lead.channel} />
               {channelLabel(lead.channel)}
             </span>

@@ -27,7 +27,7 @@ export const ES: LandingCopy = {
     { name: 'Escuelas', line: 'Cuotas, grupos y visita agendada sin fila.' },
   ],
   demo: {
-    title: 'Una conversación en la pizarra',
+    title: 'Una conversación de atención',
     intro: 'Pregunta como un cliente de Estúdio Vento, un negocio ficticio.',
     business: 'Kavren · Estúdio Vento',
     status: 'negocio ficticio de demostración',
@@ -75,11 +75,11 @@ export const ES: LandingCopy = {
       desc: 'DMs respondidos dentro de la ventana oficial de la plataforma.',
     },
   ],
-  howTitle: 'Embudo, agenda y cobro en la misma pizarra',
+  howTitle: 'Embudo, agenda y cobro en un mismo lugar',
   steps: [
     {
       title: 'Embudo',
-      body: 'Cada contacto es un imán: nuevo, en conversación, agendado, cliente o perdido. Cuando hace falta una persona, se llama al equipo.',
+      body: 'Cada contacto tiene una etapa visible: nuevo, en conversación, agendado, cliente o perdido. Cuando hace falta una persona, se llama al equipo.',
     },
     {
       title: 'Agenda',

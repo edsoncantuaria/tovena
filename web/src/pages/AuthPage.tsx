@@ -89,7 +89,7 @@ export function AuthPage({ mode, navigate, onAuthenticated }: AuthPageProps): Re
 
   const title =
     mode === 'login'
-      ? 'Entrar no quadro'
+      ? 'Entrar no painel'
       : mode === 'register'
         ? 'Criar conta'
         : mode === 'forgot'
@@ -107,7 +107,7 @@ export function AuthPage({ mode, navigate, onAuthenticated }: AuthPageProps): Re
 
   return (
     <div className="auth-palco">
-      <div className="ima auth-card">
+      <div className="painel auth-card">
         <div style={{ display: 'flex', justifyContent: 'center', marginBottom: 12 }}>
           <a className="marca" href="/" onClick={go('/')}>
             <BrandLogo />
