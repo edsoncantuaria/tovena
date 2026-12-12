@@ -23,7 +23,7 @@ export function createMailer(env: Env): Mailer {
   if (env.MAILER_WEBHOOK_URL) {
     const url = env.MAILER_WEBHOOK_URL;
     const secret = env.MAILER_WEBHOOK_SECRET ?? '';
-    const from = env.SMTP_FROM ?? 'noreply@pronto.app';
+    const from = env.SMTP_FROM ?? 'noreply@edsondev.com.br';
     return {
       async send(message: EmailMessage): Promise<void> {
         const res = await fetch(url, {

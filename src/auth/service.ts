@@ -46,7 +46,7 @@ export async function registerOwner(
     slug,
     locale,
     openingHours: '08:00-19:00',
-    agentName: 'Pronto',
+    agentName: 'Kavren',
     agentTone: 'profissional',
     followupHours: 4,
     minConfidence: 85,
@@ -200,7 +200,7 @@ export async function requestPasswordReset(
   const resetLink = `${appUrl.replace(/\/$/, '')}/redefinir?token=${encodeURIComponent(rawToken)}`;
   await mailer.send({
     to: user.email,
-    subject: 'Pronto — Recuperação de senha',
+    subject: 'Kavren — Recuperação de senha',
     text: `Use este link de uso único para redefinir sua senha (válido por 30 minutos): ${resetLink}`,
     html: `<p>Use este link de uso único para redefinir sua senha (válido por 30 minutos):</p><p><a href="${resetLink}">${resetLink}</a></p>`,
   });

@@ -88,7 +88,7 @@ try {
 
       // Login as demo owner
       const loginRes = await page.request.post(`${BASE}/api/auth/login`, {
-        data: { email: 'demo@pronto.test', password: 'demo-pronto-2026' },
+        data: { email: 'demo@kavren.test', password: 'demo-kavren-2026' },
       });
       if (!loginRes.ok()) throw new Error(`Demo login failed (${loginRes.status()})`);
 

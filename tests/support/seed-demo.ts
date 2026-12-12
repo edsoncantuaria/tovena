@@ -13,8 +13,8 @@ import {
 import { hashPassword, newId } from '../../src/lib/crypto.js';
 import { ingestDocument } from '../../src/rag/ingest.js';
 
-export const DEMO_EMAIL = 'demo@pronto.test';
-export const DEMO_PASSWORD = 'demo-pronto-2026';
+export const DEMO_EMAIL = 'demo@kavren.test';
+export const DEMO_PASSWORD = 'demo-kavren-2026';
 
 export async function seedDemo(
   db: Database,
@@ -34,7 +34,7 @@ export async function seedDemo(
     slug: 'estudio-vento',
     locale: 'pt-BR',
     openingHours: '07:00-20:00',
-    agentName: 'Pronto',
+    agentName: 'Kavren',
     agentTone: 'profissional',
     followupHours: 4,
     minConfidence: 85,
@@ -110,7 +110,7 @@ Recomendamos roupas confortáveis e meias antiderrapantes.`,
       status: 'error',
       activity: 19,
       error:
-        'Token inválido desde ontem, 16:40. O bot foi recriado no BotFather e o Pronto ainda guarda o token antigo.',
+        'Token inválido desde ontem, 16:40. O bot foi recriado no BotFather e o Kavren ainda guarda o token antigo.',
     },
     {
       kind: 'voz',

@@ -11,7 +11,7 @@ try {
   const db = createDb(proxy.env.DB);
   const result = await seedDemo(db);
   process.stdout.write(
-    `Negócio de demonstração pronto (${result.tenantSlug}).\n  e-mail: ${result.email}\n  senha:  ${result.password}\n`,
+    `Negócio de demonstração criado (${result.tenantSlug}).\n  e-mail: ${result.email}\n  senha:  ${result.password}\n`,
   );
 } finally {
   await proxy.dispose();

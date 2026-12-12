@@ -24,7 +24,7 @@ type InvoiceRow = typeof invoices.$inferSelect;
 
 function describeCharge(planId: string, cycle: string, receiptNumber: string): string {
   const plan = getPlanById(planId);
-  return `Pronto ${plan.name} (${cycle === 'annual' ? 'anual' : 'mensal'}) · ${receiptNumber}`;
+  return `Kavren ${plan.name} (${cycle === 'annual' ? 'anual' : 'mensal'}) · ${receiptNumber}`;
 }
 
 function firstChargeCents(invoice: InvoiceRow): number {

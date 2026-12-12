@@ -46,7 +46,7 @@ function extractCookie(res: Response): string {
   return raw.split(';')[0] ?? '';
 }
 
-describe('Pronto API integration', () => {
+describe('Kavren API integration', () => {
   it('registers owners, enforces tenant isolation, runs agent with citation, billing, and MCP', async () => {
     defaultLimiter.reset();
 

@@ -1,7 +1,7 @@
 [project]
 name = "pronto-evals"
 version = "1.0.0"
-description = "Pronto offline evals harness and document ingestion utilities"
+description = "Kavren offline evals harness and document ingestion utilities"
 requires-python = ">=3.11"
 dependencies = []
 

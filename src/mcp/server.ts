@@ -28,7 +28,7 @@ export async function issueMcpToken(
   allowedTools: McpToolName[] = [...ALLOWED_MCP_TOOLS],
 ): Promise<{ id: string; rawToken: string; allowedTools: McpToolName[] }> {
   const id = newId('mcp');
-  const rawToken = `pronto_mcp_${randomToken(24)}`;
+  const rawToken = `kavren_mcp_${randomToken(24)}`;
   const tokenHash = await sha256Hex(rawToken);
   await db.insert(mcpTokens).values({
     id,

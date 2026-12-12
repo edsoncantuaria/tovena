@@ -125,7 +125,7 @@ function wrap76(base64: string): string {
 }
 
 export function buildMimeMessage(from: string, message: EmailMessage, now = new Date()): string {
-  const boundary = `pronto-${crypto.randomUUID()}`;
+  const boundary = `kavren-${crypto.randomUUID()}`;
   const fromAddress = extractAddress(from);
   const domain = fromAddress.split('@')[1] ?? 'localhost';
   const part = (type: string, body: string): string =>
@@ -159,7 +159,7 @@ export async function sendSmtp(
     { secureTransport: implicitTls ? 'on' : 'starttls', allowHalfOpen: false },
   );
   const session = new SmtpSession(socket);
-  const ehloHost = 'pronto.app';
+  const ehloHost = 'edsondev.com.br';
   try {
     await session.expect([220]);
     await session.command(`EHLO ${ehloHost}`, [250]);

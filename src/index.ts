@@ -19,7 +19,7 @@ app.use('*', async (c, next) => {
   c.header('Referrer-Policy', 'strict-origin-when-cross-origin');
 });
 
-app.get('/health', (c) => c.json({ status: 'ok', service: 'pronto' }));
+app.get('/health', (c) => c.json({ status: 'ok', service: 'kavren' }));
 
 app.route('/api/auth', authRoutes);
 app.route('/api/leads', leadsRoutes);
@@ -48,7 +48,7 @@ app.get('/widget/:slug.js', (c) => {
   const appUrl = (c.env.APP_URL ?? 'https://pronto.edsondev.com.br').replace(/\/$/, '');
   const script = `(() => {
   const endpoint = "${appUrl}/api/channels/public/widget/${slug}/message";
-  window.ProntoWidget = { slug: "${slug}", endpoint };
+  window.KavrenWidget = { slug: "${slug}", endpoint };
 })();`;
   return c.body(script, 200, { 'content-type': 'application/javascript; charset=utf-8' });
 });
@@ -59,7 +59,7 @@ app.get('*', async (c) => {
   if (c.env.ASSETS) {
     return c.env.ASSETS.fetch(c.req.raw);
   }
-  return c.text('Pronto API', 200);
+  return c.text('Kavren API', 200);
 });
 
 export default app;

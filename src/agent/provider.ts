@@ -42,7 +42,7 @@ export function createOpenRouterProvider(env: Env): LlmProvider | null {
             authorization: `Bearer ${apiKey}`,
             'content-type': 'application/json',
             'HTTP-Referer': appUrl,
-            'X-OpenRouter-Title': 'Pronto',
+            'X-OpenRouter-Title': 'Kavren',
           },
           body: JSON.stringify({
             model: primaryModel,

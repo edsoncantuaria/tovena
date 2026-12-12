@@ -6,7 +6,7 @@ const config = {
   port: 587,
   user: 'u',
   pass: 'p',
-  from: 'Pronto <no-reply@pronto.test>',
+  from: 'Kavren <no-reply@kavren.test>',
 };
 const message = {
   to: 'ana@example.com',
@@ -79,7 +79,7 @@ describe('SMTP client', () => {
     expect(received.filter((l) => l.startsWith('EHLO'))).toHaveLength(2);
     expect(received).toContain('STARTTLS');
     expect(received.some((l) => l.startsWith('AUTH PLAIN '))).toBe(true);
-    expect(received).toContain('MAIL FROM:<no-reply@pronto.test>');
+    expect(received).toContain('MAIL FROM:<no-reply@kavren.test>');
     expect(received).toContain('RCPT TO:<ana@example.com>');
     expect(received.at(-2)).toMatch(/multipart\/alternative/);
   });

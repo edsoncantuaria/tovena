@@ -1,8 +1,8 @@
 {
-  "name": "pronto",
+  "name": "kavren",
   "version": "1.0.0",
   "private": true,
-  "description": "Pronto — AI sales agent for small businesses across site widget, WhatsApp, voice, Telegram, and Instagram DMs. Cloudflare Workers + D1 + Hono + React.",
+  "description": "Kavren — multichannel AI salesperson (site widget, WhatsApp, voice, Telegram, Instagram) with funnel, scheduling and billing for clinics, studios, workshops and schools. Cloudflare Workers + D1 + Hono + React.",
   "license": "MIT",
   "type": "module",
   "scripts": {
