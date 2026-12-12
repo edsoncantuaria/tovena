@@ -1,4 +1,5 @@
 import { useState, type ReactNode } from 'react';
+import { Selo } from '../../components/Selo.js';
 import { ChannelIcon, SearchIcon } from '../../components/Icons.js';
 import { channelLabel, formatElapsed } from '../../lib/format.js';
 import { t, type Locale } from '../../i18n/messages.js';
@@ -42,7 +43,11 @@ export function LeadList({ leads, selectedId, locale, onSelect }: LeadListProps)
         onClick={() => setOnlyHuman((v) => !v)}
       >
         <span>{t(locale, 'funnel.needsHuman')}</span>
-        <span className={`chip ${humanCount > 0 ? 'chip-falha' : ''}`}>{humanCount}</span>
+        {humanCount > 0 ? (
+          <Selo tom="falha">{humanCount}</Selo>
+        ) : (
+          <span className="chip">{humanCount}</span>
+        )}
       </button>
 
       <div className="lista-conversas">
@@ -53,6 +58,7 @@ export function LeadList({ leads, selectedId, locale, onSelect }: LeadListProps)
             key={lead.id}
             type="button"
             className="ima-conversa"
+            data-canal={lead.channel}
             aria-current={lead.id === selectedId ? 'true' : undefined}
             onClick={() => onSelect(lead.id)}
           >
@@ -65,7 +71,7 @@ export function LeadList({ leads, selectedId, locale, onSelect }: LeadListProps)
               {channelLabel(lead.channel)}
             </span>
             {lead.summary && <span className="conv-resumo">{lead.summary}</span>}
-            {lead.needsHuman === 1 && <span className="chip chip-falha">Passou para o time</span>}
+            {lead.needsHuman === 1 && <Selo tom="falha">Passou para o time</Selo>}
           </button>
         ))}
         {leads !== null && visible.length === 0 && (

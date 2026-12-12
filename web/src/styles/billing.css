@@ -26,7 +26,7 @@
 }
 .cob-resumo p {
   margin: 4px 0 0;
-  color: var(--tinta-2);
+  color: var(--texto-2);
   font-size: var(--pequeno);
 }
 .medidor {
@@ -38,15 +38,15 @@
 }
 .pista-uso {
   grid-column: 1 / -1;
-  height: 10px;
+  height: 12px;
+  border: 1.5px solid var(--giz);
   border-radius: 999px;
-  background: var(--recua);
+  background: var(--lousa-funda);
   overflow: hidden;
 }
 .preenchido {
   height: 100%;
-  border-radius: 999px;
-  background: var(--tinta);
+  background: var(--giz);
   transform-origin: left;
   animation: preenche var(--dur-assinatura) var(--ease-out) backwards;
 }
@@ -80,7 +80,7 @@
   display: grid;
   grid-template-columns: 1fr 1fr;
   padding: 4px;
-  background: var(--recua);
+  border: 2px solid var(--giz-traco);
   border-radius: var(--r-ima);
 }
 .segmento::before {
@@ -91,8 +91,7 @@
   left: 4px;
   width: calc(50% - 4px);
   border-radius: var(--r-chip);
-  background: var(--superficie);
-  border: 1.5px solid var(--tinta);
+  background: var(--acao);
   transition: transform var(--dur-base) var(--ease-out);
 }
 .segmento[data-lado='annual']::before {
@@ -107,7 +106,7 @@
   font:
     700 var(--pequeno) 'Onest',
     sans-serif;
-  color: var(--tinta-2);
+  color: var(--texto);
 }
 .segmento button[aria-pressed='true'] {
   color: var(--tinta);
@@ -122,23 +121,20 @@
   gap: var(--e3);
   min-height: 56px;
   padding: 8px 14px;
-  border: 1.5px solid var(--traco);
+  background: var(--superficie);
+  border: 2px solid var(--giz);
   border-radius: var(--r-ima);
   cursor: pointer;
-  transition:
-    transform var(--dur-fast) var(--ease-out),
-    background-color var(--dur-fast) linear,
-    border-color var(--dur-fast) linear;
+  transition: transform var(--dur-fast) var(--ease-out);
 }
 .opcao:hover {
-  border-color: var(--borda-ima);
+  transform: translateY(-1px);
 }
 .opcao:active {
   transform: scale(0.99);
 }
 .opcao:has(input:checked) {
-  border-color: var(--tinta);
-  background: var(--recua);
+  box-shadow: 0 0 0 3px var(--acao);
 }
 .opcao input {
   flex: none;
@@ -163,7 +159,7 @@
 .cob-fecho small,
 .fatura small {
   font-size: var(--micro);
-  color: var(--tinta-2);
+  color: var(--texto-2);
 }
 .opcao .chip {
   background: var(--superficie);
@@ -184,19 +180,17 @@
 .provedores button {
   flex: 1;
   min-height: 44px;
-  border: 1.5px solid var(--traco);
-  border-radius: var(--r-chip);
+  border: 2px solid var(--giz);
+  border-radius: var(--r-botao);
   background: var(--superficie);
   cursor: pointer;
   font:
     600 var(--pequeno) 'Onest',
     sans-serif;
-  color: var(--tinta-2);
+  color: var(--tinta);
 }
 .provedores button[aria-pressed='true'] {
-  border-color: var(--tinta);
-  background: var(--recua);
-  color: var(--tinta);
+  background: var(--acao);
 }
 .parcelas {
   display: grid;
@@ -221,7 +215,7 @@
   width: 100%;
   margin: 0;
   font-size: var(--micro);
-  color: var(--tinta-2);
+  color: var(--texto-2);
 }
 .troca-valor {
   animation: surge var(--dur-base) var(--ease-out);
@@ -233,14 +227,14 @@
   overflow-y: auto;
   /* sombra só aparece quando há mais faturas para rolar */
   background:
-    linear-gradient(var(--superficie) 40%, transparent) top / 100% 36px no-repeat local,
-    linear-gradient(transparent, var(--superficie) 60%) bottom / 100% 36px no-repeat local,
-    linear-gradient(rgba(38, 36, 30, 0.12), transparent) top / 100% 10px no-repeat scroll,
-    linear-gradient(transparent, rgba(38, 36, 30, 0.12)) bottom / 100% 10px no-repeat scroll;
+    linear-gradient(var(--lousa) 40%, transparent) top / 100% 36px no-repeat local,
+    linear-gradient(transparent, var(--lousa) 60%) bottom / 100% 36px no-repeat local,
+    linear-gradient(rgba(10, 26, 21, 0.35), transparent) top / 100% 10px no-repeat scroll,
+    linear-gradient(transparent, rgba(10, 26, 21, 0.35)) bottom / 100% 10px no-repeat scroll;
 }
 .faturas-rolagem ul {
   margin: 0;
-  padding: 0;
+  padding: 0 4px 4px;
   list-style: none;
 }
 .fatura {
@@ -251,11 +245,11 @@
     'situacao acoes';
   gap: var(--e2) var(--e3);
   align-items: center;
-  padding: var(--e3) 0;
-  border-bottom: 1.5px dashed var(--traco);
-}
-.fatura:last-child {
-  border-bottom: 0;
+  padding: var(--e3);
+  margin-bottom: var(--e2);
+  background: var(--superficie);
+  border: 2px solid var(--giz);
+  border-radius: var(--r-ima);
 }
 .fatura-id {
   grid-area: id;
@@ -295,7 +289,7 @@
   font-size: var(--pequeno);
 }
 .recibo dt {
-  color: var(--tinta-2);
+  color: var(--texto-2);
 }
 .recibo dd {
   margin: 0;

@@ -42,7 +42,7 @@ export function AppShell({
         <div className="barra-dentro">
           <a className="marca" href="/" onClick={go('/')}>
             <BrandLogo />
-            Pronto
+            Kavren
           </a>
           <nav className="palavras" aria-label="Seções do painel">
             {NAV_ITEMS.map((item) => (

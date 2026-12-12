@@ -1,4 +1,5 @@
 import { useEffect, useState, type FormEvent, type ReactNode } from 'react';
+import { Selo } from '../components/Selo.js';
 import { Modal } from '../components/Modal.js';
 import { PopoverInfo } from '../components/PopoverInfo.js';
 import { SearchIcon } from '../components/Icons.js';
@@ -34,7 +35,7 @@ interface McpTokenItem {
 
 export function AgentPage({ locale }: { locale: Locale }): ReactNode {
   const [config, setConfig] = useState<AgentConfig>({
-    agentName: 'Pronto',
+    agentName: 'Kavren',
     locale: 'pt-BR',
     agentTone: 'profissional',
     openingHours: '07:00-20:00',
@@ -105,10 +106,13 @@ export function AgentPage({ locale }: { locale: Locale }): ReactNode {
   }
 
   async function handleCreateMcpToken(): Promise<void> {
-    const res = await apiFetch<{ id: string; rawToken: string; allowedTools: string[] }>('/api/agent/mcp-tokens', {
-      method: 'POST',
-      body: JSON.stringify({ name: 'Integração MCP' }),
-    });
+    const res = await apiFetch<{ id: string; rawToken: string; allowedTools: string[] }>(
+      '/api/agent/mcp-tokens',
+      {
+        method: 'POST',
+        body: JSON.stringify({ name: 'Integração MCP' }),
+      },
+    );
     setIssuedRawToken(res.rawToken);
     void loadAll();
   }
@@ -120,10 +124,10 @@ export function AgentPage({ locale }: { locale: Locale }): ReactNode {
       <div className="cabeca-pagina">
         <div>
           <h1>{t(locale, 'agent.title')}</h1>
-          <p className="sub">Como o Pronto fala, quando responde e de onde tira cada preço.</p>
+          <p className="sub">Como o Kavren fala, quando responde e de onde tira cada preço.</p>
         </div>
         <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-          {savedBanner && <span className="chip chip-ok">Salvo ✓</span>}
+          {savedBanner && <Selo tom="ok">Salvo</Selo>}
           <button type="button" className="btn btn-primario" onClick={() => void handleSave()}>
             {t(locale, 'agent.save')}
           </button>
@@ -147,7 +151,9 @@ export function AgentPage({ locale }: { locale: Locale }): ReactNode {
             <select
               id="agent-locale"
               value={config.locale}
-              onChange={(e) => setConfig({ ...config, locale: e.target.value as AgentConfig['locale'] })}
+              onChange={(e) =>
+                setConfig({ ...config, locale: e.target.value as AgentConfig['locale'] })
+              }
             >
               <option value="pt-BR">Português (BR)</option>
               <option value="en">English</option>
@@ -159,7 +165,9 @@ export function AgentPage({ locale }: { locale: Locale }): ReactNode {
             <select
               id="agent-tone"
               value={config.agentTone}
-              onChange={(e) => setConfig({ ...config, agentTone: e.target.value as AgentConfig['agentTone'] })}
+              onChange={(e) =>
+                setConfig({ ...config, agentTone: e.target.value as AgentConfig['agentTone'] })
+              }
             >
               <option value="profissional">Profissional</option>
               <option value="humanizado">Humanizado</option>
@@ -200,13 +208,21 @@ export function AgentPage({ locale }: { locale: Locale }): ReactNode {
       </section>
 
       <section className="secao-config">
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 12, flexWrap: 'wrap' }}>
+        <div
+          style={{
+            display: 'flex',
+            justifyContent: 'space-between',
+            alignItems: 'center',
+            gap: 12,
+            flexWrap: 'wrap',
+          }}
+        >
           <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
             <h2>Base de conhecimento</h2>
             <PopoverInfo
               label="Sobre a base"
               title="Fonte obrigatória"
-              body="O Pronto só responde preços que estejam nestes documentos e cita exatamente a seção."
+              body="O Kavren só responde preços que estejam nestes documentos e cita exatamente a seção."
             />
           </div>
           <button type="button" className="btn btn-contorno" onClick={() => setShowAddDoc(true)}>
@@ -230,11 +246,11 @@ export function AgentPage({ locale }: { locale: Locale }): ReactNode {
             <div key={doc.id} className="lista-linha">
               <span className="cresce">
                 <strong style={{ fontSize: '0.9375rem' }}>{doc.title}</strong>
-                <span style={{ fontSize: 'var(--micro)', color: 'var(--tinta-2)' }}>
+                <span style={{ fontSize: 'var(--micro)', color: 'var(--texto-2)' }}>
                   atualizado em {doc.updatedAt.slice(0, 10)} · usado {doc.usageCount} vezes
                 </span>
               </span>
-              {doc.isPriceSource === 1 && <span className="chip chip-ok">fonte de preço</span>}
+              {doc.isPriceSource === 1 && <Selo tom="ok">fonte de preço</Selo>}
               <button type="button" className="btn btn-contorno" onClick={() => setViewDoc(doc)}>
                 Ver conteúdo
               </button>
@@ -247,14 +263,27 @@ export function AgentPage({ locale }: { locale: Locale }): ReactNode {
       </section>
 
       <section className="secao-config">
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 12, flexWrap: 'wrap' }}>
+        <div
+          style={{
+            display: 'flex',
+            justifyContent: 'space-between',
+            alignItems: 'center',
+            gap: 12,
+            flexWrap: 'wrap',
+          }}
+        >
           <div>
             <h2>Acesso MCP do negócio</h2>
-            <p style={{ margin: '4px 0 0', fontSize: 'var(--pequeno)', color: 'var(--tinta-2)' }}>
-              Conecte seu cliente MCP para consultar leads, agenda e base de conhecimento com token próprio.
+            <p style={{ margin: '4px 0 0', fontSize: 'var(--pequeno)', color: 'var(--texto-2)' }}>
+              Conecte seu cliente MCP para consultar leads, agenda e base de conhecimento com token
+              próprio.
             </p>
           </div>
-          <button type="button" className="btn btn-contorno" onClick={() => void handleCreateMcpToken()}>
+          <button
+            type="button"
+            className="btn btn-contorno"
+            onClick={() => void handleCreateMcpToken()}
+          >
             Gerar token MCP
           </button>
         </div>
@@ -268,11 +297,11 @@ export function AgentPage({ locale }: { locale: Locale }): ReactNode {
             <div key={tk.id} className="lista-linha">
               <span className="cresce">
                 <strong>{tk.name}</strong>
-                <span style={{ fontSize: 'var(--micro)', color: 'var(--tinta-2)' }}>
+                <span style={{ fontSize: 'var(--micro)', color: 'var(--texto-2)' }}>
                   ferramentas: {tk.allowedTools.join(', ')}
                 </span>
               </span>
-              <span className="chip chip-ok">ativo</span>
+              <Selo tom="ok">ativo</Selo>
             </div>
           ))}
         </div>
@@ -282,39 +311,83 @@ export function AgentPage({ locale }: { locale: Locale }): ReactNode {
         <form onSubmit={handleAddDoc}>
           <div className="campo">
             <label htmlFor="doc-title">Nome do documento</label>
-            <input id="doc-title" type="text" value={newTitle} onChange={(e) => setNewTitle(e.target.value)} required />
+            <input
+              id="doc-title"
+              type="text"
+              value={newTitle}
+              onChange={(e) => setNewTitle(e.target.value)}
+              required
+            />
           </div>
           <div className="campo">
             <label htmlFor="doc-content">Conteúdo (Markdown ou texto)</label>
-            <textarea id="doc-content" value={newContent} onChange={(e) => setNewContent(e.target.value)} required />
+            <textarea
+              id="doc-content"
+              value={newContent}
+              onChange={(e) => setNewContent(e.target.value)}
+              required
+            />
           </div>
-          <label style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 16, fontSize: 'var(--pequeno)' }}>
-            <input type="checkbox" checked={newIsPrice} onChange={(e) => setNewIsPrice(e.target.checked)} />
+          <label
+            style={{
+              display: 'flex',
+              alignItems: 'center',
+              gap: 8,
+              marginBottom: 16,
+              fontSize: 'var(--pequeno)',
+            }}
+          >
+            <input
+              type="checkbox"
+              checked={newIsPrice}
+              onChange={(e) => setNewIsPrice(e.target.checked)}
+            />
             Este documento é fonte oficial de preços
           </label>
           <div className="dialog-acoes">
-            <button type="button" className="btn btn-fantasma" onClick={() => setShowAddDoc(false)}>Cancelar</button>
-            <button type="submit" className="btn btn-primario">Adicionar</button>
+            <button type="button" className="btn btn-fantasma" onClick={() => setShowAddDoc(false)}>
+              Cancelar
+            </button>
+            <button type="submit" className="btn btn-primario">
+              Adicionar
+            </button>
           </div>
         </form>
       </Modal>
 
       <Modal open={Boolean(viewDoc)} title={viewDoc?.title ?? ''} onClose={() => setViewDoc(null)}>
-        <pre style={{ whiteSpace: 'pre-wrap', fontFamily: 'inherit', fontSize: 'var(--pequeno)', color: 'var(--tinta-2)' }}>
+        <pre
+          style={{
+            whiteSpace: 'pre-wrap',
+            fontFamily: 'inherit',
+            fontSize: 'var(--pequeno)',
+            color: 'var(--texto-2)',
+          }}
+        >
           {viewDoc?.content}
         </pre>
         <div className="dialog-acoes">
-          <button type="button" className="btn btn-contorno" onClick={() => setViewDoc(null)}>Fechar</button>
+          <button type="button" className="btn btn-contorno" onClick={() => setViewDoc(null)}>
+            Fechar
+          </button>
         </div>
       </Modal>
 
-      <Modal open={Boolean(deleteDoc)} title="Excluir documento?" onClose={() => setDeleteDoc(null)}>
+      <Modal
+        open={Boolean(deleteDoc)}
+        title="Excluir documento?"
+        onClose={() => setDeleteDoc(null)}
+      >
         <p>
           <strong>{deleteDoc?.title}</strong> sai da base de conhecimento imediatamente.
         </p>
         <div className="dialog-acoes">
-          <button type="button" className="btn btn-fantasma" onClick={() => setDeleteDoc(null)}>Manter</button>
-          <button type="button" className="btn btn-perigo" onClick={() => void handleDeleteDoc()}>Excluir</button>
+          <button type="button" className="btn btn-fantasma" onClick={() => setDeleteDoc(null)}>
+            Manter
+          </button>
+          <button type="button" className="btn btn-perigo" onClick={() => void handleDeleteDoc()}>
+            Excluir
+          </button>
         </div>
       </Modal>
     </div>

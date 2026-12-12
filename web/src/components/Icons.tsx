@@ -2,17 +2,17 @@ import type { ReactNode } from 'react';
 
 export function BrandLogo(): ReactNode {
   return (
-    <svg viewBox="0 0 32 32" aria-hidden="true" width="22" height="22">
-      <rect width="32" height="32" rx="7" fill="#F5F6F3" />
+    <svg viewBox="0 0 32 32" aria-hidden="true" width="28" height="28">
+      <rect x="2" y="3" width="27" height="27" rx="7" fill="#2f5d50" stroke="#f4f1e6" strokeWidth="2" />
       <path
-        d="M9 12.6V16a7 7 0 0 0 14 0v-3.4"
+        d="M10.5 9.5v14M21 10l-9.5 7.5L21 23.5"
         fill="none"
-        stroke="#26241E"
-        strokeWidth="3.2"
+        stroke="#f7f5ec"
+        strokeWidth="3.6"
         strokeLinecap="round"
+        strokeLinejoin="round"
       />
-      <path d="M9 7v4.4" stroke="#2E4FA3" strokeWidth="3.2" strokeLinecap="round" />
-      <path d="M23 7v4.4" stroke="#B3362B" strokeWidth="3.2" strokeLinecap="round" />
+      <circle cx="26" cy="6" r="5" fill="#f2c230" />
     </svg>
   );
 }

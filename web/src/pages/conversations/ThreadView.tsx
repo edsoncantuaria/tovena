@@ -1,4 +1,5 @@
 import { useRef, useState, type FormEvent, type ReactNode } from 'react';
+import { Selo } from '../../components/Selo.js';
 import { ChannelIcon, SendIcon } from '../../components/Icons.js';
 import { channelLabel } from '../../lib/format.js';
 import { t, type Locale } from '../../i18n/messages.js';
@@ -57,8 +58,8 @@ export function ThreadView(props: ThreadViewProps): ReactNode {
             <ChannelIcon kind={lead.channel} />
             {channelLabel(lead.channel)}
           </span>
-          {lead.needsHuman === 1 && <span className="chip chip-falha">Passou para o time</span>}
-          {lead.assignedHuman === 1 && <span className="chip chip-aguardando">Você assumiu</span>}
+          {lead.needsHuman === 1 && <Selo tom="falha">Passou para o time</Selo>}
+          {lead.assignedHuman === 1 && <Selo tom="aguardando">Você assumiu</Selo>}
         </div>
         <div className="fio-acoes">
           <button

@@ -22,7 +22,7 @@ export function Messages({ messages }: { messages: MessageItem[] }): ReactNode {
     <div className="mensagens-wrap">
       <div className="mensagens" ref={box} aria-live="polite">
         {messages.map((m) => (
-          <div key={m.id} className={`msg ${m.sender === 'lead' ? 'msg-lead' : 'msg-pronto'}`}>
+          <div key={m.id} className={`msg ${m.sender === 'lead' ? 'msg-lead' : 'msg-agente'}`}>
             <div>{m.content}</div>
             {m.sourceAnchor && (
               <button

@@ -1,19 +1,32 @@
 :root {
-  --quadro: #F5F6F3;
-  --superficie: #FFFFFF;
-  --recua: #F1F0EA;
-  --tinta: #26241E;
-  --tinta-2: #6B675D;
-  --traco: #D9D6CC;
-  --ok: #1E6E48;
-  --aguardando: #2E4FA3;
-  --falha: #B3362B;
+  /* campo: a lousa verde ocupa a maior área */
+  --lousa: #2f5d50;
+  --lousa-funda: #254a40;
+  --giz: #f7f5ec;
+  --giz-2: #dce5da;
+  --giz-traco: rgba(247, 245, 236, 0.42);
 
-  --canal-whatsapp: #1DA851;
-  --canal-instagram: #D62E8A;
-  --canal-telegram: #229ED9;
-  --canal-widget: #26241E;
-  --canal-voz: #6B675D;
+  /* ímãs: superfícies claras por cima da lousa */
+  --superficie: #f4f1e6;
+  --recua: #e8e4d4;
+  --tinta: #17241f;
+  --tinta-2: #48544d;
+  --traco: #cfcab8;
+
+  /* ação e trio semântico (sempre com ícone e rótulo) */
+  --acao: #f2c230;
+  --aguardando: #7fb2e5;
+  --falha: #f28ba8;
+
+  /* texto da superfície atual: giz na lousa, tinta nos ímãs */
+  --texto: var(--giz);
+  --texto-2: var(--giz-2);
+
+  --canal-whatsapp: #147a3a;
+  --canal-instagram: #b8226f;
+  --canal-telegram: #146e96;
+  --canal-widget: #17241f;
+  --canal-voz: #6a4fa0;
 
   --micro: 0.75rem;
   --pequeno: 0.875rem;
@@ -22,7 +35,7 @@
   --h3: 1.5rem;
   --h2: 2rem;
   --h1: 2.5rem;
-  --display: clamp(2.5rem, 4.4vw, 3.8rem);
+  --display: clamp(2.6rem, 7.2vw, 5.6rem);
 
   --e1: 4px;
   --e2: 8px;
@@ -34,9 +47,9 @@
   --e8: 96px;
 
   --r-ima: 12px;
-  --r-botao: 10px;
+  --r-botao: 12px;
   --r-chip: 8px;
-  --borda-ima: #C4C0B4;
+  --sombra-ima: 0 3px 0 rgba(12, 30, 24, 0.35);
 
   --dur-fast: 140ms;
   --dur-base: 320ms;
@@ -64,8 +77,8 @@ html {
 }
 body {
   margin: 0;
-  background: var(--quadro);
-  color: var(--tinta);
+  background: var(--lousa);
+  color: var(--texto);
   font-family: 'Onest', system-ui, sans-serif;
   font-size: var(--corpo);
   line-height: 1.55;
@@ -90,16 +103,15 @@ svg {
   display: block;
 }
 ::selection {
-  background: rgba(46, 79, 163, 0.22);
+  background: var(--acao);
+  color: var(--tinta);
 }
+/* anel duplo: visível tanto sobre a lousa quanto sobre um ímã */
 :focus-visible {
   outline: 2px solid var(--tinta);
   outline-offset: 2px;
+  box-shadow: 0 0 0 5px var(--acao);
   border-radius: 4px;
-}
-.sobre-tinta :focus-visible,
-.sobre-tinta:focus-visible {
-  outline-color: var(--quadro);
 }
 .invisivel {
   position: absolute;
@@ -115,6 +127,24 @@ svg {
 .price,
 time {
   font-variant-numeric: tabular-nums;
+}
+
+/* superfícies claras trocam a cor do texto para tudo que estiver dentro */
+.ima,
+.ima-conversa,
+.modal-card,
+.popover-box,
+.conta-menu,
+.lista-linha,
+.opcao,
+.fatura,
+.trajetoria,
+.extrai,
+.extraido,
+.fonte-trecho {
+  --texto: var(--tinta);
+  --texto-2: var(--tinta-2);
+  color: var(--tinta);
 }
 
 @media (prefers-reduced-motion: reduce) {

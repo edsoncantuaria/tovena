@@ -1,4 +1,5 @@
 import { useState, type FormEvent, type ReactNode } from 'react';
+import { Selo } from '../components/Selo.js';
 import { BrandLogo } from '../components/Icons.js';
 import { apiFetch, type SessionUser } from '../lib/api.js';
 
@@ -17,7 +18,9 @@ export function AuthPage({ mode, navigate, onAuthenticated }: AuthPageProps): Re
   const [busy, setBusy] = useState(false);
 
   const resetToken =
-    typeof window !== 'undefined' ? new URLSearchParams(window.location.search).get('token') ?? '' : '';
+    typeof window !== 'undefined'
+      ? (new URLSearchParams(window.location.search).get('token') ?? '')
+      : '';
 
   const go = (path: string) => (e: React.MouseEvent) => {
     e.preventDefault();
@@ -67,7 +70,9 @@ export function AuthPage({ mode, navigate, onAuthenticated }: AuthPageProps): Re
           method: 'POST',
           body: JSON.stringify({ email }),
         });
-        setSuccess('Se existir uma conta para este e-mail, enviamos o link de recuperação de uso único.');
+        setSuccess(
+          'Se existir uma conta para este e-mail, enviamos o link de recuperação de uso único.',
+        );
         return;
       }
       await apiFetch('/api/auth/reset', {
@@ -106,18 +111,29 @@ export function AuthPage({ mode, navigate, onAuthenticated }: AuthPageProps): Re
         <div style={{ display: 'flex', justifyContent: 'center', marginBottom: 12 }}>
           <a className="marca" href="/" onClick={go('/')}>
             <BrandLogo />
-            Pronto
+            Kavren
           </a>
         </div>
         <h1 style={{ fontSize: 'var(--h3)', textAlign: 'center' }}>{title}</h1>
-        <p style={{ textAlign: 'center', color: 'var(--tinta-2)', fontSize: 'var(--pequeno)', margin: '8px 0 24px' }}>
+        <p
+          style={{
+            textAlign: 'center',
+            color: 'var(--texto-2)',
+            fontSize: 'var(--pequeno)',
+            margin: '8px 0 24px',
+          }}
+        >
           {subtitle}
         </p>
 
         {success ? (
           <div style={{ textAlign: 'center', display: 'grid', gap: 12 }}>
-            <span className="chip chip-ok" style={{ justifySelf: 'center' }}>Confirmado</span>
-            <p style={{ margin: 0, color: 'var(--tinta-2)', fontSize: 'var(--pequeno)' }}>{success}</p>
+            <span style={{ justifySelf: 'center' }}>
+              <Selo tom="ok">Confirmado</Selo>
+            </span>
+            <p style={{ margin: 0, color: 'var(--texto-2)', fontSize: 'var(--pequeno)' }}>
+              {success}
+            </p>
             <a className="btn btn-primario" href="/entrar" onClick={go('/entrar')}>
               Ir para o login
             </a>
@@ -176,7 +192,12 @@ export function AuthPage({ mode, navigate, onAuthenticated }: AuthPageProps): Re
               </div>
             )}
 
-            <button type="submit" className="btn btn-primario" style={{ width: '100%' }} disabled={busy}>
+            <button
+              type="submit"
+              className="btn btn-primario"
+              style={{ width: '100%' }}
+              disabled={busy}
+            >
               {mode === 'login'
                 ? 'Entrar'
                 : mode === 'register'
@@ -188,22 +209,40 @@ export function AuthPage({ mode, navigate, onAuthenticated }: AuthPageProps): Re
           </form>
         )}
 
-        <div style={{ marginTop: 20, textAlign: 'center', fontSize: 'var(--pequeno)', color: 'var(--tinta-2)' }}>
+        <div
+          style={{
+            marginTop: 20,
+            textAlign: 'center',
+            fontSize: 'var(--pequeno)',
+            color: 'var(--texto-2)',
+          }}
+        >
           {mode === 'login' && (
             <>
-              Não tem conta? <a className="link" href="/cadastro" onClick={go('/cadastro')}>Criar agora</a>
+              Não tem conta?{' '}
+              <a className="link" href="/cadastro" onClick={go('/cadastro')}>
+                Criar agora
+              </a>
               <br />
-              <a className="link" href="/recuperar" onClick={go('/recuperar')}>Esqueci minha senha</a>
+              <a className="link" href="/recuperar" onClick={go('/recuperar')}>
+                Esqueci minha senha
+              </a>
             </>
           )}
           {mode === 'register' && (
             <>
-              Já tem conta? <a className="link" href="/entrar" onClick={go('/entrar')}>Entrar</a>
+              Já tem conta?{' '}
+              <a className="link" href="/entrar" onClick={go('/entrar')}>
+                Entrar
+              </a>
             </>
           )}
           {(mode === 'forgot' || mode === 'reset') && (
             <>
-              Lembrou a senha? <a className="link" href="/entrar" onClick={go('/entrar')}>Entrar</a>
+              Lembrou a senha?{' '}
+              <a className="link" href="/entrar" onClick={go('/entrar')}>
+                Entrar
+              </a>
             </>
           )}
         </div>

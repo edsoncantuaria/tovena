@@ -1,4 +1,5 @@
 import { useState, type FormEvent, type ReactNode } from 'react';
+import { Selo } from '../../components/Selo.js';
 import { formatBrl } from '../../lib/format.js';
 import type { ExtractionItem } from './types.js';
 
@@ -80,7 +81,7 @@ export function ExtractionList({
             Revisar e aprovar
           </button>
         ) : (
-          <span className="chip chip-ok">Revisado</span>
+          <Selo tom="ok">Revisado</Selo>
         )}
       </div>
     );

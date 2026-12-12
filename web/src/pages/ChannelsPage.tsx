@@ -1,4 +1,5 @@
 import { useEffect, useState, type ReactNode } from 'react';
+import { Selo } from '../components/Selo.js';
 import { ChannelIcon, SearchIcon } from '../components/Icons.js';
 import { Modal } from '../components/Modal.js';
 import { PopoverInfo } from '../components/PopoverInfo.js';
@@ -47,7 +48,10 @@ export function ChannelsPage({
     void loadChannels();
   }, []);
 
-  async function updateChannel(kind: string, action: 'connect' | 'disconnect' | 'reconnect'): Promise<void> {
+  async function updateChannel(
+    kind: string,
+    action: 'connect' | 'disconnect' | 'reconnect',
+  ): Promise<void> {
     setErrorMsg('');
     try {
       await apiFetch(`/api/channels/${kind}`, {
@@ -77,7 +81,9 @@ export function ChannelsPage({
       <div className="cabeca-pagina">
         <div>
           <h1>{t(locale, 'channels.title')}</h1>
-          <p className="sub">Onde o Pronto atende. Cada canal liga e desliga mantendo o histórico único no funil.</p>
+          <p className="sub">
+            Onde o Kavren atende. Cada canal liga e desliga mantendo o histórico único no funil.
+          </p>
         </div>
         <span className="chip tab">
           {activeCount} de {maxChannels > 20 ? 'ilimitados' : maxChannels} canais ativos
@@ -85,7 +91,11 @@ export function ChannelsPage({
       </div>
 
       {errorMsg && (
-        <div className="ima" role="alert" style={{ padding: 14, marginBottom: 16, borderColor: 'var(--falha)', color: 'var(--falha)' }}>
+        <div
+          className="ima"
+          role="alert"
+          style={{ padding: 14, marginBottom: 16, background: 'var(--falha)' }}
+        >
           {errorMsg}
         </div>
       )}
@@ -104,8 +114,16 @@ export function ChannelsPage({
 
         <div>
           {visible.map((ch) => (
-            <div key={ch.id} className="lista-linha" style={{ alignItems: 'flex-start' }}>
-              <span className="pino" style={{ minWidth: 130, fontSize: 'var(--pequeno)', color: 'var(--tinta)' }}>
+            <div
+              key={ch.id}
+              className="lista-linha"
+              data-canal={ch.kind}
+              style={{ alignItems: 'flex-start' }}
+            >
+              <span
+                className="pino"
+                style={{ minWidth: 130, fontSize: 'var(--pequeno)', color: 'var(--texto)' }}
+              >
                 <ChannelIcon kind={ch.kind} />
                 {ch.kind}
               </span>
@@ -113,16 +131,26 @@ export function ChannelsPage({
               <span className="cresce">
                 <strong style={{ fontSize: '0.9375rem' }}>{ch.label}</strong>
                 {ch.status === 'error' && ch.errorMessage ? (
-                  <span style={{ fontSize: 'var(--micro)', color: 'var(--falha)' }}>{ch.errorMessage}</span>
+                  <span className="erro-campo">{ch.errorMessage}</span>
                 ) : ch.status === 'plan_locked' ? (
-                  <span style={{ fontSize: 'var(--micro)', color: 'var(--tinta-2)' }}>disponível no plano Rede</span>
+                  <span style={{ fontSize: 'var(--micro)', color: 'var(--texto-2)' }}>
+                    disponível no plano Rede
+                  </span>
                 ) : (
-                  <span style={{ fontSize: 'var(--micro)', color: 'var(--tinta-2)' }}>
+                  <span style={{ fontSize: 'var(--micro)', color: 'var(--texto-2)' }}>
                     {ch.activityCount} interações registradas
                   </span>
                 )}
                 {ch.kind === 'instagram' && (
-                  <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4, fontSize: 'var(--micro)', color: 'var(--tinta-2)' }}>
+                  <span
+                    style={{
+                      display: 'inline-flex',
+                      alignItems: 'center',
+                      gap: 4,
+                      fontSize: 'var(--micro)',
+                      color: 'var(--texto-2)',
+                    }}
+                  >
                     janela oficial de resposta
                     <PopoverInfo
                       label="Janela de resposta do Instagram"
@@ -134,39 +162,69 @@ export function ChannelsPage({
               </span>
 
               <span>
-                {ch.status === 'connected' && <span className="chip chip-ok">conectado</span>}
+                {ch.status === 'connected' && <Selo tom="ok">conectado</Selo>}
                 {ch.status === 'disconnected' && <span className="chip">desligado</span>}
-                {ch.status === 'error' && <span className="chip chip-falha">erro</span>}
-                {ch.status === 'plan_locked' && <span className="chip chip-aguardando">fora do plano</span>}
+                {ch.status === 'error' && <Selo tom="falha">erro</Selo>}
+                {ch.status === 'plan_locked' && <Selo tom="aguardando">fora do plano</Selo>}
               </span>
 
               <div>
                 {ch.status === 'connected' && (
-                  <button type="button" className="btn btn-contorno" onClick={() => setConfirmOff(ch)}>
+                  <button
+                    type="button"
+                    className="btn btn-contorno"
+                    onClick={() => setConfirmOff(ch)}
+                  >
                     Desligar
                   </button>
                 )}
                 {ch.status === 'disconnected' && (
-                  <button type="button" className="btn btn-primario" onClick={() => void updateChannel(ch.kind, 'connect')}>
+                  <button
+                    type="button"
+                    className="btn btn-primario"
+                    onClick={() => void updateChannel(ch.kind, 'connect')}
+                  >
                     Ligar
                   </button>
                 )}
                 {ch.status === 'error' && (
-                  <button type="button" className="btn btn-contorno" onClick={() => void updateChannel(ch.kind, 'reconnect')}>
+                  <button
+                    type="button"
+                    className="btn btn-contorno"
+                    onClick={() => void updateChannel(ch.kind, 'reconnect')}
+                  >
                     Tentar reconectar
                   </button>
                 )}
                 {ch.status === 'plan_locked' && (
-                  <button type="button" className="btn btn-contorno" onClick={() => navigate('/cobranca')}>
+                  <button
+                    type="button"
+                    className="btn btn-contorno"
+                    onClick={() => navigate('/cobranca')}
+                  >
                     Ver plano Rede
                   </button>
                 )}
               </div>
 
               {ch.kind === 'widget' && snippet && (
-                <div className="snippet" style={{ marginTop: 8, display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12 }}>
+                <div
+                  className="snippet"
+                  style={{
+                    marginTop: 8,
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'space-between',
+                    gap: 12,
+                  }}
+                >
                   <code>{snippet}</code>
-                  <button type="button" className="btn btn-contorno" style={{ minHeight: 36 }} onClick={() => void copySnippet()}>
+                  <button
+                    type="button"
+                    className="btn btn-contorno"
+                    style={{ minHeight: 36 }}
+                    onClick={() => void copySnippet()}
+                  >
                     {copied ? 'copiado' : 'copiar'}
                   </button>
                 </div>
@@ -176,10 +234,19 @@ export function ChannelsPage({
         </div>
       </section>
 
-      <Modal open={Boolean(confirmOff)} title={`Desligar ${confirmOff?.kind ?? ''}?`} onClose={() => setConfirmOff(null)}>
-        <p>O Pronto para de responder neste canal imediatamente. O histórico continua guardado no funil.</p>
+      <Modal
+        open={Boolean(confirmOff)}
+        title={`Desligar ${confirmOff?.kind ?? ''}?`}
+        onClose={() => setConfirmOff(null)}
+      >
+        <p>
+          O Kavren para de responder neste canal imediatamente. O histórico continua guardado no
+          funil.
+        </p>
         <div className="dialog-acoes">
-          <button type="button" className="btn btn-fantasma" onClick={() => setConfirmOff(null)}>Manter ligado</button>
+          <button type="button" className="btn btn-fantasma" onClick={() => setConfirmOff(null)}>
+            Manter ligado
+          </button>
           <button
             type="button"
             className="btn btn-perigo"

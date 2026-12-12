@@ -1,4 +1,6 @@
 import { channelLabel } from '../lib/format.js';
+import { Selo } from '../components/Selo.js';
+import { StageScroller } from '../components/StageScroller.js';
 import { useEffect, useState, type FormEvent, type ReactNode } from 'react';
 import { ChannelIcon, SearchIcon } from '../components/Icons.js';
 import { Modal } from '../components/Modal.js';
@@ -151,7 +153,11 @@ export function FunnelPage({
           onClick={() => setOnlyHuman((v) => !v)}
         >
           <span>{t(locale, 'funnel.needsHuman')}</span>
-          <span className={`chip ${humanCount > 0 ? 'chip-falha' : ''}`}>{humanCount}</span>
+          {humanCount > 0 ? (
+            <Selo tom="falha">{humanCount}</Selo>
+          ) : (
+            <span className="chip">{humanCount}</span>
+          )}
         </button>
 
         <span className="funil-contagem tab">
@@ -167,7 +173,7 @@ export function FunnelPage({
         </button>
       </div>
 
-      <div className="etapas-cel" role="group" aria-label="Etapas do funil">
+      <StageScroller label="Etapas do funil">
         {STAGES.map((st) => {
           const items = filtered.filter((l) => l.stage === st.id);
           const sum = items.reduce((acc, l) => acc + l.estimatedValueCents, 0);
@@ -183,7 +189,7 @@ export function FunnelPage({
             </button>
           );
         })}
-      </div>
+      </StageScroller>
 
       <div className="funil">
         {STAGES.map((st) => {
@@ -211,6 +217,7 @@ export function FunnelPage({
                   <article
                     key={lead.id}
                     className={`ima ima-interativa ima-lead ${stuckLeadId === lead.id ? 'grudou' : ''}`}
+                    data-canal={lead.channel}
                   >
                     <div className="nome">{lead.name}</div>
                     <div className="linha2">
@@ -226,7 +233,7 @@ export function FunnelPage({
                     </div>
                     {lead.needsHuman === 1 && (
                       <div style={{ marginTop: 6 }}>
-                        <span className="chip chip-falha">Passou para o time</span>
+                        <Selo tom="falha">Passou para o time</Selo>
                       </div>
                     )}
                     {lead.summary && <p className="resumo">{lead.summary}</p>}
@@ -268,7 +275,7 @@ export function FunnelPage({
       {filtered.length === 0 && (
         <div className="ima" style={{ padding: 32, textAlign: 'center', marginTop: 16 }}>
           <strong>Nenhum lead encontrado</strong>
-          <p style={{ color: 'var(--tinta-2)' }}>
+          <p style={{ color: 'var(--texto-2)' }}>
             Limpe a busca ou os filtros para ver todo o quadro.
           </p>
           <button

@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import { Selo } from '../../components/Selo.js';
 import { formatBrl } from '../../lib/format.js';
 import type { BillingData } from './types.js';
 
@@ -14,7 +15,14 @@ function Meter({
   const ratio = max === null ? 0 : Math.min(1, used / Math.max(1, max));
   return (
     <div className="medidor">
-      <span>{label}</span>
+      <span>
+        {label}{' '}
+        {ratio >= 1 ? (
+          <Selo tom="falha">Limite atingido</Selo>
+        ) : ratio >= 0.75 ? (
+          <Selo tom="aguardando">Perto do limite</Selo>
+        ) : null}
+      </span>
       <strong className="tab">
         {used} de {max ?? 'ilimitados'}
       </strong>

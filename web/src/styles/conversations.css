@@ -22,6 +22,7 @@
   justify-content: space-between;
 }
 .lista-conversas {
+  padding: 4px;
   display: flex;
   flex-direction: column;
   gap: var(--e2);
@@ -35,18 +36,14 @@
   justify-items: start;
   gap: 4px;
   width: 100%;
-  padding: 12px 14px 12px 18px;
+  padding: 12px 30px 12px 18px;
   cursor: pointer;
   text-align: left;
-  border: 1.5px solid var(--traco);
+  border: 2px solid var(--giz);
   background: var(--superficie);
   border-radius: var(--r-ima);
   font-family: inherit;
-  color: var(--tinta);
-  transition:
-    transform var(--dur-fast) var(--ease-out),
-    background-color var(--dur-fast) linear,
-    border-color var(--dur-fast) linear;
+  transition: transform var(--dur-fast) var(--ease-out);
 }
 .ima-conversa::before {
   content: '';
@@ -56,19 +53,18 @@
   bottom: 12px;
   width: 4px;
   border-radius: 2px;
-  background: var(--tinta);
+  background: var(--lousa);
   transform: scaleY(0);
   transition: transform var(--dur-base) var(--ease-out);
 }
 .ima-conversa:hover {
-  border-color: var(--borda-ima);
+  transform: translateY(-2px);
 }
 .ima-conversa:active {
   transform: scale(0.985);
 }
 .ima-conversa[aria-current='true'] {
-  background: var(--recua);
-  border-color: var(--tinta);
+  box-shadow: 0 0 0 3px var(--acao);
 }
 .ima-conversa[aria-current='true']::before {
   transform: scaleY(1);
@@ -87,7 +83,7 @@
 .conv-linha time {
   flex: none;
   font-size: var(--micro);
-  color: var(--tinta-2);
+  color: var(--texto-2);
 }
 .conv-resumo {
   display: -webkit-box;
@@ -95,13 +91,13 @@
   -webkit-box-orient: vertical;
   overflow: hidden;
   font-size: var(--micro);
-  color: var(--tinta-2);
+  color: var(--texto-2);
 }
 .conv-vazio {
   margin: 0;
   padding: var(--e3) 0;
   font-size: var(--pequeno);
-  color: var(--tinta-2);
+  color: var(--texto-2);
 }
 .conv-esqueleto {
   height: 84px;
@@ -114,8 +110,7 @@
   gap: var(--e3);
   min-width: 0;
   min-height: 0;
-  background: var(--superficie);
-  border: 1.5px solid var(--borda-ima);
+  border: 2px solid var(--giz-traco);
   border-radius: var(--r-ima);
   padding: var(--e4);
 }
@@ -156,7 +151,7 @@
   padding-top: 10px;
   font-size: var(--micro);
   font-weight: 600;
-  color: var(--tinta-2);
+  color: var(--texto-2);
 }
 .etapas li::before,
 .etapas li::after {
@@ -165,15 +160,15 @@
   inset: 0 0 auto;
   height: 4px;
   border-radius: 2px;
-  background: var(--traco);
+  background: var(--giz-traco);
 }
 .etapas li::after {
-  background: var(--tinta);
+  background: var(--giz);
   transform: scaleX(0);
   transform-origin: left;
 }
 .etapas li.feita {
-  color: var(--tinta);
+  color: var(--texto);
 }
 .etapas li.feita::after {
   transform: scaleX(1);
@@ -189,7 +184,7 @@
   animation-delay: 270ms;
 }
 .etapas li[aria-current='step'] {
-  color: var(--aguardando);
+  font-weight: 800;
 }
 .etapas li[aria-current='step']::after {
   background: var(--aguardando);
@@ -206,7 +201,7 @@
   white-space: pre;
 }
 .fio-acoes .btn[aria-expanded='true'] {
-  background: var(--recua);
+  background: var(--superficie);
   color: var(--tinta);
 }
 .curto {
@@ -216,8 +211,9 @@
   display: grid;
   gap: var(--e2);
   padding: var(--e3);
-  background: var(--recua);
-  border-radius: var(--r-botao);
+  background: var(--superficie);
+  border: 2px solid var(--giz);
+  border-radius: var(--r-ima);
   font-size: var(--micro);
   font-weight: 700;
 }
@@ -228,10 +224,10 @@
   flex-wrap: wrap;
   gap: var(--e2);
   padding: var(--e2) var(--e3);
-  border: 1.5px solid var(--borda-ima);
-  border-radius: var(--r-botao);
+  background: var(--superficie);
+  border: 2px solid var(--giz);
+  border-radius: var(--r-ima);
   font-size: var(--micro);
-  color: var(--tinta-2);
 }
 .extraido strong {
   display: block;
@@ -253,7 +249,7 @@
   height: 20px;
   z-index: 1;
   pointer-events: none;
-  background: linear-gradient(var(--superficie), transparent);
+  background: linear-gradient(var(--lousa), transparent);
 }
 .fio .mensagens-wrap::before {
   top: 0;
@@ -268,7 +264,7 @@
   display: flex;
   flex-direction: column;
   gap: var(--e3);
-  padding: var(--e3) 0;
+  padding: var(--e3) 4px;
   overflow-y: auto;
 }
 .fio .msg {
@@ -276,13 +272,14 @@
   align-self: flex-start;
   animation: surge var(--dur-base) var(--ease-out) backwards;
 }
-.fio .msg-pronto {
+.fio .msg-agente {
   align-self: flex-end;
 }
 .fonte-trecho {
   margin-top: var(--e2);
   padding: var(--e2) var(--e3);
-  border-left: 3px solid var(--aguardando);
+  border-left: 3px solid var(--acao);
+  border-radius: var(--r-chip);
   background: var(--recua);
   font-size: var(--micro);
   animation: surge var(--dur-fast) var(--ease-out);
@@ -306,11 +303,10 @@
   min-height: 0;
   overflow-y: auto;
   background: var(--superficie);
-  border: 1.5px solid var(--traco);
+  border: 2px solid var(--giz);
   border-radius: var(--r-ima);
   padding: var(--e3);
   font-size: var(--micro);
-  color: var(--tinta-2);
   animation: surge var(--dur-base) var(--ease-out);
 }
 .trajetoria strong {

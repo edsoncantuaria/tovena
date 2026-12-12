@@ -1,4 +1,5 @@
 import { useState, type ReactNode } from 'react';
+import { Selo } from '../../components/Selo.js';
 import { SearchIcon } from '../../components/Icons.js';
 import { formatBrl, formatDate } from '../../lib/format.js';
 import { METHOD_LABEL, planName, STATUS_CHIP } from './labels.js';
@@ -68,9 +69,9 @@ export function InvoiceSection({ invoices, onPay, onReceipt }: InvoiceSectionPro
                 </small>
               </span>
               <strong className="tab fatura-valor">{formatBrl(inv.amountCents)}</strong>
-              <span className={`chip ${STATUS_CHIP[inv.status]?.tone ?? ''}`}>
+              <Selo tom={STATUS_CHIP[inv.status]?.tone ?? 'aguardando'}>
                 {STATUS_CHIP[inv.status]?.label ?? inv.status}
-              </span>
+              </Selo>
               <span className="fatura-acoes">
                 {inv.status !== 'paid' && (
                   <button
