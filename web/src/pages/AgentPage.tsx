@@ -2,6 +2,7 @@ import { useEffect, useState, type FormEvent, type ReactNode } from 'react';
 import { Selo } from '../components/Selo.js';
 import { Modal } from '../components/Modal.js';
 import { PopoverInfo } from '../components/PopoverInfo.js';
+import { Numero, Seletor } from '../components/Controles.js';
 import { SearchIcon } from '../components/Icons.js';
 import { apiFetch } from '../lib/api.js';
 import { t, type Locale } from '../i18n/messages.js';
@@ -148,30 +149,30 @@ export function AgentPage({ locale }: { locale: Locale }): ReactNode {
           </div>
           <div className="campo">
             <label htmlFor="agent-locale">Idioma de resposta</label>
-            <select
+            <Seletor
               id="agent-locale"
+              label="Idioma de resposta"
               value={config.locale}
-              onChange={(e) =>
-                setConfig({ ...config, locale: e.target.value as AgentConfig['locale'] })
-              }
-            >
-              <option value="pt-BR">Português (BR)</option>
-              <option value="en">English</option>
-              <option value="es">Español</option>
-            </select>
+              options={[
+                { value: 'pt-BR', label: 'Português (BR)' },
+                { value: 'en', label: 'English' },
+                { value: 'es', label: 'Español' },
+              ]}
+              onChange={(v) => setConfig({ ...config, locale: v as AgentConfig['locale'] })}
+            />
           </div>
           <div className="campo">
             <label htmlFor="agent-tone">Tom de voz</label>
-            <select
+            <Seletor
               id="agent-tone"
+              label="Tom de voz"
               value={config.agentTone}
-              onChange={(e) =>
-                setConfig({ ...config, agentTone: e.target.value as AgentConfig['agentTone'] })
-              }
-            >
-              <option value="profissional">Profissional</option>
-              <option value="humanizado">Humanizado</option>
-            </select>
+              options={[
+                { value: 'profissional', label: 'Profissional' },
+                { value: 'humanizado', label: 'Humanizado' },
+              ]}
+              onChange={(v) => setConfig({ ...config, agentTone: v as AgentConfig['agentTone'] })}
+            />
           </div>
           <div className="campo">
             <label htmlFor="agent-hours">Horário de atendimento</label>
@@ -184,24 +185,24 @@ export function AgentPage({ locale }: { locale: Locale }): ReactNode {
           </div>
           <div className="campo">
             <label htmlFor="agent-followup">Follow-up sem resposta (horas)</label>
-            <input
+            <Numero
               id="agent-followup"
-              type="number"
+              label="Follow-up sem resposta (horas)"
               min={1}
               max={72}
               value={config.followupHours}
-              onChange={(e) => setConfig({ ...config, followupHours: Number(e.target.value) })}
+              onChange={(v) => setConfig({ ...config, followupHours: v })}
             />
           </div>
           <div className="campo">
             <label htmlFor="agent-conf">Confiança mínima antes de passar para o time (%)</label>
-            <input
+            <Numero
               id="agent-conf"
-              type="number"
+              label="Confiança mínima (%)"
               min={50}
               max={99}
               value={config.minConfidence}
-              onChange={(e) => setConfig({ ...config, minConfidence: Number(e.target.value) })}
+              onChange={(v) => setConfig({ ...config, minConfidence: v })}
             />
           </div>
         </div>

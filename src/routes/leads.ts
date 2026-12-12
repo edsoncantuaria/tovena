@@ -59,6 +59,7 @@ leadsRoutes.post('/', async (c) => {
     stage: 'nova',
     estimatedValueCents: parsed.data.estimatedValueCents,
     summary: parsed.data.summary,
+    photoUrl: parsed.data.photoUrl,
     needsHuman: 0,
     assignedHuman: 0,
     lastMessageAt: now,
@@ -89,11 +90,17 @@ leadsRoutes.patch('/:id', async (c) => {
   const updates: Partial<typeof leads.$inferInsert> = {};
   if (parsed.data.stage !== undefined) updates.stage = parsed.data.stage;
   if (parsed.data.needsHuman !== undefined) updates.needsHuman = parsed.data.needsHuman ? 1 : 0;
-  if (parsed.data.assignedHuman !== undefined) updates.assignedHuman = parsed.data.assignedHuman ? 1 : 0;
+  if (parsed.data.assignedHuman !== undefined)
+    updates.assignedHuman = parsed.data.assignedHuman ? 1 : 0;
   if (parsed.data.summary !== undefined) updates.summary = parsed.data.summary;
-  if (parsed.data.estimatedValueCents !== undefined) updates.estimatedValueCents = parsed.data.estimatedValueCents;
+  if (parsed.data.estimatedValueCents !== undefined)
+    updates.estimatedValueCents = parsed.data.estimatedValueCents;
+  if (parsed.data.photoUrl !== undefined) updates.photoUrl = parsed.data.photoUrl;
 
-  await db.update(leads).set(updates).where(and(eq(leads.id, leadId), eq(leads.tenantId, session.tenantId)));
+  await db
+    .update(leads)
+    .set(updates)
+    .where(and(eq(leads.id, leadId), eq(leads.tenantId, session.tenantId)));
   const updated = await db.select().from(leads).where(eq(leads.id, leadId)).get();
   return c.json({ lead: updated });
 });

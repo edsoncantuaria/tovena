@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import { formatBrl } from '../../lib/format.js';
 import { PROVIDER_LABEL, type Provider } from './types.js';
+import { Seletor } from '../../components/Controles.js';
 
 export type Method = 'pix' | 'card_installments' | 'partial_50';
 
@@ -71,16 +72,15 @@ export function PaymentMethods(props: PaymentMethodsProps): ReactNode {
       {props.method === 'card_installments' && (
         <label className="parcelas surgir">
           Parcelar em até
-          <select
-            value={props.installments}
-            onChange={(e) => props.onInstallments(Number(e.target.value))}
-          >
-            {Array.from({ length: 11 }, (_, index) => index + 2).map((n) => (
-              <option key={n} value={n}>
-                {n}× de {formatBrl(Math.round(props.totalCents / n))}
-              </option>
-            ))}
-          </select>
+          <Seletor
+            label="Número de parcelas"
+            value={String(props.installments)}
+            options={Array.from({ length: 11 }, (_, index) => index + 2).map((n) => ({
+              value: String(n),
+              label: `${n}× de ${formatBrl(Math.round(props.totalCents / n))}`,
+            }))}
+            onChange={(v) => props.onInstallments(Number(v))}
+          />
         </label>
       )}
     </>

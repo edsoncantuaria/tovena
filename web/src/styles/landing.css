@@ -260,17 +260,18 @@
   max-width: 740px;
   margin-top: var(--e4);
 }
-.perguntas details {
-  padding: 14px 18px;
+.perguntas .painel {
+  padding: 0 0 4px;
 }
-.perguntas summary {
+.perguntas .pergunta-botao {
   font-weight: 650;
   cursor: pointer;
   min-height: 32px;
 }
 .perguntas p {
   color: var(--texto-2);
-  margin: var(--e2) 0 0;
+  margin: 0;
+  padding: 0 20px 16px;
 }
 .landing .faixa-final {
   padding-bottom: var(--e7);

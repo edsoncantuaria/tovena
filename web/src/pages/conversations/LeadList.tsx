@@ -1,5 +1,6 @@
 import { useState, type ReactNode } from 'react';
 import { Selo } from '../../components/Selo.js';
+import { AvatarLead } from '../../components/Controles.js';
 import { ChannelIcon, SearchIcon } from '../../components/Icons.js';
 import { channelLabel, formatElapsed } from '../../lib/format.js';
 import { t, type Locale } from '../../i18n/messages.js';
@@ -63,7 +64,10 @@ export function LeadList({ leads, selectedId, locale, onSelect }: LeadListProps)
             onClick={() => onSelect(lead.id)}
           >
             <span className="conv-linha">
-              <strong className="conv-nome">{lead.name}</strong>
+              <span className="nome-com-foto">
+                <AvatarLead nome={lead.name} foto={lead.photoUrl} />
+                <strong className="conv-nome">{lead.name}</strong>
+              </span>
               <time dateTime={lead.lastMessageAt}>{formatElapsed(lead.lastMessageAt)}</time>
             </span>
             <span className="canal">

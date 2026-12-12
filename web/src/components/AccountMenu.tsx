@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import type { SessionUser } from '../lib/api.js';
 import type { Locale } from '../i18n/messages.js';
+import { Seletor } from './Controles.js';
 
 interface AccountMenuProps {
   session: SessionUser;
@@ -63,15 +64,17 @@ export function AccountMenu({
           {session.isDemo && <span className="chip">dados de demonstração</span>}
           <label>
             Idioma
-            <select
-              className="lang-select"
+            <Seletor
+              compact
+              label="Idioma"
               value={locale}
-              onChange={(e) => onLocaleChange(e.target.value as Locale)}
-            >
-              <option value="pt-BR">PT</option>
-              <option value="en">EN</option>
-              <option value="es">ES</option>
-            </select>
+              options={[
+                { value: 'pt-BR', label: 'PT' },
+                { value: 'en', label: 'EN' },
+                { value: 'es', label: 'ES' },
+              ]}
+              onChange={(v) => onLocaleChange(v as Locale)}
+            />
           </label>
           <button type="button" className="btn btn-fantasma" onClick={onLogout}>
             Sair

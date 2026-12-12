@@ -3,6 +3,7 @@ import { BrandLogo } from '../components/Icons.js';
 import { LANDING, type LandingCopy } from '../i18n/landing.js';
 import { t, type Locale } from '../i18n/messages.js';
 import { DemoBoard } from './landing/DemoBoard.js';
+import { Seletor } from '../components/Controles.js';
 import { Channels, Faq, Plans, Steps, type Go } from './landing/Sections.js';
 
 interface LandingPageProps {
@@ -78,16 +79,17 @@ function LandingHeader({
           ))}
         </nav>
         <div className="barra-fim">
-          <select
-            className="lang-select"
-            aria-label={copy.languageLabel}
+          <Seletor
+            compact
+            label={copy.languageLabel}
             value={locale}
-            onChange={(e) => onLocaleChange(e.target.value as Locale)}
-          >
-            <option value="pt-BR">PT</option>
-            <option value="en">EN</option>
-            <option value="es">ES</option>
-          </select>
+            options={[
+              { value: 'pt-BR', label: 'PT' },
+              { value: 'en', label: 'EN' },
+              { value: 'es', label: 'ES' },
+            ]}
+            onChange={(v) => onLocaleChange(v as Locale)}
+          />
           {isAuthenticated ? (
             <a className="btn btn-primario" href="/painel" onClick={go('/painel')}>
               {t(locale, 'nav.funnel')}

@@ -54,6 +54,7 @@ export const leads = sqliteTable('leads', {
   stage: text('stage').notNull().default('nova'),
   estimatedValueCents: integer('estimated_value_cents').notNull().default(0),
   summary: text('summary').notNull().default(''),
+  photoUrl: text('photo_url').notNull().default(''),
   needsHuman: integer('needs_human').notNull().default(0),
   assignedHuman: integer('assigned_human').notNull().default(0),
   lastMessageAt: text('last_message_at').notNull(),

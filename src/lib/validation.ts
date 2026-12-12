@@ -36,6 +36,16 @@ export const createLeadSchema = z.object({
   channel: z.enum(CHANNEL_KINDS).default('widget'),
   summary: z.string().trim().max(400).optional().default(''),
   estimatedValueCents: z.number().int().min(0).max(100_000_000).optional().default(0),
+  photoUrl: z
+    .string()
+    .trim()
+    .max(360_000)
+    .refine(
+      (v) => v === '' || /^https:\/\//.test(v) || /^data:image\/(png|jpeg|webp);base64,/.test(v),
+      'Foto inválida.',
+    )
+    .optional()
+    .default(''),
 });
 
 export const updateLeadSchema = z.object({
@@ -44,13 +54,25 @@ export const updateLeadSchema = z.object({
   assignedHuman: z.boolean().optional(),
   summary: z.string().trim().max(400).optional(),
   estimatedValueCents: z.number().int().min(0).max(100_000_000).optional(),
+  photoUrl: z
+    .string()
+    .trim()
+    .max(360_000)
+    .refine(
+      (v) => v === '' || /^https:\/\//.test(v) || /^data:image\/(png|jpeg|webp);base64,/.test(v),
+      'Foto inválida.',
+    )
+    .optional(),
 });
 
 export const agentConfigSchema = z.object({
   agentName: z.string().trim().min(1).max(60),
   locale: z.enum(LOCALES),
   agentTone: z.enum(['profissional', 'humanizado']),
-  openingHours: z.string().trim().regex(/^\d{2}:\d{2}-\d{2}:\d{2}$/, 'Use o formato HH:MM-HH:MM.'),
+  openingHours: z
+    .string()
+    .trim()
+    .regex(/^\d{2}:\d{2}-\d{2}:\d{2}$/, 'Use o formato HH:MM-HH:MM.'),
   followupHours: z.number().int().min(1).max(72),
   minConfidence: z.number().int().min(50).max(99),
   collectAfterHours: z.boolean(),

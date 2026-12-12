@@ -4,6 +4,7 @@ import { StageScroller } from '../components/StageScroller.js';
 import { useEffect, useState, type FormEvent, type ReactNode } from 'react';
 import { ChannelIcon, SearchIcon } from '../components/Icons.js';
 import { Modal } from '../components/Modal.js';
+import { AvatarLead, FotoCampo, Seletor } from '../components/Controles.js';
 import { apiFetch, formatBrl } from '../lib/api.js';
 import { t, type Locale } from '../i18n/messages.js';
 
@@ -18,6 +19,7 @@ export interface LeadItem {
   needsHuman: number;
   assignedHuman: number;
   lastMessageAt: string;
+  photoUrl?: string;
 }
 
 const STAGES: Array<{ id: LeadItem['stage']; label: string }> = [
@@ -47,6 +49,7 @@ export function FunnelPage({
   const [newChannel, setNewChannel] = useState('whatsapp');
   const [newSummary, setNewSummary] = useState('');
   const [newValue, setNewValue] = useState('420');
+  const [newPhoto, setNewPhoto] = useState('');
   const [formError, setFormError] = useState('');
 
   async function loadLeads(): Promise<void> {
@@ -103,12 +106,14 @@ export function FunnelPage({
         channel: newChannel,
         summary: newSummary.trim(),
         estimatedValueCents: cents,
+        photoUrl: newPhoto,
       }),
     });
     setLeads((prev) => [res.lead, ...prev]);
     setRecentLeadId(res.lead.id);
     setNewName('');
     setNewSummary('');
+    setNewPhoto('');
     setShowNewModal(false);
     setMobileStage('nova');
   }
@@ -218,7 +223,10 @@ export function FunnelPage({
                     className={`painel painel-interativo cartao-lead ${recentLeadId === lead.id ? 'realce' : ''}`}
                     data-canal={lead.channel}
                   >
-                    <div className="nome">{lead.name}</div>
+                    <div className="nome nome-com-foto">
+                      <AvatarLead nome={lead.name} foto={lead.photoUrl} />
+                      <span>{lead.name}</span>
+                    </div>
                     <div className="linha2">
                       <span className="canal">
                         <ChannelIcon kind={lead.channel} />
@@ -304,18 +312,29 @@ export function FunnelPage({
             />
           </div>
           <div className="campo">
+            <label>Foto do lead (opcional)</label>
+            <FotoCampo
+              label="Foto do lead"
+              value={newPhoto}
+              nome={newName}
+              onChange={setNewPhoto}
+            />
+          </div>
+          <div className="campo">
             <label htmlFor="novo-lead-canal">Canal de origem</label>
-            <select
+            <Seletor
               id="novo-lead-canal"
+              label="Canal de origem"
               value={newChannel}
-              onChange={(e) => setNewChannel(e.target.value)}
-            >
-              <option value="whatsapp">WhatsApp</option>
-              <option value="widget">Widget do site</option>
-              <option value="instagram">Instagram</option>
-              <option value="telegram">Telegram</option>
-              <option value="voz">Voz (telefone)</option>
-            </select>
+              options={[
+                { value: 'whatsapp', label: 'WhatsApp' },
+                { value: 'widget', label: 'Widget do site' },
+                { value: 'instagram', label: 'Instagram' },
+                { value: 'telegram', label: 'Telegram' },
+                { value: 'voz', label: 'Voz (telefone)' },
+              ]}
+              onChange={setNewChannel}
+            />
           </div>
           <div className="campo">
             <label htmlFor="novo-lead-valor">Valor estimado (R$)</label>

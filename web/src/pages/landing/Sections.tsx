@@ -1,4 +1,4 @@
-import type { MouseEvent, ReactNode } from 'react';
+import { useState, type MouseEvent, type ReactNode } from 'react';
 import { PLANS } from '../../../../src/billing/plans.js';
 import { ChannelIcon } from '../../components/Icons.js';
 import type { LandingCopy } from '../../i18n/landing.js';
@@ -85,15 +85,26 @@ export function Plans({
 }
 
 export function Faq({ copy }: { copy: LandingCopy }): ReactNode {
+  const [aberta, setAberta] = useState(0);
   return (
     <section id="perguntas">
       <h2>{copy.faqTitle}</h2>
       <div className="perguntas">
-        {copy.faq.map((item) => (
-          <details key={item.q} className="painel">
-            <summary>{item.q}</summary>
-            <p>{item.a}</p>
-          </details>
+        {copy.faq.map((item, i) => (
+          <div key={item.q} className="painel">
+            <button
+              type="button"
+              className="pergunta-botao"
+              aria-expanded={aberta === i}
+              onClick={() => setAberta(aberta === i ? -1 : i)}
+            >
+              <span>{item.q}</span>
+              <span className="pergunta-sinal" aria-hidden="true">
+                {aberta === i ? '−' : '+'}
+              </span>
+            </button>
+            {aberta === i && <p>{item.a}</p>}
+          </div>
         ))}
       </div>
     </section>

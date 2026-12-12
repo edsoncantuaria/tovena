@@ -43,9 +43,11 @@ test.describe('Kavren end-to-end flows and responsive layout', () => {
     await expect(thread.locator('.msg-agente')).toHaveCount(repliesBefore);
     await expect(thread).not.toContainText(/horários livres/i);
 
-    await page.getByLabel('Idioma').selectOption('en');
+    await page.getByRole('button', { name: 'Idioma' }).click();
+    await page.getByRole('option', { name: 'EN' }).click();
     await expect(thread).toContainText('Illustrative conversation. Not a real customer exchange.');
-    await page.getByLabel('Language').selectOption('es');
+    await page.getByRole('button', { name: 'Language' }).click();
+    await page.getByRole('option', { name: 'ES' }).click();
     await expect(thread).toContainText('Conversación ilustrativa. No es una atención real.');
   });
 

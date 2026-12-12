@@ -285,9 +285,6 @@
 input[type='text'],
 input[type='email'],
 input[type='password'],
-input[type='number'],
-input[type='time'],
-select,
 textarea {
   width: 100%;
   min-height: 44px;
@@ -473,3 +470,174 @@ textarea[aria-invalid='true'] {
 .barra-baixo {
   display: none;
 }
+
+/* Controles proprios: seletor, numero com passo e foto (sem UI nativa visivel) */
+.seletor {
+  position: relative;
+  display: block;
+}
+.seletor-compacto {
+  display: inline-block;
+}
+.seletor-botao {
+  width: 100%;
+  min-height: 44px;
+  padding: 10px 36px 10px 14px;
+  position: relative;
+  border: 1px solid var(--traco);
+  border-radius: var(--r-botao);
+  background: var(--superficie);
+  color: var(--tinta);
+  font:
+    500 0.9375rem 'Onest',
+    sans-serif;
+  text-align: left;
+  cursor: pointer;
+  font-variant-numeric: tabular-nums;
+}
+.seletor-compacto .seletor-botao {
+  width: auto;
+  min-height: 40px;
+  padding: 8px 32px 8px 12px;
+  font-size: var(--micro);
+  font-weight: 700;
+}
+.seletor-seta {
+  position: absolute;
+  right: 14px;
+  top: 50%;
+  width: 8px;
+  height: 8px;
+  border-right: 2px solid currentColor;
+  border-bottom: 2px solid currentColor;
+  transform: translateY(-70%) rotate(45deg);
+}
+.seletor-lista {
+  position: absolute;
+  z-index: 60;
+  top: calc(100% + 4px);
+  left: 0;
+  min-width: 100%;
+  max-height: 288px;
+  overflow: auto;
+  display: grid;
+  padding: 4px;
+  border: 1px solid var(--traco);
+  border-radius: 8px;
+  background: var(--superficie);
+  color: var(--tinta);
+  box-shadow: 0 8px 24px rgba(10, 20, 16, 0.22);
+}
+.seletor-opcao {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  align-items: center;
+  min-height: 40px;
+  padding: 8px 10px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: inherit;
+  font:
+    500 0.9375rem 'Onest',
+    sans-serif;
+  text-align: left;
+  cursor: pointer;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.seletor-opcao.ativa {
+  background: var(--recua);
+}
+.seletor-opcao[aria-selected='true'] {
+  font-weight: 700;
+}
+.numero {
+  display: grid;
+  grid-template-columns: 44px 1fr 44px;
+  border: 1px solid var(--traco);
+  border-radius: var(--r-botao);
+  background: var(--superficie);
+  overflow: hidden;
+}
+.numero button {
+  border: 0;
+  background: var(--recua);
+  color: var(--tinta);
+  font-size: 1.125rem;
+  cursor: pointer;
+  min-height: 44px;
+}
+.numero input {
+  border: 0 !important;
+  border-radius: 0 !important;
+  text-align: center;
+  min-height: 44px;
+}
+.foto-campo {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+}
+.foto-previa,
+.avatar-lead {
+  width: 56px;
+  height: 56px;
+  flex: none;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  border: 1px solid var(--traco);
+  border-radius: 8px;
+  background: var(--campo-fundo);
+  color: var(--claro);
+  font-weight: 700;
+  font-size: 1rem;
+}
+.foto-previa img,
+.avatar-lead img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.avatar-lead {
+  width: 36px;
+  height: 36px;
+  font-size: 0.8125rem;
+  border-radius: 6px;
+}
+.foto-acoes {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.nome-com-foto {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+}
+.pergunta-botao {
+  width: 100%;
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  align-items: center;
+  padding: 16px 20px;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+  font:
+    650 1rem 'Onest',
+    sans-serif;
+  text-align: left;
+}
+.pergunta-sinal {
+  font-size: 1.25rem;
+  line-height: 1;
+  flex: none;
+}
+
+.cartao-lead .nome.nome-com-foto { display: flex; -webkit-line-clamp: unset; }
