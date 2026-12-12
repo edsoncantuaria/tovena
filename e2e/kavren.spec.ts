@@ -3,8 +3,8 @@ import { expect, test } from '@playwright/test';
 
 const WIDTHS = [390, 768, 1366, 1440] as const;
 
-test.describe('Pronto end-to-end flows and responsive layout', () => {
-  test('landing widget aligns customer right and Pronto left, responds live with zero console errors', async ({
+test.describe('Kavren end-to-end flows and responsive layout', () => {
+  test('landing widget aligns customer right and Kavren left, responds live with zero console errors', async ({
     page,
   }) => {
     const errors: string[] = [];
@@ -17,14 +17,36 @@ test.describe('Pronto end-to-end flows and responsive layout', () => {
     await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
 
     const leadBox = await page.locator('.widget-fio .msg-lead').first().boundingBox();
-    const prontoBox = await page.locator('.widget-fio .msg-pronto').first().boundingBox();
+    const agentBox = await page.locator('.widget-fio .msg-agente').first().boundingBox();
     expect(leadBox).not.toBeNull();
-    expect(prontoBox).not.toBeNull();
-    expect(leadBox?.x ?? 0).toBeGreaterThan(prontoBox?.x ?? 0);
+    expect(agentBox).not.toBeNull();
+    expect(leadBox?.x ?? 0).toBeGreaterThan(agentBox?.x ?? 0);
 
     await page.getByRole('button', { name: 'Posso agendar amanhã?' }).click();
-    await expect(page.locator('.widget-fio .msg-pronto').last()).toContainText(/horários livres/i);
+    await expect(page.locator('.widget-fio .msg-agente').last()).toContainText(/horários livres/i);
     expect(errors).toEqual([]);
+  });
+
+  test('landing demo labels the example and invents nothing when the API fails', async ({
+    page,
+  }) => {
+    await page.route('**/api/channels/public/widget/**', (route) => route.fulfill({ status: 503 }));
+    await page.goto('/');
+    const thread = page.locator('.widget-fio');
+    await expect(thread).toContainText('Conversa ilustrativa. Não é um atendimento real.');
+    const repliesBefore = await thread.locator('.msg-agente').count();
+
+    await page.getByRole('button', { name: 'Posso agendar amanhã?' }).click();
+    await expect(thread.locator('.aviso-demo')).toContainText(
+      'A demonstração ao vivo não está respondendo',
+    );
+    await expect(thread.locator('.msg-agente')).toHaveCount(repliesBefore);
+    await expect(thread).not.toContainText(/horários livres/i);
+
+    await page.getByLabel('Idioma').selectOption('en');
+    await expect(thread).toContainText('Illustrative conversation. Not a real customer exchange.');
+    await page.getByLabel('Language').selectOption('es');
+    await expect(thread).toContainText('Conversación ilustrativa. No es una atención real.');
   });
 
   test('full SaaS flow: login, funnel + human filter, conversations, channels, billing (annual 12x & partial 50/50)', async ({
@@ -32,8 +54,8 @@ test.describe('Pronto end-to-end flows and responsive layout', () => {
   }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto('/entrar');
-    await page.fill('#auth-email', 'demo@pronto.test');
-    await page.fill('#auth-password', 'demo-pronto-2026');
+    await page.fill('#auth-email', 'demo@kavren.test');
+    await page.fill('#auth-password', 'demo-kavren-2026');
     await page.getByRole('button', { name: 'Entrar' }).click();
 
     await expect(page).toHaveURL(/\/painel/);
@@ -119,8 +141,8 @@ test.describe('Pronto end-to-end flows and responsive layout', () => {
 
     // Login and check funnel at all 4 widths
     await page.goto('/entrar');
-    await page.fill('#auth-email', 'demo@pronto.test');
-    await page.fill('#auth-password', 'demo-pronto-2026');
+    await page.fill('#auth-email', 'demo@kavren.test');
+    await page.fill('#auth-password', 'demo-kavren-2026');
     await page.getByRole('button', { name: 'Entrar' }).click();
     await expect(page).toHaveURL(/\/painel/);
 
@@ -139,10 +161,17 @@ test.describe('Pronto end-to-end flows and responsive layout', () => {
   }) => {
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto('/entrar');
-    await page.fill('#auth-email', 'demo@pronto.test');
-    await page.fill('#auth-password', 'demo-pronto-2026');
+    await page.fill('#auth-email', 'demo@kavren.test');
+    await page.fill('#auth-password', 'demo-kavren-2026');
     await page.getByRole('button', { name: 'Entrar' }).click();
     await expect(page).toHaveURL(/\/painel/);
+
+    const stages = page.locator('.etapas-faixa');
+    await expect(stages).toHaveAttribute('data-mais-depois', 'true');
+    await expect(stages).toHaveAttribute('data-mais-antes', 'false');
+    await page.locator('.etapas-cel').evaluate((el) => el.scrollTo({ left: el.scrollWidth }));
+    await expect(stages).toHaveAttribute('data-mais-depois', 'false');
+    await expect(stages).toHaveAttribute('data-mais-antes', 'true');
 
     await page.goto('/conversas');
     await expect(page.locator('#human-reply')).toBeHidden();
