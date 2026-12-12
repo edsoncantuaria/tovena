@@ -19,7 +19,7 @@
 > Os dados de demonstração (*Estúdio Vento*) são opcionais via `npm run seed:demo`. Em produção, todos os provedores reais (OpenRouter, e-mail, WAHA/Meta, Telegram, Instagram, Voz, Stripe e Mercado Pago) são configurados por variáveis de ambiente (`.env.example`).
 
 ## O que é
-O Kavren é um SaaS multi-tenant para negócios que vivem de hora marcada, construído com **Cloudflare Workers**, **D1**, **Hono**, **Drizzle ORM**, **React 19 + Vite (TypeScript)** e uma suíte de **evals em Python (`pytest`/`ruff`)**. Todos os canais convergem para um funil único em formato de lousa (`Nova → Em conversa → Agendada → Cliente → Perdida`) e uma caixa de conversas com citações, trajetória do agente e revisão de comprovantes.
+O Kavren é um SaaS multi-tenant para negócios que vivem de hora marcada, construído com **Cloudflare Workers**, **D1**, **Hono**, **Drizzle ORM**, **React 19 + Vite (TypeScript)** e uma suíte de **evals em Python (`pytest`/`ruff`)**. Todos os canais convergem para um funil único (`Nova → Em conversa → Agendada → Cliente → Perdida`) e uma caixa de conversas com citações, trajetória do agente e revisão de comprovantes.
 
 ## O que não é
 - Não inventa preço nem desconto: sem fonte confirmada na base de conhecimento, encaminha para atendimento humano.

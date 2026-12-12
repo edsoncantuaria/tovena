@@ -54,7 +54,7 @@ export function ThreadView(props: ThreadViewProps): ReactNode {
         </button>
         <div className="fio-quem">
           <h2>{lead.name}</h2>
-          <span className="pino">
+          <span className="canal">
             <ChannelIcon kind={lead.channel} />
             {channelLabel(lead.channel)}
           </span>

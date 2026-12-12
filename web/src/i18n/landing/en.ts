@@ -24,7 +24,7 @@ export const EN: LandingCopy = {
     { name: 'Schools', line: 'Tuition, classes and a booked visit, no queue.' },
   ],
   demo: {
-    title: 'A conversation on the board',
+    title: 'A customer conversation',
     intro: 'Ask like a customer of Estúdio Vento, a fictional business.',
     business: 'Kavren · Estúdio Vento',
     status: 'fictional demo business',
@@ -76,11 +76,11 @@ export const EN: LandingCopy = {
       desc: 'DMs answered inside the platform’s official window.',
     },
   ],
-  howTitle: 'Funnel, calendar and billing on one board',
+  howTitle: 'Funnel, calendar and billing in one place',
   steps: [
     {
       title: 'Funnel',
-      body: 'Each contact becomes a magnet: new, in conversation, booked, customer or lost. When a person is needed, the team is called.',
+      body: 'Each contact has a visible stage: new, in conversation, booked, customer or lost. When a person is needed, the team is called.',
     },
     {
       title: 'Calendar',

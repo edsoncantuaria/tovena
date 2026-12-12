@@ -123,7 +123,7 @@ function Hero({ copy, go }: { copy: LandingCopy; go: Go }): ReactNode {
       </div>
       <ul className="segmentos" id="para-quem">
         {copy.segments.map((segment) => (
-          <li key={segment.name} className="ima grudou">
+          <li key={segment.name}>
             <strong>{segment.name}</strong>
             <span>{segment.line}</span>
           </li>

@@ -1,12 +1,13 @@
 :root {
-  /* campo: a lousa verde ocupa a maior área */
-  --lousa: #2f5d50;
-  --lousa-funda: #254a40;
-  --giz: #f7f5ec;
-  --giz-2: #dce5da;
-  --giz-traco: rgba(247, 245, 236, 0.42);
+  /* campo: o verde profundo ocupa a maior área */
+  --campo: #2f5d50;
+  --campo-fundo: #254a40;
+  --claro: #f7f5ec;
+  --claro-2: #dce5da;
+  --linha-campo: rgba(247, 245, 236, 0.18);
+  --linha-grade: rgba(247, 245, 236, 0.045);
 
-  /* ímãs: superfícies claras por cima da lousa */
+  /* superfícies claras sobre o campo */
   --superficie: #f4f1e6;
   --recua: #e8e4d4;
   --tinta: #17241f;
@@ -18,9 +19,9 @@
   --aguardando: #7fb2e5;
   --falha: #f28ba8;
 
-  /* texto da superfície atual: giz na lousa, tinta nos ímãs */
-  --texto: var(--giz);
-  --texto-2: var(--giz-2);
+  /* texto da superfície atual: claro no campo, tinta nas superfícies */
+  --texto: var(--claro);
+  --texto-2: var(--claro-2);
 
   --canal-whatsapp: #147a3a;
   --canal-instagram: #b8226f;
@@ -31,11 +32,11 @@
   --micro: 0.75rem;
   --pequeno: 0.875rem;
   --corpo: 1rem;
-  --sub: 1.25rem;
-  --h3: 1.5rem;
-  --h2: 2rem;
-  --h1: 2.5rem;
-  --display: clamp(2.6rem, 7.2vw, 5.6rem);
+  --sub: 1.125rem;
+  --h3: 1.3125rem;
+  --h2: 1.625rem;
+  --h1: 2rem;
+  --display: clamp(2.125rem, 4.4vw, 3.375rem);
 
   --e1: 4px;
   --e2: 8px;
@@ -46,16 +47,15 @@
   --e7: 64px;
   --e8: 96px;
 
-  --r-ima: 12px;
-  --r-botao: 12px;
-  --r-chip: 8px;
-  --sombra-ima: 0 3px 0 rgba(12, 30, 24, 0.35);
+  --r-painel: 8px;
+  --r-botao: 6px;
+  --r-chip: 4px;
+  --sombra: 0 1px 2px rgba(12, 30, 24, 0.24);
 
   --dur-fast: 140ms;
-  --dur-base: 320ms;
-  --dur-assinatura: 460ms;
+  --dur-base: 260ms;
+  --dur-assinatura: 420ms;
   --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
-  --ease-mola: cubic-bezier(0.34, 1.56, 0.64, 1);
 }
 
 @font-face {
@@ -77,7 +77,11 @@ html {
 }
 body {
   margin: 0;
-  background: var(--lousa);
+  background-color: var(--campo);
+  background-image:
+    linear-gradient(to right, var(--linha-grade) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--linha-grade) 1px, transparent 1px);
+  background-size: 32px 32px;
   color: var(--texto);
   font-family: 'Onest', system-ui, sans-serif;
   font-size: var(--corpo);
@@ -90,7 +94,8 @@ h3,
 h4 {
   text-wrap: balance;
   margin: 0;
-  line-height: 1.15;
+  line-height: 1.2;
+  font-weight: 650;
 }
 p {
   text-wrap: pretty;
@@ -106,7 +111,7 @@ svg {
   background: var(--acao);
   color: var(--tinta);
 }
-/* anel duplo: visível tanto sobre a lousa quanto sobre um ímã */
+/* anel duplo: visível tanto sobre o campo quanto sobre uma superfície clara */
 :focus-visible {
   outline: 2px solid var(--tinta);
   outline-offset: 2px;
@@ -130,8 +135,8 @@ time {
 }
 
 /* superfícies claras trocam a cor do texto para tudo que estiver dentro */
-.ima,
-.ima-conversa,
+.painel,
+.item-conversa,
 .modal-card,
 .popover-box,
 .conta-menu,

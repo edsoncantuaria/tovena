@@ -24,7 +24,7 @@ export const PT_BR: LandingCopy = {
     { name: 'Escolas', line: 'Mensalidade, turmas e visita marcada sem fila.' },
   ],
   demo: {
-    title: 'Uma conversa na lousa',
+    title: 'Uma conversa de atendimento',
     intro: 'Pergunte como um cliente do Estúdio Vento, um negócio fictício.',
     business: 'Kavren · Estúdio Vento',
     status: 'negócio fictício de demonstração',
@@ -72,11 +72,11 @@ export const PT_BR: LandingCopy = {
       desc: 'DMs respondidas dentro da janela oficial da plataforma.',
     },
   ],
-  howTitle: 'Funil, agenda e cobrança na mesma lousa',
+  howTitle: 'Funil, agenda e cobrança no mesmo sistema',
   steps: [
     {
       title: 'Funil',
-      body: 'Cada contato vira um ímã: nova, em conversa, agendada, cliente ou perdida. Quando precisa de gente, o time é chamado.',
+      body: 'Cada contato tem uma etapa visível: nova, em conversa, agendada, cliente ou perdida. Quando precisa de gente, o time é chamado.',
     },
     {
       title: 'Agenda',

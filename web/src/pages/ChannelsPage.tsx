@@ -92,7 +92,7 @@ export function ChannelsPage({
 
       {errorMsg && (
         <div
-          className="ima"
+          className="painel"
           role="alert"
           style={{ padding: 14, marginBottom: 16, background: 'var(--falha)' }}
         >
@@ -121,7 +121,7 @@ export function ChannelsPage({
               style={{ alignItems: 'flex-start' }}
             >
               <span
-                className="pino"
+                className="canal"
                 style={{ minWidth: 130, fontSize: 'var(--pequeno)', color: 'var(--texto)' }}
               >
                 <ChannelIcon kind={ch.kind} />

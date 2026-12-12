@@ -19,6 +19,6 @@
   animation: surge var(--dur-base) var(--ease-out);
 }
 .esqueleto {
-  border-radius: var(--r-ima);
-  background: var(--giz-traco);
+  border-radius: var(--r-painel);
+  background: var(--linha-campo);
 }

@@ -15,15 +15,18 @@ const channels = [
 const html = `<!doctype html><meta charset="utf-8"><style>
 @font-face { font-family: Onest; src: url(data:font/woff2;base64,${font}); font-weight: 100 900; }
 body { margin: 0; width: 1280px; height: 640px; box-sizing: border-box; padding: 72px 80px;
-  background: #2f5d50; color: #f7f5ec; font-family: Onest; display: flex; flex-direction: column;
-  justify-content: space-between; }
-header { display: flex; align-items: center; gap: 18px; font-size: 48px; font-weight: 800; }
-header svg { width: 68px; height: 68px; }
-h1 { margin: 0; font-size: 76px; line-height: 1.04; letter-spacing: -0.035em; max-width: 15ch; }
-ul { display: flex; gap: 20px; margin: 0; padding: 0; list-style: none; }
-li { position: relative; flex: 1; padding: 26px 20px; background: #f4f1e6; color: #17241f;
-  border: 2px solid #f7f5ec; border-radius: 12px; font-size: 26px; font-weight: 700; }
-i { position: absolute; top: 10px; right: 10px; width: 16px; height: 16px; border-radius: 50%; }
+  background-color: #2f5d50; color: #f7f5ec; font-family: Onest; display: flex; flex-direction: column;
+  justify-content: space-between; background-size: 32px 32px; background-image:
+  linear-gradient(to right, rgba(247,245,236,0.045) 1px, transparent 1px),
+  linear-gradient(to bottom, rgba(247,245,236,0.045) 1px, transparent 1px); }
+header { display: flex; align-items: center; gap: 18px; font-size: 40px; font-weight: 700; }
+header svg { width: 56px; height: 56px; }
+h1 { margin: 0; font-size: 66px; font-weight: 700; line-height: 1.1; letter-spacing: -0.028em; max-width: 18ch; }
+ul { display: flex; gap: 1px; margin: 0; padding: 0; list-style: none; background: #cfcab8;
+  border-radius: 8px; overflow: hidden; }
+li { position: relative; flex: 1; padding: 28px 22px 24px; background: #f4f1e6; color: #17241f;
+  font-size: 24px; font-weight: 650; }
+i { position: absolute; top: 0; left: 0; right: 0; height: 5px; }
 </style>
 <header>${logo}Kavren</header>
 <h1>O vendedor com IA de quem vive de hora marcada.</h1>

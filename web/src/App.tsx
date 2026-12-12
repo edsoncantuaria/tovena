@@ -111,9 +111,9 @@ export function App(): ReactNode {
 
   return (
     <div className="auth-palco">
-      <div className="ima auth-card" style={{ textAlign: 'center', display: 'grid', gap: 12 }}>
-        <h1 style={{ fontSize: 'var(--h2)' }}>Este ímã não gruda em nada.</h1>
-        <p style={{ color: 'var(--texto-2)', margin: 0 }}>A página que você procurou não existe.</p>
+      <div className="painel auth-card" style={{ textAlign: 'center', display: 'grid', gap: 12 }}>
+        <h1 style={{ fontSize: 'var(--h2)' }}>Página não encontrada.</h1>
+        <p style={{ color: 'var(--texto-2)', margin: 0 }}>O endereço acessado não existe.</p>
         <button type="button" className="btn btn-primario" onClick={() => navigate('/')}>
           Voltar para o início
         </button>

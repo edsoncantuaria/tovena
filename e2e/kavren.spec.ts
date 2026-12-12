@@ -64,15 +64,15 @@ test.describe('Kavren end-to-end flows and responsive layout', () => {
     // Human attention quick filter
     const humanFilter = page.getByRole('button', { name: /Precisa de humano/i });
     await humanFilter.click();
-    await expect(page.locator('.ima-lead').first()).toContainText('Passou para o time');
+    await expect(page.locator('.cartao-lead').first()).toContainText('Passou para o time');
     await humanFilter.click();
 
     // Create new lead via modal
     await page.getByRole('button', { name: /\+ Novo lead/i }).click();
     await page.fill('#novo-lead-nome', 'Marcos Oliveira');
     await page.fill('#novo-lead-resumo', 'Quer aula experimental sábado');
-    await page.getByRole('button', { name: 'Colar no quadro' }).click();
-    await expect(page.locator('.ima-lead', { hasText: 'Marcos Oliveira' })).toBeVisible();
+    await page.getByRole('button', { name: 'Adicionar lead' }).click();
+    await expect(page.locator('.cartao-lead', { hasText: 'Marcos Oliveira' })).toBeVisible();
 
     // Conversations: filter, trajectory collapse/expand, extraction
     await page.getByRole('link', { name: 'Conversas' }).first().click();
