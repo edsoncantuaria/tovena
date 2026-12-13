@@ -6,14 +6,15 @@ import type { Locale } from '../../i18n/messages.js';
 
 export type Go = (path: string) => (e: MouseEvent) => void;
 
+/** Canais como etiquetas de origem: linhas com ícone + nome, não grade de cards. */
 export function Channels({ copy }: { copy: LandingCopy }): ReactNode {
   return (
     <section id="canais">
       <h2>{copy.channelsTitle}</h2>
-      <ul className="canais-faixa">
+      <ul className="canais-linha">
         {copy.channels.map((channel) => (
           <li key={channel.kind} data-canal={channel.kind}>
-            <span className="canal">
+            <span className="canal canal-origem">
               <ChannelIcon kind={channel.kind} />
               {channel.name}
             </span>
@@ -25,15 +26,21 @@ export function Channels({ copy }: { copy: LandingCopy }): ReactNode {
   );
 }
 
+/** Como funciona: trechos do dia empilhados na espinha, não colunas. */
 export function Steps({ copy }: { copy: LandingCopy }): ReactNode {
   return (
     <section id="como">
       <h2>{copy.howTitle}</h2>
-      <ol className="etapas-produto">
-        {copy.steps.map((step) => (
+      <ol className="etapas-dia">
+        {copy.steps.map((step, i) => (
           <li key={step.title}>
-            <h3>{step.title}</h3>
-            <p>{step.body}</p>
+            <span className="etapa-marca" aria-hidden="true">
+              {i + 1}
+            </span>
+            <div>
+              <h3>{step.title}</h3>
+              <p>{step.body}</p>
+            </div>
           </li>
         ))}
       </ol>
@@ -41,6 +48,7 @@ export function Steps({ copy }: { copy: LandingCopy }): ReactNode {
   );
 }
 
+/** Planos reais do código, em linhas de lista — um por negócio. */
 export function Plans({
   copy,
   locale,
@@ -50,34 +58,31 @@ export function Plans({
   locale: Locale;
   go: Go;
 }): ReactNode {
+  void locale;
   return (
     <section id="planos">
       <h2>{copy.plansTitle}</h2>
       <p className="secao-intro">{copy.plansIntro}</p>
-      <div className="planos">
+      <div className="planos-dia">
         {Object.values(PLANS).map((plan) => (
-          <div
+          <article
             key={plan.id}
-            className={`plano painel ${plan.id === 'estudio' ? 'selecionado' : ''}`}
+            className={`plano-linha ${plan.id === 'estudio' ? 'destaque' : ''}`}
           >
-            <strong>{plan.name}</strong>
+            <h3>{plan.name}</h3>
             <span className="price">
               R$ {plan.monthlyCents / 100}
               <small>{copy.perMonth}</small>
             </span>
             <ul>
               {plan.features[locale].map((feature) => (
-                <li key={feature}>– {feature}</li>
+                <li key={feature}>{feature}</li>
               ))}
             </ul>
-            <a
-              className={`btn ${plan.id === 'estudio' ? 'btn-primario' : 'btn-contorno'}`}
-              href="/cadastro"
-              onClick={go('/cadastro')}
-            >
+            <a className="btn btn-contorno" href="/cadastro" onClick={go('/cadastro')}>
               {copy.startWith(plan.name)}
             </a>
-          </div>
+          </article>
         ))}
       </div>
     </section>

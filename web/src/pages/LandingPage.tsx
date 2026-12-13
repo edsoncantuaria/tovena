@@ -1,8 +1,8 @@
-import type { MouseEvent, ReactNode } from 'react';
-import { BrandLogo } from '../components/Icons.js';
+import { useEffect, useRef, useState, type MouseEvent, type ReactNode } from 'react';
+import { BrandLogo, InfoIcon } from '../components/Icons.js';
 import { LANDING, type LandingCopy } from '../i18n/landing.js';
 import { t, type Locale } from '../i18n/messages.js';
-import { DemoBoard } from './landing/DemoBoard.js';
+import { DemoDia } from './landing/DemoDia.js';
 import { Seletor } from '../components/Controles.js';
 import { OPCOES_IDIOMA } from '../components/idiomas.js';
 import { Channels, Faq, Plans, Steps, type Go } from './landing/Sections.js';
@@ -27,7 +27,7 @@ export function LandingPage(props: LandingPageProps): ReactNode {
       <LandingHeader {...props} copy={copy} go={go} />
       <main>
         <Hero copy={copy} go={go} />
-        <DemoBoard locale={locale} copy={copy.demo} />
+        <DemoDia locale={locale} copy={copy.demo} />
         <Channels copy={copy} />
         <Steps copy={copy} />
         <Plans copy={copy} locale={locale} go={go} />
@@ -97,13 +97,53 @@ function LandingHeader({
                 {copy.login}
               </a>
               <a className="btn btn-primario" href="/cadastro" onClick={go('/cadastro')}>
-                {copy.signup}
+                {copy.ctaPrimary}
               </a>
             </>
           )}
         </div>
       </div>
     </header>
+  );
+}
+
+/** Etiqueta ⓘ do segmento: a explicação vive no popover, não em cards. */
+function Segmento({ segment }: { segment: LandingCopy['segments'][number] }): ReactNode {
+  const [open, setOpen] = useState(false);
+  const botao = useRef<HTMLButtonElement>(null);
+
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (e: KeyboardEvent): void => {
+      if (e.key === 'Escape') {
+        setOpen(false);
+        botao.current?.focus();
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [open]);
+
+  return (
+    <li className="segmento-etiqueta">
+      <button
+        type="button"
+        ref={botao}
+        className="segmento-chip"
+        aria-expanded={open}
+        aria-label={`${segment.name}: ${segment.line}`}
+        onClick={() => setOpen((v) => !v)}
+      >
+        {segment.name}
+        <InfoIcon />
+      </button>
+      {open && (
+        <div className="popover-box" role="note">
+          <div className="popover-titulo">{segment.name}</div>
+          <div>{segment.line}</div>
+        </div>
+      )}
+    </li>
   );
 }
 
@@ -120,12 +160,9 @@ function Hero({ copy, go }: { copy: LandingCopy; go: Go }): ReactNode {
           {copy.ctaSecondary}
         </a>
       </div>
-      <ul className="segmentos" id="para-quem">
+      <ul className="segmentos" id="para-quem" aria-label={copy.nav.who}>
         {copy.segments.map((segment) => (
-          <li key={segment.name}>
-            <strong>{segment.name}</strong>
-            <span>{segment.line}</span>
-          </li>
+          <Segmento key={segment.name} segment={segment} />
         ))}
       </ul>
     </section>

@@ -9,14 +9,14 @@ export function BrandLogo(): ReactNode {
         width="28"
         height="28"
         rx="6"
-        fill="#1f2328"
-        stroke="#1f2328"
+        fill="#2f5d50"
+        stroke="#2f5d50"
         strokeWidth="2"
       />
       <path
         d="M11 9v14M21.5 9.5 12 17l9.5 5.5"
         fill="none"
-        stroke="#ffffff"
+        stroke="#f7f5ec"
         strokeWidth="3.6"
         strokeLinecap="round"
         strokeLinejoin="round"

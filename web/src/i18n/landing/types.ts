@@ -14,9 +14,18 @@ export interface LandingCopy {
     intro: string;
     business: string;
     status: string;
+    widgetName: string;
     exampleBadge: string;
     exampleNote: string;
     liveNote: string;
+    stageNova: string;
+    stageConversa: string;
+    stageAgendada: string;
+    stageCliente: string;
+    slotFree: string;
+    bookedDetail: string;
+    receiptState: string;
+    handoffState: string;
     question: string;
     answer: string;
     sourceTitle: string;

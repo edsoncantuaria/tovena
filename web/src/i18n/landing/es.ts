@@ -14,9 +14,9 @@ export const ES: LandingCopy = {
   login: 'Entrar',
   signup: 'Crear cuenta',
   title: 'El vendedor con IA de quien vive de citas.',
-  sub: 'Para clínicas, estudios, talleres y escuelas: Kavren atiende en tu web, WhatsApp, voz, Telegram e Instagram, lleva cada contacto por el embudo, agenda la hora y aparta el comprobante de pago para que tu equipo lo revise.',
-  ctaPrimary: 'Crear cuenta',
-  ctaSecondary: 'Entrar al panel',
+  sub: 'Cada conversación que llega ocupa un horario en la agenda hasta volverse cliente.',
+  ctaPrimary: 'Activar atención',
+  ctaSecondary: 'Entrar',
   segments: [
     {
       name: 'Clínicas',
@@ -27,13 +27,22 @@ export const ES: LandingCopy = {
     { name: 'Escuelas', line: 'Cuotas, grupos y visita agendada sin fila.' },
   ],
   demo: {
-    title: 'Una conversación de atención',
+    title: 'Un día en la agenda',
     intro: 'Pregunta como un cliente de Estúdio Vento, un negocio ficticio.',
     business: 'Kavren · Estúdio Vento',
     status: 'negocio ficticio de demostración',
+    widgetName: 'Widget web',
     exampleBadge: 'Ejemplo',
     exampleNote: 'Conversación ilustrativa. No es una atención real.',
     liveNote: 'A partir de aquí: respuestas del servicio de demostración.',
+    stageNova: 'Nueva',
+    stageConversa: 'En conversación',
+    stageAgendada: 'Agendada',
+    stageCliente: 'Cliente',
+    slotFree: 'Libre',
+    bookedDetail: 'Clase de prueba reservada en la conversación.',
+    receiptState: 'Comprobante para revisión',
+    handoffState: 'Pasó al equipo',
     question: '¡Hola! ¿Cuánto cuesta el plan de 8 clases?',
     answer:
       'El Plan Ritmo cuesta R$ 420/mes — son 8 clases al mes con horario fijo. La evaluación postural inicial es gratuita para alumnos nuevos. ¿Quieres reservar una clase de prueba?',
@@ -109,8 +118,8 @@ export const ES: LandingCopy = {
   closingTitle: 'El lead de ahora no espera cuatro horas.',
   closingBody:
     'Crea tu cuenta, conecta el primer canal y sigue cada conversación con la fuente citada.',
-  closingPrimary: 'Crear cuenta',
-  closingSecondary: 'Entrar al panel',
+  closingPrimary: 'Activar atención',
+  closingSecondary: 'Entrar',
   footer:
     'Vendedor con IA multicanal para clínicas, estudios, talleres y escuelas. Un producto de Edson Cantuaria —',
 };

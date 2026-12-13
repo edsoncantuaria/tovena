@@ -14,9 +14,9 @@ export const EN: LandingCopy = {
   login: 'Sign in',
   signup: 'Create account',
   title: 'The AI salesperson for businesses that run on appointments.',
-  sub: 'Built for clinics, studios, workshops and schools: Kavren answers on your site, WhatsApp, voice, Telegram and Instagram, moves each contact through the funnel, books the slot and sets payment receipts aside for your team to check.',
-  ctaPrimary: 'Create account',
-  ctaSecondary: 'Sign in to panel',
+  sub: 'Every conversation that arrives takes a slot in the schedule — until it becomes a customer.',
+  ctaPrimary: 'Activate attendance',
+  ctaSecondary: 'Sign in',
   segments: [
     { name: 'Clinics', line: 'Consultation fees and openings come from what you registered.' },
     { name: 'Studios', line: 'Plans, trial classes and class openings, inside the chat.' },
@@ -24,13 +24,22 @@ export const EN: LandingCopy = {
     { name: 'Schools', line: 'Tuition, classes and a booked visit, no queue.' },
   ],
   demo: {
-    title: 'A customer conversation',
+    title: 'A day on the schedule',
     intro: 'Ask like a customer of Estúdio Vento, a fictional business.',
     business: 'Kavren · Estúdio Vento',
     status: 'fictional demo business',
+    widgetName: 'Site widget',
     exampleBadge: 'Example',
     exampleNote: 'Illustrative conversation. Not a real customer exchange.',
     liveNote: 'Below this line: replies from the demo service.',
+    stageNova: 'New',
+    stageConversa: 'In conversation',
+    stageAgendada: 'Booked',
+    stageCliente: 'Customer',
+    slotFree: 'Free',
+    bookedDetail: 'Trial class booked right in the chat.',
+    receiptState: 'Receipt awaiting review',
+    handoffState: 'Handed to the team',
     question: 'Hi! How much is the 8-class plan?',
     answer:
       'The Ritmo plan is R$ 420/month — 8 classes a month at a fixed time. The first posture assessment is free for new students. Would you like to book a trial class?',
@@ -110,8 +119,8 @@ export const EN: LandingCopy = {
   closingTitle: 'A lead asking now will not wait four hours.',
   closingBody:
     'Create your account, connect the first channel and follow every conversation with its cited source.',
-  closingPrimary: 'Create account',
-  closingSecondary: 'Sign in to panel',
+  closingPrimary: 'Activate attendance',
+  closingSecondary: 'Sign in',
   footer:
     'Multichannel AI salesperson for clinics, studios, workshops and schools. A product by Edson Cantuaria —',
 };

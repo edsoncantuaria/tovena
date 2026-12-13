@@ -14,9 +14,9 @@ export const PT_BR: LandingCopy = {
   login: 'Entrar',
   signup: 'Criar conta',
   title: 'O vendedor com IA de quem vive de hora marcada.',
-  sub: 'Para clínicas, estúdios, oficinas e escolas: o Kavren atende no site, WhatsApp, voz, Telegram e Instagram, leva cada contato pelo funil, marca na agenda e separa o comprovante de pagamento para o seu time conferir.',
-  ctaPrimary: 'Criar conta',
-  ctaSecondary: 'Entrar no painel',
+  sub: 'Cada conversa que chega ocupa um horário na agenda até virar cliente.',
+  ctaPrimary: 'Ativar atendimento',
+  ctaSecondary: 'Entrar',
   segments: [
     { name: 'Clínicas', line: 'Valor de consulta e horário saem do que você cadastrou.' },
     { name: 'Estúdios', line: 'Planos, aula experimental e vaga na turma, na conversa.' },
@@ -24,13 +24,22 @@ export const PT_BR: LandingCopy = {
     { name: 'Escolas', line: 'Mensalidade, turmas e visita marcada sem fila.' },
   ],
   demo: {
-    title: 'Uma conversa de atendimento',
+    title: 'Um dia na agenda',
     intro: 'Pergunte como um cliente do Estúdio Vento, um negócio fictício.',
     business: 'Kavren · Estúdio Vento',
     status: 'negócio fictício de demonstração',
+    widgetName: 'Widget do site',
     exampleBadge: 'Exemplo',
     exampleNote: 'Conversa ilustrativa. Não é um atendimento real.',
     liveNote: 'Daqui para baixo: respostas do serviço de demonstração.',
+    stageNova: 'Nova',
+    stageConversa: 'Em conversa',
+    stageAgendada: 'Agendada',
+    stageCliente: 'Cliente',
+    slotFree: 'Livre',
+    bookedDetail: 'Aula experimental reservada na conversa.',
+    receiptState: 'Comprovante para conferência',
+    handoffState: 'Passou para o time',
     question: 'Oi! Quanto custa o plano de 8 aulas?',
     answer:
       'O Plano Ritmo fica em R$ 420/mês — são 8 aulas por mês com horário fixo. A avaliação postural inicial é gratuita para alunos novos. Quer reservar uma aula experimental?',
@@ -106,8 +115,8 @@ export const PT_BR: LandingCopy = {
   closingTitle: 'O lead de agora não espera quatro horas.',
   closingBody:
     'Crie sua conta, conecte o primeiro canal e acompanhe cada conversa com a fonte citada.',
-  closingPrimary: 'Criar conta',
-  closingSecondary: 'Entrar no painel',
+  closingPrimary: 'Ativar atendimento',
+  closingSecondary: 'Entrar',
   footer:
     'Vendedor com IA multicanal para clínicas, estúdios, oficinas e escolas. Produto de Edson Cantuaria —',
 };
