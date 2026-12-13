@@ -8,7 +8,7 @@ import type { BillingData, InvoiceInfo } from './billing/types.js';
 import { UsageCard } from './billing/UsageCard.js';
 
 const RETURN_NOTICE: Record<string, string> = {
-  ok: 'Voltamos do pagamento. A fatura passa a paga assim que o provedor confirmar.',
+  ok: 'Retorno do pagamento. A fatura passa a paga assim que o provedor confirmar.',
   pendente: 'Pagamento em análise no provedor. A fatura atualiza quando ele confirmar.',
   falhou: 'O pagamento não foi concluído. Você pode tentar de novo na fatura.',
   cancelado: 'Pagamento cancelado. A fatura continua em aberto.',

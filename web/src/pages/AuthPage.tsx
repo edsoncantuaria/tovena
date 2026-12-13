@@ -71,7 +71,7 @@ export function AuthPage({ mode, navigate, onAuthenticated }: AuthPageProps): Re
           body: JSON.stringify({ email }),
         });
         setSuccess(
-          'Se existir uma conta para este e-mail, enviamos o link de recuperação de uso único.',
+          'Se existir uma conta para este e-mail, o link de recuperação de uso único foi enviado.',
         );
         return;
       }
@@ -102,7 +102,7 @@ export function AuthPage({ mode, navigate, onAuthenticated }: AuthPageProps): Re
       : mode === 'register'
         ? 'Dois minutos: nome do negócio, e-mail e senha. O canal você conecta depois.'
         : mode === 'forgot'
-          ? 'Enviaremos um link de uso único por e-mail, válido por 30 minutos.'
+          ? 'Um link de uso único será enviado por e-mail, válido por 30 minutos.'
           : 'Escolha uma nova senha com pelo menos 8 caracteres.';
 
   return (
