@@ -1,6 +1,7 @@
 import { channelLabel } from '../lib/format.js';
 import { Selo } from '../components/Selo.js';
 import { StageScroller } from '../components/StageScroller.js';
+import { Toast } from '../components/Toast.js';
 import { useEffect, useState, type FormEvent, type ReactNode } from 'react';
 import { ChannelIcon, SearchIcon } from '../components/Icons.js';
 import { Modal } from '../components/Modal.js';
@@ -68,6 +69,24 @@ export function FunnelPage({
     void loadLeads();
   }, []);
 
+  useEffect(() => {
+    if (!menuLeadId) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setMenuLeadId(null);
+    };
+    const onClick = (e: MouseEvent) => {
+      if (!(e.target instanceof Element) || !e.target.closest('.menu-wrap')) {
+        setMenuLeadId(null);
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    window.addEventListener('mousedown', onClick);
+    return () => {
+      window.removeEventListener('keydown', onKey);
+      window.removeEventListener('mousedown', onClick);
+    };
+  }, [menuLeadId]);
+
   const humanCount = leads.filter((l) => l.needsHuman === 1).length;
   const filtered = leads.filter((l) => {
     if (onlyHuman && l.needsHuman !== 1) return false;
@@ -88,7 +107,11 @@ export function FunnelPage({
     await applyStageMove(lead.id, nextStage, lead.stage);
   }
 
-  async function applyStageMove(leadId: string, nextStage: LeadItem['stage'], undoTo?: LeadItem['stage']): Promise<void> {
+  async function applyStageMove(
+    leadId: string,
+    nextStage: LeadItem['stage'],
+    undoTo?: LeadItem['stage'],
+  ): Promise<void> {
     const res = await apiFetch<{ lead: LeadItem }>(`/api/leads/${leadId}`, {
       method: 'PATCH',
       body: JSON.stringify({ stage: nextStage }),
@@ -130,7 +153,8 @@ export function FunnelPage({
     setShowNewModal(false);
     setMobileStage('nova');
     notify(`${t(locale, 'funnel.created')}: ${res.lead.name}`, t(locale, 'funnel.openThread'), () =>
-      navigate(`/conversas?lead=${res.lead.id}`));
+      navigate(`/conversas?lead=${res.lead.id}`),
+    );
   }
 
   const nextStageOf = (stage: LeadItem['stage']): LeadItem['stage'] => {
@@ -174,7 +198,7 @@ export function FunnelPage({
         >
           <span>{t(locale, 'funnel.needsHuman')}</span>
           {humanCount > 0 ? (
-            <Selo tom="falha">{humanCount}</Selo>
+            <Selo tom="aguardando">{humanCount}</Selo>
           ) : (
             <span className="chip">{humanCount}</span>
           )}
@@ -193,22 +217,7 @@ export function FunnelPage({
         </button>
       </div>
 
-      <div className="funil-progresso" role="group" aria-label={t(locale, 'funnel.title')}>
-        {STAGES.map((st) => {
-          const count = filtered.filter((l) => l.stage === st.id).length;
-          const pct = filtered.length ? Math.max(count ? 4 : 0, (count / filtered.length) * 100) : 0;
-          return (
-            <button key={st.id} type="button" className={mobileStage === st.id ? 'ativa' : ''}
-              aria-pressed={mobileStage === st.id} onClick={() => setMobileStage(st.id)}
-              title={`${st.label} · ${count}`}>
-              <span className="trilho"><span style={{ width: `${pct}%` }} /></span>
-              <span>{st.label} · {count}</span>
-            </button>
-          );
-        })}
-      </div>
-
-      <StageScroller label="Etapas do funil">
+      <StageScroller label={t(locale, 'funnel.stages')}>
         {STAGES.map((st) => {
           const items = filtered.filter((l) => l.stage === st.id);
           const sum = items.reduce((acc, l) => acc + l.estimatedValueCents, 0);
@@ -229,7 +238,6 @@ export function FunnelPage({
       <div className="funil">
         {STAGES.map((st) => {
           const items = filtered.filter((l) => l.stage === st.id);
-          const totalCents = items.reduce((acc, l) => acc + l.estimatedValueCents, 0);
           return (
             <section
               key={st.id}
@@ -240,10 +248,7 @@ export function FunnelPage({
               data-mobile-hidden={mobileStage !== st.id ? '1' : '0'}
             >
               <header className="coluna-cab">
-                <div>
-                  <h2>{st.label}</h2>
-                  <span className="valor-coluna tab">{formatBrl(totalCents)}</span>
-                </div>
+                <h2>{st.label}</h2>
                 <span className="chip tab">{items.length}</span>
               </header>
               <div className="corpo-coluna">
@@ -254,39 +259,78 @@ export function FunnelPage({
                     data-canal={lead.channel}
                   >
                     <div className="cartao-topo">
-                      <button type="button" className="nome nome-com-foto cartao-abre"
-                        onClick={() => setDetailLead(lead)}>
+                      <button
+                        type="button"
+                        className="nome nome-com-foto cartao-abre"
+                        onClick={() => setDetailLead(lead)}
+                      >
                         <AvatarLead nome={lead.name} foto={lead.photoUrl} />
-                        <span>{lead.name}</span>
-                        {lead.needsHuman === 1 && (
-                          <span className="ponto-humano" aria-hidden="true" />
-                        )}
+                        <span className="cartao-titulo">
+                          <span className="cartao-nome">{lead.name}</span>
+                          {lead.needsHuman === 1 && (
+                            <span className="ponto-humano" aria-hidden="true" />
+                          )}
+                        </span>
                       </button>
                       <span className="menu-wrap">
-                        <button type="button" className="btn btn-fantasma menu-btn"
-                          aria-haspopup="menu" aria-expanded={menuLeadId === lead.id}
+                        <button
+                          type="button"
+                          className="btn btn-fantasma menu-btn"
+                          aria-haspopup="menu"
+                          aria-expanded={menuLeadId === lead.id}
                           aria-label={`${t(locale, 'funnel.actions')} ${lead.name}`}
-                          onClick={() => setMenuLeadId(menuLeadId === lead.id ? null : lead.id)}>…</button>
+                          onClick={() => setMenuLeadId(menuLeadId === lead.id ? null : lead.id)}
+                        >
+                          …
+                        </button>
                         {menuLeadId === lead.id && (
                           <span className="menu-pop" role="menu">
-                            <button type="button" role="menuitem"
-                              onClick={() => { setMenuLeadId(null); navigate(`/conversas?lead=${lead.id}`); }}>
+                            <button
+                              type="button"
+                              role="menuitem"
+                              onClick={() => {
+                                setMenuLeadId(null);
+                                navigate(`/conversas?lead=${lead.id}`);
+                              }}
+                            >
                               {t(locale, 'funnel.openThread')}
                             </button>
                             {lead.stage !== 'cliente' && lead.stage !== 'perdida' && (
-                              <button type="button" role="menuitem"
-                                onClick={() => { setMenuLeadId(null); void moveLead(lead, nextStageOf(lead.stage)); }}>
+                              <button
+                                type="button"
+                                role="menuitem"
+                                onClick={() => {
+                                  setMenuLeadId(null);
+                                  void moveLead(lead, nextStageOf(lead.stage));
+                                }}
+                              >
                                 {t(locale, 'funnel.advance')}
                               </button>
                             )}
                             {lead.stage !== 'perdida' && (
-                              <button type="button" role="menuitem" className="danger"
-                                onClick={() => { setMenuLeadId(null); void moveLead(lead, 'perdida'); }}>
+                              <button
+                                type="button"
+                                role="menuitem"
+                                className="danger"
+                                onClick={() => {
+                                  setMenuLeadId(null);
+                                  void moveLead(lead, 'perdida');
+                                }}
+                              >
                                 {t(locale, 'funnel.lost')}
                               </button>
                             )}
                           </span>
                         )}
+                      </span>
+                    </div>
+                    <div className="cartao-meta">
+                      <span className="canal" title={channelLabel(lead.channel)}>
+                        <ChannelIcon kind={lead.channel} />
+                        <span>{channelLabel(lead.channel)}</span>
+                      </span>
+                      <span className="cartao-valor tab">
+                        {formatBrl(lead.estimatedValueCents)}
                       </span>
                     </div>
                   </article>
@@ -299,23 +343,31 @@ export function FunnelPage({
 
       {filtered.length === 0 && (
         <div className="painel" style={{ padding: 32, textAlign: 'center', marginTop: 16 }}>
-          <strong>Nenhum lead encontrado</strong>
+          <strong>{leads.length === 0 ? 'Nenhum lead no funil' : 'Nenhum lead encontrado'}</strong>
           <p style={{ color: 'var(--texto-2)' }}>
-            Limpe a busca ou os filtros para ver todo o funil.
+            {leads.length === 0
+              ? 'Conecte um canal ou cadastre um lead para começar o funil.'
+              : 'Limpe a busca ou os filtros para ver todo o funil.'}
           </p>
           <button type="button" className="btn btn-primario" onClick={() => setShowNewModal(true)}>
             + {t(locale, 'funnel.newLead')}
           </button>{' '}
-          <button
-            type="button"
-            className="btn btn-contorno"
-            onClick={() => {
-              setQuery('');
-              setOnlyHuman(false);
-            }}
-          >
-            Limpar filtros
-          </button>
+          {leads.length === 0 ? (
+            <button type="button" className="btn btn-contorno" onClick={() => navigate('/canais')}>
+              {t(locale, 'funnel.connectChannel')}
+            </button>
+          ) : (
+            <button
+              type="button"
+              className="btn btn-contorno"
+              onClick={() => {
+                setQuery('');
+                setOnlyHuman(false);
+              }}
+            >
+              Limpar filtros
+            </button>
+          )}
         </div>
       )}
 
@@ -397,37 +449,73 @@ export function FunnelPage({
       </Modal>
 
       {detailLead && (
-        <div className="drawer-backdrop" onClick={(e) => { if (e.target === e.currentTarget) setDetailLead(null); }}>
+        <div
+          className="drawer-backdrop"
+          onClick={(e) => {
+            if (e.target === e.currentTarget) setDetailLead(null);
+          }}
+        >
           <aside className="drawer" role="dialog" aria-modal="true" aria-label={detailLead.name}>
             <div className="drawer-head">
               <span className="nome nome-com-foto">
                 <AvatarLead nome={detailLead.name} foto={detailLead.photoUrl} />
                 <strong>{detailLead.name}</strong>
               </span>
-              <button type="button" className="btn btn-fantasma" aria-label="×"
-                onClick={() => setDetailLead(null)}>×</button>
+              <button
+                type="button"
+                className="btn btn-fantasma"
+                aria-label="×"
+                onClick={() => setDetailLead(null)}
+              >
+                ×
+              </button>
             </div>
-            {detailLead.needsHuman === 1 && <Selo tom="falha">Passou para o time</Selo>}
+            {detailLead.needsHuman === 1 && <Selo tom="aguardando">Passou para o time</Selo>}
             <dl className="drawer-fatos">
-              <div><dt>Canal</dt><dd><ChannelIcon kind={detailLead.channel} /> {channelLabel(detailLead.channel)}</dd></div>
-              <div><dt>Valor estimado</dt><dd className="tab">{formatBrl(detailLead.estimatedValueCents)}</dd></div>
-              <div><dt>Contato</dt><dd>{detailLead.contact || '—'}</dd></div>
-              <div><dt>Etapa</dt><dd>{STAGES.find((st) => st.id === detailLead.stage)?.label}</dd></div>
+              <div>
+                <dt>Canal</dt>
+                <dd>
+                  <ChannelIcon kind={detailLead.channel} /> {channelLabel(detailLead.channel)}
+                </dd>
+              </div>
+              <div>
+                <dt>Valor estimado</dt>
+                <dd className="tab">{formatBrl(detailLead.estimatedValueCents)}</dd>
+              </div>
+              <div>
+                <dt>Contato</dt>
+                <dd>{detailLead.contact || '—'}</dd>
+              </div>
+              <div>
+                <dt>Etapa</dt>
+                <dd>{STAGES.find((st) => st.id === detailLead.stage)?.label}</dd>
+              </div>
             </dl>
             {detailLead.summary && <p className="resumo">{detailLead.summary}</p>}
             <div className="dialog-acoes">
               {detailLead.stage !== 'perdida' && (
-                <button type="button" className="btn btn-fantasma"
-                  onClick={() => void moveLead(detailLead, 'perdida')}>{t(locale, 'funnel.lost')}</button>
+                <button
+                  type="button"
+                  className="btn btn-fantasma"
+                  onClick={() => void moveLead(detailLead, 'perdida')}
+                >
+                  {t(locale, 'funnel.lost')}
+                </button>
               )}
               {detailLead.stage !== 'cliente' && detailLead.stage !== 'perdida' && (
-                <button type="button" className="btn btn-contorno"
-                  onClick={() => void moveLead(detailLead, nextStageOf(detailLead.stage))}>
+                <button
+                  type="button"
+                  className="btn btn-contorno"
+                  onClick={() => void moveLead(detailLead, nextStageOf(detailLead.stage))}
+                >
                   {t(locale, 'funnel.advance')}
                 </button>
               )}
-              <button type="button" className="btn btn-primario"
-                onClick={() => navigate(`/conversas?lead=${detailLead.id}`)}>
+              <button
+                type="button"
+                className="btn btn-primario"
+                onClick={() => navigate(`/conversas?lead=${detailLead.id}`)}
+              >
                 {t(locale, 'funnel.openThread')}
               </button>
             </div>
@@ -436,10 +524,12 @@ export function FunnelPage({
       )}
 
       {toast && (
-        <div className="toast-clean" role="status">
-          <span>{toast.text}</span>
-          <button type="button" onClick={() => { toast.run(); setToast(null); }}>{toast.label}</button>
-        </div>
+        <Toast
+          text={toast.text}
+          actionLabel={toast.label}
+          onAction={toast.run}
+          onClose={() => setToast(null)}
+        />
       )}
 
       <Modal
