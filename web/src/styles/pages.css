@@ -510,3 +510,29 @@
 .snippet code {
   flex: 1 1 200px;
 }
+
+/* clean UX funil */
+.funil-progresso { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; margin-bottom: var(--e4); }
+.funil-progresso button { background: none; border: 0; padding: 4px 0; text-align: left; color: var(--texto-2); font: 500 var(--micro) 'Inter', sans-serif; display: grid; gap: 5px; }
+.funil-progresso button.ativa { color: var(--tinta); font-weight: 600; }
+.funil-progresso .trilho { display: block; height: 3px; background: var(--recua); border-radius: 2px; overflow: hidden; }
+.funil-progresso .trilho span { display: block; height: 100%; background: var(--acento, var(--tinta)); }
+.cartao-topo { display: flex; align-items: flex-start; gap: 6px; }
+.cartao-abre { flex: 1; min-width: 0; background: none; border: 0; padding: 4px 0; color: inherit; display: flex; align-items: center; gap: 8px; text-align: left; font: inherit; }
+.ponto-humano { flex: none; width: 8px; height: 8px; border-radius: 50%; background: #b42318; }
+.menu-wrap { position: relative; }
+.menu-btn { min-width: 36px; }
+.menu-pop { position: absolute; right: 0; top: calc(100% + 4px); z-index: 60; background: var(--superficie); border: 1px solid var(--traco); border-radius: 6px; box-shadow: 0 8px 24px rgba(26,29,33,.10); padding: 4px; min-width: 180px; display: grid; }
+.menu-pop button { background: none; border: 0; text-align: left; padding: 8px 10px; border-radius: 4px; font: inherit; min-height: 36px; color: var(--tinta); }
+.menu-pop button:hover { background: var(--recua); }
+.menu-pop button.danger { color: #b42318; }
+.drawer-backdrop { position: fixed; inset: 0; z-index: 70; background: rgba(26,29,33,.35); }
+.drawer { position: absolute; top: 0; right: 0; bottom: 0; width: min(420px, 100vw); background: var(--superficie); border-left: 1px solid var(--traco); padding: 20px; overflow-y: auto; display: grid; align-content: start; gap: 14px; }
+.drawer-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.drawer-fatos { display: grid; gap: 10px; margin: 0; }
+.drawer-fatos div { display: flex; justify-content: space-between; gap: 16px; border-bottom: 1px solid var(--recua); padding-bottom: 8px; }
+.drawer-fatos dt { color: var(--texto-2); }
+.drawer-fatos dd { margin: 0; font-weight: 600; text-align: right; }
+.toast-clean { position: fixed; right: 16px; bottom: 84px; z-index: 80; background: var(--superficie); border: 1px solid var(--traco); border-left: 2px solid var(--acento, var(--tinta)); border-radius: 6px; padding: 10px 14px; display: flex; gap: 14px; align-items: center; box-shadow: 0 4px 12px rgba(26,29,33,.10); max-width: calc(100vw - 32px); }
+.toast-clean button { background: none; border: 0; font: inherit; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; color: inherit; white-space: nowrap; }
+@media (max-width: 760px) { .funil-progresso button > span:last-child { display: none; } }
