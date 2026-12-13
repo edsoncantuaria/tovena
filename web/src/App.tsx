@@ -101,7 +101,7 @@ export function App(): ReactNode {
         onLogout={() => void handleLogout()}
       >
         {route === '/painel' && <FunnelPage locale={locale} navigate={navigate} />}
-        {route === '/conversas' && <ConversationsPage locale={locale} />}
+        {route === '/conversas' && <ConversationsPage locale={locale} navigate={navigate} />}
         {route === '/agente' && <AgentPage locale={locale} />}
         {route === '/canais' && <ChannelsPage locale={locale} navigate={navigate} />}
         {route === '/cobranca' && <BillingPage locale={locale} />}
