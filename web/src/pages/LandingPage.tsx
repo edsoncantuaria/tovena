@@ -4,6 +4,7 @@ import { LANDING, type LandingCopy } from '../i18n/landing.js';
 import { t, type Locale } from '../i18n/messages.js';
 import { DemoBoard } from './landing/DemoBoard.js';
 import { Seletor } from '../components/Controles.js';
+import { OPCOES_IDIOMA } from '../components/idiomas.js';
 import { Channels, Faq, Plans, Steps, type Go } from './landing/Sections.js';
 
 interface LandingPageProps {
@@ -83,11 +84,7 @@ function LandingHeader({
             compact
             label={copy.languageLabel}
             value={locale}
-            options={[
-              { value: 'pt-BR', label: 'PT' },
-              { value: 'en', label: 'EN' },
-              { value: 'es', label: 'ES' },
-            ]}
+            options={OPCOES_IDIOMA}
             onChange={(v) => onLocaleChange(v as Locale)}
           />
           {isAuthenticated ? (
