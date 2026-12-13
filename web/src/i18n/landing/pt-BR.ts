@@ -106,7 +106,7 @@ export const PT_BR: LandingCopy = {
   closingTitle: 'O lead de agora não espera quatro horas.',
   closingBody:
     'Crie sua conta, conecte o primeiro canal e acompanhe cada conversa com a fonte citada.',
-  closingPrimary: 'Criar minha conta',
+  closingPrimary: 'Criar conta',
   closingSecondary: 'Entrar no painel',
   footer:
     'Vendedor com IA multicanal para clínicas, estúdios, oficinas e escolas. Produto de Edson Cantuaria —',
