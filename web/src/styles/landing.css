@@ -5,7 +5,7 @@
 .landing section {
   max-width: 1180px;
   margin: 0 auto;
-  padding: var(--e7) var(--e4) 0;
+  padding: 48px var(--e4) 0;
 }
 .landing section > h2 {
   font-size: var(--h2);
@@ -36,7 +36,7 @@
   grid-area: titulo;
   align-self: center;
   font-size: var(--display);
-  font-weight: 700;
+  font-weight: 600;
   letter-spacing: -0.028em;
   line-height: 1.08;
 }
@@ -72,13 +72,13 @@
   align-content: start;
   gap: var(--e2);
   padding: var(--e4) var(--e3);
-  background: var(--campo);
+  background: var(--superficie);
   font-size: var(--pequeno);
   color: var(--texto-2);
 }
 .segmentos strong {
   font-size: var(--sub);
-  font-weight: 650;
+  font-weight: 600;
   color: var(--texto);
 }
 
@@ -95,7 +95,7 @@
 .conversa-demo {
   grid-column: 2;
   grid-row: 1 / span 2;
-  background: var(--campo);
+  background: var(--superficie);
   border: 1px solid var(--linha-campo);
   border-radius: var(--r-painel);
 }
@@ -108,9 +108,9 @@
   border-bottom: 1px solid var(--linha-campo);
 }
 .conversa-cab svg {
-  width: 18px;
-  height: 18px;
-  stroke: var(--claro);
+  width: 16px;
+  height: 16px;
+  stroke: var(--tinta-2);
 }
 .conversa-cab span {
   margin-left: auto;
@@ -162,7 +162,7 @@
   display: grid;
   gap: var(--e2);
   padding: var(--e3);
-  background: var(--campo-fundo);
+  background: var(--recua);
   border-top: 1px solid var(--linha-campo);
   border-radius: 0 0 var(--r-painel) var(--r-painel);
 }
@@ -176,19 +176,19 @@
   flex-wrap: wrap;
 }
 .cenarios-chips button {
-  min-height: 44px;
-  padding: 6px 14px;
+  min-height: 36px;
+  padding: 6px 12px;
   border: 1px solid var(--linha-campo);
   border-radius: var(--r-botao);
-  background: transparent;
+  background: var(--superficie);
   cursor: pointer;
   font:
-    600 var(--micro) 'Onest',
+    600 var(--micro) 'Inter',
     sans-serif;
-  color: var(--claro);
+  color: var(--tinta);
 }
 .cenarios-chips button:hover {
-  border-color: var(--claro);
+  border-color: var(--tinta);
 }
 
 .canais-faixa {
@@ -215,7 +215,7 @@
   right: 0;
   bottom: auto;
   width: auto;
-  height: 3px;
+  height: 2px;
   border-radius: 0;
 }
 .canais-faixa .canal {
@@ -264,7 +264,7 @@
   padding: 0 0 4px;
 }
 .perguntas .pergunta-botao {
-  font-weight: 650;
+  font-weight: 600;
   cursor: pointer;
   min-height: 32px;
 }

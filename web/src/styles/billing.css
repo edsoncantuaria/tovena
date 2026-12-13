@@ -46,7 +46,7 @@
 }
 .preenchido {
   height: 100%;
-  background: var(--claro);
+  background: var(--acento);
   transform-origin: left;
   animation: preenche var(--dur-assinatura) var(--ease-out) backwards;
 }
@@ -104,7 +104,7 @@
   background: none;
   cursor: pointer;
   font:
-    600 var(--pequeno) 'Onest',
+    600 var(--pequeno) 'Inter',
     sans-serif;
   color: var(--texto);
 }
@@ -130,7 +130,7 @@
   border-color: var(--tinta-2);
 }
 .opcao:has(input:checked) {
-  box-shadow: 0 0 0 2px var(--acao);
+  box-shadow: 0 0 0 2px var(--acento);
 }
 .opcao input {
   flex: none;
@@ -149,7 +149,7 @@
   align-items: center;
   flex-wrap: wrap;
   gap: var(--e2);
-  font-size: 0.9375rem;
+  font-size: 0.8125rem;
 }
 .opcao small,
 .cob-fecho small,
@@ -162,7 +162,7 @@
 }
 .opcao-preco {
   flex: none;
-  font-weight: 700;
+  font-weight: 600;
   font-size: var(--corpo);
   text-align: right;
 }
@@ -175,26 +175,26 @@
 }
 .provedores button {
   flex: 1;
-  min-height: 44px;
+  min-height: 36px;
   border: 1px solid var(--traco);
   border-radius: var(--r-botao);
   background: var(--superficie);
   cursor: pointer;
   font:
-    600 var(--pequeno) 'Onest',
+    600 var(--pequeno) 'Inter',
     sans-serif;
   color: var(--tinta);
 }
 .provedores button[aria-pressed='true'] {
-  border-color: var(--tinta);
-  background: var(--tinta);
-  color: var(--claro);
+  border-color: var(--acento);
+  background: var(--recua);
+  color: var(--tinta);
 }
 .parcelas {
   display: grid;
   gap: 6px;
   font-size: var(--pequeno);
-  font-weight: 700;
+  font-weight: 600;
 }
 .cob-fecho {
   display: flex;
@@ -251,7 +251,7 @@
 .fatura-id {
   grid-area: id;
   display: grid;
-  font-size: 0.9375rem;
+  font-size: 0.8125rem;
 }
 .fatura-valor {
   grid-area: valor;
@@ -290,7 +290,7 @@
 }
 .recibo dd {
   margin: 0;
-  font-weight: 700;
+  font-weight: 600;
   text-align: right;
 }
 .cob-aviso {

@@ -1,42 +1,40 @@
 :root {
-  /* campo: o verde profundo ocupa a maior área */
-  --campo: #2f5d50;
-  --campo-fundo: #254a40;
-  --claro: #f5f6f2;
-  --claro-2: #dce5da;
-  --linha-campo: rgba(247, 245, 236, 0.18);
-  --linha-grade: rgba(247, 245, 236, 0.045);
+  /* enterprise: fundo neutro claro, verde so como acento fino */
+  --campo: #f7f8fa;
+  --campo-fundo: #eef0f3;
+  --claro: #ffffff;
+  --claro-2: #5f6b7a;
+  --linha-campo: #e3e6ea;
+  --linha-grade: transparent;
 
-  /* superfícies claras sobre o campo */
-  --superficie: #f7f7f4;
-  --recua: #e9ebe6;
-  --tinta: #17241f;
-  --tinta-2: #48544d;
-  --traco: #d3d8d1;
+  --superficie: #ffffff;
+  --recua: #eef0f3;
+  --tinta: #1a1d21;
+  --tinta-2: #5f6b7a;
+  --traco: #e3e6ea;
 
-  /* ação e trio semântico (sempre com ícone e rótulo) */
-  --acao: #f2c230;
-  --aguardando: #7fb2e5;
-  --falha: #f28ba8;
+  --acento: #1f7a4d;
+  --acao: #1f2328;
+  --aguardando: #b54708;
+  --falha: #b42318;
 
-  /* texto da superfície atual: claro no campo, tinta nas superfícies */
-  --texto: var(--claro);
-  --texto-2: var(--claro-2);
+  --texto: var(--tinta);
+  --texto-2: var(--tinta-2);
 
-  --canal-whatsapp: #147a3a;
-  --canal-instagram: #b8226f;
-  --canal-telegram: #146e96;
-  --canal-widget: #17241f;
-  --canal-voz: #6a4fa0;
+  --canal-whatsapp: #1f7a4d;
+  --canal-instagram: #5f6b7a;
+  --canal-telegram: #5f6b7a;
+  --canal-widget: #5f6b7a;
+  --canal-voz: #5f6b7a;
 
   --micro: 0.75rem;
-  --pequeno: 0.875rem;
-  --corpo: 1rem;
-  --sub: 1.125rem;
-  --h3: 1.3125rem;
-  --h2: 1.625rem;
-  --h1: 2rem;
-  --display: clamp(2.125rem, 4.4vw, 3.375rem);
+  --pequeno: 0.8125rem;
+  --corpo: 0.8125rem;
+  --sub: 0.875rem;
+  --h3: 0.875rem;
+  --h2: 1.0625rem;
+  --h1: 1.125rem;
+  --display: clamp(1.75rem, 3.4vw, 2.25rem);
 
   --e1: 4px;
   --e2: 8px;
@@ -47,23 +45,37 @@
   --e7: 64px;
   --e8: 96px;
 
-  --r-painel: 8px;
+  --r-painel: 6px;
   --r-botao: 6px;
   --r-chip: 4px;
-  --sombra: 0 1px 2px rgba(12, 30, 24, 0.24);
+  --sombra: 0 1px 2px rgba(16, 24, 40, 0.06);
 
-  --dur-fast: 140ms;
-  --dur-base: 260ms;
-  --dur-assinatura: 420ms;
+  --dur-fast: 120ms;
+  --dur-base: 180ms;
+  --dur-assinatura: 240ms;
   --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 
 @font-face {
-  font-family: 'Onest';
-  src: url('/fonts/onest-var.woff2') format('woff2');
+  font-family: 'Inter';
+  src: url('/fonts/inter-latin.woff2') format('woff2');
   font-weight: 100 900;
   font-style: normal;
   font-display: swap;
+  unicode-range:
+    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329,
+    U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'Inter';
+  src: url('/fonts/inter-latin-ext.woff2') format('woff2');
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+  unicode-range:
+    U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329,
+    U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F,
+    U+A720-A7FF;
 }
 
 * {
@@ -77,15 +89,16 @@ html {
 }
 body {
   margin: 0;
-  background-color: var(--campo);
-  background-image:
-    linear-gradient(to right, var(--linha-grade) 1px, transparent 1px),
-    linear-gradient(to bottom, var(--linha-grade) 1px, transparent 1px);
-  background-size: 32px 32px;
+  background: var(--campo);
   color: var(--texto);
-  font-family: 'Onest', system-ui, sans-serif;
+  font-family:
+    'Inter',
+    -apple-system,
+    'Segoe UI',
+    Roboto,
+    sans-serif;
   font-size: var(--corpo);
-  line-height: 1.55;
+  line-height: 1.45;
   -webkit-font-smoothing: antialiased;
 }
 h1,
@@ -95,7 +108,7 @@ h4 {
   text-wrap: balance;
   margin: 0;
   line-height: 1.2;
-  font-weight: 650;
+  font-weight: 600;
 }
 p {
   text-wrap: pretty;
@@ -108,14 +121,13 @@ svg {
   display: block;
 }
 ::selection {
-  background: var(--acao);
+  background: #d9e9df;
   color: var(--tinta);
 }
 /* anel duplo: visível tanto sobre o campo quanto sobre uma superfície clara */
 :focus-visible {
-  outline: 2px solid var(--tinta);
-  outline-offset: 2px;
-  box-shadow: 0 0 0 5px var(--acao);
+  outline: 2px solid var(--acento);
+  outline-offset: 1px;
   border-radius: 4px;
 }
 .invisivel {
@@ -167,20 +179,4 @@ time {
     opacity: 1 !important;
     transform: none !important;
   }
-}
-
-/* App: neutro profundo e quieto; o verde de campo fica na landing e o ambar vira acento. */
-.app {
-  min-height: 100dvh;
-  background: #171b19;
-  color: #eef1ed;
-  --texto: #eef1ed;
-  --texto-2: #b9c2bb;
-  --linha-campo: rgba(238, 241, 237, 0.14);
-}
-.app .barra {
-  background: #1e2421;
-}
-.app .barra-baixo {
-  background: #1e2421;
 }

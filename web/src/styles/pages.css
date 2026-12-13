@@ -1,9 +1,9 @@
 /* App shell & Funnel */
 .app main {
-  max-width: 1360px;
+  max-width: none;
   margin: 0 auto;
-  padding: var(--e5) var(--e4) var(--e7);
-  min-height: calc(100vh - 60px);
+  padding: 20px 24px 48px;
+  min-height: 100dvh;
 }
 .cabeca-pagina {
   display: flex;
@@ -16,7 +16,7 @@
 .cabeca-pagina h1 {
   font-size: var(--h2);
   letter-spacing: -0.015em;
-  font-weight: 700;
+  font-weight: 600;
 }
 .cabeca-pagina .sub {
   color: var(--texto-2);
@@ -41,14 +41,14 @@
   color: var(--texto-2);
 }
 .filtro-humano {
-  min-height: 44px;
-  padding: 6px 14px;
+  min-height: 36px;
+  padding: 6px 12px;
   border: 1px solid var(--traco);
   border-radius: var(--r-botao);
   background: var(--superficie);
   color: var(--tinta);
   font:
-    600 var(--micro) 'Onest',
+    600 var(--micro) 'Inter',
     sans-serif;
   cursor: pointer;
   display: inline-flex;
@@ -56,7 +56,8 @@
   gap: 8px;
 }
 .filtro-humano.ativo {
-  background: var(--falha);
+  background: var(--recua);
+  border-color: #c9d1d9;
 }
 .funil-topo .btn-novo-lead {
   margin-left: auto;
@@ -65,10 +66,11 @@
 .funil {
   display: grid;
   grid-template-columns: repeat(5, minmax(0, 1fr));
-  gap: var(--e3);
+  gap: 12px;
   align-items: start;
 }
 .coluna {
+  min-width: 0;
   min-height: 300px;
   padding-top: var(--e2);
   border-top: 1px solid var(--linha-campo);
@@ -81,7 +83,7 @@
 }
 .coluna-cab h2 {
   font-size: var(--pequeno);
-  font-weight: 700;
+  font-weight: 600;
 }
 .valor-coluna {
   display: block;
@@ -96,11 +98,19 @@
   margin-top: var(--e3);
 }
 .cartao-lead {
-  padding: 12px 12px 8px 15px;
+  padding: 10px 12px 8px 14px;
+  min-width: 0;
+}
+.cartao-lead .nome-com-foto {
+  min-width: 0;
+}
+.cartao-lead .avatar-lead {
+  width: 32px;
+  height: 32px;
 }
 .cartao-lead .nome {
-  font-weight: 650;
-  font-size: 0.9375rem;
+  font-weight: 600;
+  font-size: 0.8125rem;
   display: -webkit-box;
   -webkit-line-clamp: 2;
   -webkit-box-orient: vertical;
@@ -126,6 +136,7 @@
 }
 .cartao-lead .pe {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: var(--e2);
@@ -148,7 +159,7 @@
 .msg {
   max-width: 78%;
   padding: 10px 14px;
-  font-size: 0.9375rem;
+  font-size: 0.8125rem;
   line-height: 1.5;
   border: 1px solid var(--linha-campo);
   border-radius: var(--r-painel);
@@ -162,8 +173,8 @@
 }
 .msg-agente {
   justify-self: end;
-  background: var(--campo-fundo);
-  color: var(--claro);
+  background: var(--recua);
+  color: var(--tinta);
 }
 .msg time {
   display: block;
@@ -183,13 +194,13 @@
   background: var(--recua);
   cursor: pointer;
   font:
-    600 var(--micro) 'Onest',
+    600 var(--micro) 'Inter',
     sans-serif;
   color: var(--tinta);
 }
 /* Config, Canais & Cobrança */
 .secao-config {
-  background: var(--campo);
+  background: var(--superficie);
   border: 1px solid var(--linha-campo);
   border-radius: var(--r-painel);
   padding: var(--e4);
@@ -215,12 +226,12 @@
   cursor: pointer;
 }
 .plano.selecionado {
-  outline: 2px solid var(--acao);
+  outline: 2px solid var(--acento);
   outline-offset: 2px;
 }
 .plano .price {
-  font-size: clamp(1.125rem, 1.7vw, 1.5rem);
-  font-weight: 700;
+  font-size: 1.25rem;
+  font-weight: 600;
   white-space: nowrap;
 }
 .plano ul {
@@ -251,11 +262,12 @@
   gap: 2px;
 }
 .snippet {
-  --texto: var(--claro);
-  --texto-2: var(--claro-2);
+  --texto: var(--tinta);
+  --texto-2: var(--tinta-2);
   position: relative;
-  background: var(--campo-fundo);
-  color: var(--claro);
+  background: var(--campo);
+  border: 1px solid var(--traco);
+  color: var(--tinta);
   border-radius: var(--r-painel);
   padding: var(--e3) var(--e4);
   font-size: 0.8125rem;
@@ -271,7 +283,7 @@
 }
 .auth-card {
   width: min(420px, 100%);
-  padding: var(--e5);
+  padding: var(--e4);
 }
 .etapas-faixa {
   display: none;
@@ -293,13 +305,13 @@
     right: 0;
     bottom: 0;
     z-index: 50;
-    background: var(--campo-fundo);
-    border-top: 1px solid var(--linha-campo);
+    background: var(--superficie);
+    border-top: 1px solid var(--traco);
     padding: 4px 4px calc(8px + env(safe-area-inset-bottom));
   }
   .barra-baixo a {
     flex: 1;
-    min-height: 54px;
+    min-height: 52px;
     display: grid;
     justify-items: center;
     align-content: center;
@@ -311,8 +323,8 @@
     text-decoration: none;
   }
   .barra-baixo a svg {
-    width: 22px;
-    height: 22px;
+    width: 20px;
+    height: 20px;
     padding: 0;
     transition: transform var(--dur-fast) var(--ease-out);
   }
@@ -320,7 +332,7 @@
     transform: scale(0.92);
   }
   .barra-baixo a[aria-current='page'] {
-    color: var(--claro);
+    color: var(--acento);
   }
   .barra-baixo a[aria-current='page']::before {
     content: '';
@@ -328,7 +340,7 @@
     top: -4px;
     width: 32px;
     height: 2px;
-    background: var(--claro);
+    background: var(--acento);
   }
   .app main {
     padding: var(--e3) var(--e3) calc(var(--e7) + 68px + env(safe-area-inset-bottom));
@@ -357,7 +369,7 @@
     pointer-events: none;
     font-size: var(--h2);
     font-weight: 600;
-    color: var(--claro);
+    color: var(--tinta-2);
     opacity: 0;
     transition: opacity var(--dur-fast) linear;
   }
@@ -385,20 +397,20 @@
   }
   .etapas-cel button {
     flex: none;
-    min-height: 44px;
+    min-height: 36px;
     padding: 6px 12px;
     border: 1px solid var(--linha-campo);
     border-radius: var(--r-botao);
-    background: var(--campo);
+    background: var(--superficie);
     font:
-      600 var(--micro) 'Onest',
+      600 var(--micro) 'Inter',
       sans-serif;
-    color: var(--claro);
+    color: var(--tinta);
     cursor: pointer;
   }
   .etapas-cel button.ativa {
-    border-color: var(--superficie);
-    background: var(--superficie);
+    border-color: var(--acento);
+    background: var(--recua);
     color: var(--tinta);
   }
   .grade-config,
@@ -423,7 +435,7 @@
   background: none;
   cursor: pointer;
   font:
-    600 var(--pequeno) 'Onest',
+    600 var(--pequeno) 'Inter',
     sans-serif;
   color: var(--texto);
 }
@@ -463,7 +475,7 @@
   justify-content: flex-start;
 }
 .fio-quem .canal svg {
-  stroke: var(--claro);
+  stroke: var(--tinta-2);
 }
 .snippet code {
   min-width: 0;
