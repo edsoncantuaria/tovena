@@ -3,6 +3,7 @@ import { Selo } from '../components/Selo.js';
 import { Modal } from '../components/Modal.js';
 import { PopoverInfo } from '../components/PopoverInfo.js';
 import { Numero, Seletor } from '../components/Controles.js';
+import { OPCOES_IDIOMA } from '../components/idiomas.js';
 import { SearchIcon } from '../components/Icons.js';
 import { apiFetch } from '../lib/api.js';
 import { t, type Locale } from '../i18n/messages.js';
@@ -153,11 +154,7 @@ export function AgentPage({ locale }: { locale: Locale }): ReactNode {
               id="agent-locale"
               label="Idioma de resposta"
               value={config.locale}
-              options={[
-                { value: 'pt-BR', label: 'Português (BR)' },
-                { value: 'en', label: 'English' },
-                { value: 'es', label: 'Español' },
-              ]}
+              options={OPCOES_IDIOMA}
               onChange={(v) => setConfig({ ...config, locale: v as AgentConfig['locale'] })}
             />
           </div>

@@ -3,6 +3,10 @@ import { useEffect, useRef, useState, type KeyboardEvent, type ReactNode } from 
 export interface OpcaoSeletor {
   value: string;
   label: string;
+  /** Codigo curto mostrado no botao fechado (ex.: BR/EN/ES). */
+  curto?: string;
+  /** Bandeira embutida (SVG local) mostrada no botao e na lista. */
+  bandeira?: string;
 }
 
 /* Seletor proprio (botao + lista), sem o menu nativo do sistema. */
@@ -91,11 +95,16 @@ export function Seletor(props: {
         className="seletor-botao"
         aria-haspopup="listbox"
         aria-expanded={open}
-        aria-label={props.label}
+        aria-label={`${props.label}: ${selected?.label ?? ''}`}
         onClick={() => (open ? setOpen(false) : openList())}
         onKeyDown={onKey}
       >
-        <span className="seletor-valor">{selected?.label}</span>
+        <span className="seletor-valor">
+          {selected?.bandeira && (
+            <img className="seletor-bandeira" src={selected.bandeira} alt="" aria-hidden="true" />
+          )}
+          {selected?.curto ?? selected?.label}
+        </span>
         <span className="seletor-seta" aria-hidden="true" />
       </button>
       {open && (
@@ -110,7 +119,12 @@ export function Seletor(props: {
               onMouseEnter={() => setActive(i)}
               onClick={() => choose(i)}
             >
-              <span>{o.label}</span>
+              <span className="seletor-opcao-rotulo">
+                {o.bandeira && (
+                  <img className="seletor-bandeira" src={o.bandeira} alt="" aria-hidden="true" />
+                )}
+                {o.label}
+              </span>
               {o.value === props.value && <span aria-hidden="true">✓</span>}
             </button>
           ))}
