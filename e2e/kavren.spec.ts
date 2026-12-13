@@ -66,7 +66,11 @@ test.describe('Kavren end-to-end flows and responsive layout', () => {
     // Human attention quick filter
     const humanFilter = page.getByRole('button', { name: /Precisa de humano/i });
     await humanFilter.click();
-    await expect(page.locator('.cartao-lead').first()).toContainText('Passou para o time');
+    await expect(page.locator('.cartao-lead').first()).not.toContainText('Passou para o time');
+    await page.locator('.cartao-lead .cartao-abre').first().click();
+    await expect(page.getByRole('dialog')).toContainText('Passou para o time');
+    await expect(page.getByRole('dialog')).toContainText('Valor estimado');
+    await page.getByRole('dialog').getByRole('button', { name: '×' }).click();
     await humanFilter.click();
 
     // Create new lead via modal
@@ -75,6 +79,7 @@ test.describe('Kavren end-to-end flows and responsive layout', () => {
     await page.fill('#novo-lead-resumo', 'Quer aula experimental sábado');
     await page.getByRole('button', { name: 'Adicionar lead' }).click();
     await expect(page.locator('.cartao-lead', { hasText: 'Marcos Oliveira' })).toBeVisible();
+    await expect(page.getByText(/Lead criado: Marcos Oliveira/)).toBeVisible();
 
     // Conversations: filter, trajectory collapse/expand, extraction
     await page.getByRole('link', { name: 'Conversas' }).first().click();
