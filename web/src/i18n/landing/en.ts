@@ -110,7 +110,7 @@ export const EN: LandingCopy = {
   closingTitle: 'A lead asking now will not wait four hours.',
   closingBody:
     'Create your account, connect the first channel and follow every conversation with its cited source.',
-  closingPrimary: 'Create my account',
+  closingPrimary: 'Create account',
   closingSecondary: 'Sign in to panel',
   footer:
     'Multichannel AI salesperson for clinics, studios, workshops and schools. A product by Edson Cantuaria —',

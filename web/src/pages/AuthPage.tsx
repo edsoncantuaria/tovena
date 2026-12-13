@@ -201,7 +201,7 @@ export function AuthPage({ mode, navigate, onAuthenticated }: AuthPageProps): Re
               {mode === 'login'
                 ? 'Entrar'
                 : mode === 'register'
-                  ? 'Criar minha conta'
+                  ? 'Criar conta'
                   : mode === 'forgot'
                     ? 'Enviar link'
                     : 'Salvar nova senha'}
@@ -225,7 +225,7 @@ export function AuthPage({ mode, navigate, onAuthenticated }: AuthPageProps): Re
               </a>
               <br />
               <a className="link" href="/recuperar" onClick={go('/recuperar')}>
-                Esqueci minha senha
+                Recuperar senha
               </a>
             </>
           )}
