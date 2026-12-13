@@ -1,7 +1,8 @@
-import { useEffect, useState, type FormEvent, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react';
 import { Selo } from '../components/Selo.js';
 import { Modal } from '../components/Modal.js';
 import { PopoverInfo } from '../components/PopoverInfo.js';
+import { Toast } from '../components/Toast.js';
 import { Numero, Seletor } from '../components/Controles.js';
 import { OPCOES_IDIOMA } from '../components/idiomas.js';
 import { SearchIcon } from '../components/Icons.js';
@@ -48,7 +49,8 @@ export function AgentPage({ locale }: { locale: Locale }): ReactNode {
   const [docs, setDocs] = useState<KnowledgeDoc[]>([]);
   const [tokens, setTokens] = useState<McpTokenItem[]>([]);
   const [docSearch, setDocSearch] = useState('');
-  const [savedBanner, setSavedBanner] = useState(false);
+  const [savedToast, setSavedToast] = useState(false);
+  const savedTimer = useRef<number | null>(null);
 
   const [showAddDoc, setShowAddDoc] = useState(false);
   const [viewDoc, setViewDoc] = useState<KnowledgeDoc | null>(null);
@@ -71,6 +73,9 @@ export function AgentPage({ locale }: { locale: Locale }): ReactNode {
 
   useEffect(() => {
     void loadAll();
+    return () => {
+      if (savedTimer.current !== null) window.clearTimeout(savedTimer.current);
+    };
   }, []);
 
   async function handleSave(): Promise<void> {
@@ -78,8 +83,9 @@ export function AgentPage({ locale }: { locale: Locale }): ReactNode {
       method: 'PUT',
       body: JSON.stringify(config),
     });
-    setSavedBanner(true);
-    setTimeout(() => setSavedBanner(false), 2500);
+    if (savedTimer.current !== null) window.clearTimeout(savedTimer.current);
+    setSavedToast(true);
+    savedTimer.current = window.setTimeout(() => setSavedToast(false), 3500);
   }
 
   async function handleAddDoc(e: FormEvent): Promise<void> {
@@ -128,12 +134,9 @@ export function AgentPage({ locale }: { locale: Locale }): ReactNode {
           <h1>{t(locale, 'agent.title')}</h1>
           <p className="sub">Como o Kavren fala, quando responde e de onde tira cada preço.</p>
         </div>
-        <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-          {savedBanner && <Selo tom="ok">Salvo</Selo>}
-          <button type="button" className="btn btn-primario" onClick={() => void handleSave()}>
-            {t(locale, 'agent.save')}
-          </button>
-        </div>
+        <button type="button" className="btn btn-primario" onClick={() => void handleSave()}>
+          {t(locale, 'agent.save')}
+        </button>
       </div>
 
       <section className="secao-config">
@@ -388,6 +391,7 @@ export function AgentPage({ locale }: { locale: Locale }): ReactNode {
           </button>
         </div>
       </Modal>
+      {savedToast && <Toast text={t(locale, 'agent.saved')} />}
     </div>
   );
 }
