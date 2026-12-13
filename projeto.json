@@ -1,0 +1,12 @@
+{
+  "nome": "Kavren",
+  "slug": "kavren",
+  "descricao": "Vendedor com IA multicanal para quem vive de hora marcada: site, WhatsApp, voz, Telegram e Instagram, resposta com fonte do catalogo, agendamento na grade do dia, comprovante para conferencia e passagem para humano.",
+  "paleta": ["#2F5D50 campo-verde-profundo", "#254A40 campo-fundo", "#F7F5EC claro", "#F4F1E6 superficie", "#17241F tinta", "#48544D tinta-secundaria", "#CFCAB8 traco", "#F2C230 ambar-acao", "#7FB2E5 aguardando", "#F28BA8 falha"],
+  "fontes": ["Onest"],
+  "forma": "blocos retos de horario raio 8/6/4 sobre grade fina de 32px, sem inclinacao, pino ou quique",
+  "navegacao": "regua de horas do dia como espinha da landing; tempos do funil como trechos do dia; sidebar verde-profundo no app, barra inferior no celular",
+  "anti_padrao": ["off-white generico", "grade de cards iguais", "inbox 3 colunas", "kanban generico na landing", "balao de chat como unidade da pagina", "trio clonado"],
+  "campo": "verde-profundo medio-escuro dominante com grade de 32px, superficies claras nos blocos de horario e ambar contido em acao, horario ocupado e foco",
+  "layout": "Forma: grade de horarios de um dia, regua 08h-18h, blocos retos sobre grade fina; Navegacao: tempos Nova, Em conversa, Agendada, Cliente como trechos do dia, canais como etiqueta de origem; Campo: verde-profundo dominante; animacao-assinatura: bloco do horario livre acende em ambar e assenta como Agendada, reduced-motion troca direto"
+}

@@ -4,7 +4,7 @@ import { expect, test } from '@playwright/test';
 const WIDTHS = [390, 768, 1366, 1440] as const;
 
 test.describe('Kavren end-to-end flows and responsive layout', () => {
-  test('landing widget aligns customer right and Kavren left, responds live with zero console errors', async ({
+  test('landing day grid stacks lead and agent blocks on the hour ruler, responds live with zero console errors', async ({
     page,
   }) => {
     const errors: string[] = [];
@@ -16,14 +16,14 @@ test.describe('Kavren end-to-end flows and responsive layout', () => {
     await page.goto('/');
     await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
 
-    const leadBox = await page.locator('.widget-fio .msg-lead').first().boundingBox();
-    const agentBox = await page.locator('.widget-fio .msg-agente').first().boundingBox();
+    const leadBox = await page.locator('.dia .msg-lead').first().boundingBox();
+    const agentBox = await page.locator('.dia .msg-agente').first().boundingBox();
     expect(leadBox).not.toBeNull();
     expect(agentBox).not.toBeNull();
-    expect(leadBox?.x ?? 0).toBeGreaterThan(agentBox?.x ?? 0);
+    expect(leadBox?.y ?? 0).toBeLessThan(agentBox?.y ?? 0);
 
     await page.getByRole('button', { name: 'Posso agendar amanhã?' }).click();
-    await expect(page.locator('.widget-fio .msg-agente').last()).toContainText(/horários livres/i);
+    await expect(page.locator('.dia .msg-agente').last()).toContainText(/horários livres/i);
     expect(errors).toEqual([]);
   });
 
@@ -32,7 +32,7 @@ test.describe('Kavren end-to-end flows and responsive layout', () => {
   }) => {
     await page.route('**/api/channels/public/widget/**', (route) => route.fulfill({ status: 503 }));
     await page.goto('/');
-    const thread = page.locator('.widget-fio');
+    const thread = page.locator('.dia');
     await expect(thread).toContainText('Conversa ilustrativa. Não é um atendimento real.');
     const repliesBefore = await thread.locator('.msg-agente').count();
 

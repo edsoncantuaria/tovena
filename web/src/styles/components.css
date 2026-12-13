@@ -754,3 +754,35 @@ textarea[aria-invalid='true'] {
   display: flex;
   -webkit-line-clamp: unset;
 }
+
+/* Selo da identidade no app: sidebar/topbar verde-profundo com grade fina de 32px,
+   âmbar contido no item ativo — o mesmo campo da landing, sem quebrar a densidade. */
+.app .barra {
+  background:
+    linear-gradient(rgba(247, 245, 236, 0.05) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(247, 245, 236, 0.05) 1px, transparent 1px), #254a40;
+  background-size: 32px 32px;
+  border-color: #2f5d50;
+  color: #f7f5ec;
+}
+.app .marca {
+  color: #f7f5ec;
+}
+.app .palavra {
+  color: rgba(247, 245, 236, 0.72);
+}
+.app .palavra:hover {
+  color: #f7f5ec;
+}
+.app .palavra::after {
+  background: #f2c230;
+}
+.app .palavra[aria-current='page'],
+.app .palavra.ativa {
+  color: #f7f5ec;
+  background: rgba(247, 245, 236, 0.1);
+}
+.app .conta,
+.app .conta button {
+  color: #f7f5ec;
+}
