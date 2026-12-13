@@ -1,4 +1,37 @@
-/* Landing: a mesma grade do produto, com colunas alinhadas e divisórias finas. */
+/* Landing: o dia de hora marcada — campo verde-profundo com grade fina de 32px,
+   régua de horas como espinha e blocos de papel quente nos horários do funil. */
+.landing {
+  /* campo */
+  --campo-verde: #254a40;
+  --verde: #2f5d50;
+  --grade-fio: rgba(247, 245, 236, 0.07);
+  /* superfícies claras só nos blocos de horário */
+  --papel: #f7f5ec;
+  --papel-2: #f4f1e6;
+  /* tinta e traço */
+  --tinta-verde: #17241f;
+  --tinta-verde-2: #55655c;
+  --traco-papel: #cfcaB8;
+  --traco-verde: rgba(207, 202, 184, 0.35);
+  /* ação e estados (sempre ícone + rótulo) */
+  --ambar: #f2c230;
+  --ambar-fundo: rgba(242, 194, 48, 0.16);
+  --aguardando-azul: #7fb2e5;
+  --falha-rosa: #f28ba8;
+  /* raio alinhado à grade */
+  --r-bloco: 8px;
+  --r-dentro: 6px;
+  --r-etiqueta: 4px;
+
+  --texto: var(--papel);
+  --texto-2: #c9d4cb;
+  color: var(--texto);
+  background-color: var(--campo-verde);
+  background-image:
+    linear-gradient(to right, var(--grade-fio) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--grade-fio) 1px, transparent 1px);
+  background-size: 32px 32px;
+}
 .landing main {
   overflow: hidden;
 }
@@ -183,7 +216,7 @@
   background: var(--superficie);
   cursor: pointer;
   font:
-    600 var(--micro) 'Inter',
+    600 var(--micro) 'Onest',
     sans-serif;
   color: var(--tinta);
 }

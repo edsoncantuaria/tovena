@@ -104,7 +104,7 @@
   background: none;
   cursor: pointer;
   font:
-    600 var(--pequeno) 'Inter',
+    600 var(--pequeno) 'Onest',
     sans-serif;
   color: var(--texto);
 }
@@ -181,7 +181,7 @@
   background: var(--superficie);
   cursor: pointer;
   font:
-    600 var(--pequeno) 'Inter',
+    600 var(--pequeno) 'Onest',
     sans-serif;
   color: var(--tinta);
 }

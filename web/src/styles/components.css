@@ -8,7 +8,7 @@
   border-radius: var(--r-botao);
   border: 1px solid transparent;
   font:
-    500 0.8125rem / 1 'Inter',
+    500 0.8125rem / 1 'Onest',
     sans-serif;
   color: var(--texto);
   background: transparent;
@@ -388,7 +388,7 @@ textarea {
   background: var(--superficie);
   color: var(--tinta);
   font:
-    400 0.8125rem 'Inter',
+    400 0.8125rem 'Onest',
     sans-serif;
 }
 textarea {
@@ -585,7 +585,7 @@ textarea[aria-invalid='true'] {
   background: var(--superficie);
   color: var(--tinta);
   font:
-    400 0.8125rem 'Inter',
+    400 0.8125rem 'Onest',
     sans-serif;
   text-align: left;
   cursor: pointer;
@@ -636,7 +636,7 @@ textarea[aria-invalid='true'] {
   background: transparent;
   color: inherit;
   font:
-    400 0.8125rem 'Inter',
+    400 0.8125rem 'Onest',
     sans-serif;
   text-align: left;
   cursor: pointer;
@@ -740,7 +740,7 @@ textarea[aria-invalid='true'] {
   color: inherit;
   cursor: pointer;
   font:
-    500 0.875rem 'Inter',
+    500 0.875rem 'Onest',
     sans-serif;
   text-align: left;
 }
