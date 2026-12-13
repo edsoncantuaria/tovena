@@ -3,6 +3,7 @@ import { Selo } from '../components/Selo.js';
 import { ChannelIcon, SearchIcon } from '../components/Icons.js';
 import { Modal } from '../components/Modal.js';
 import { PopoverInfo } from '../components/PopoverInfo.js';
+import { Toast } from '../components/Toast.js';
 import { apiFetch } from '../lib/api.js';
 import { t, type Locale } from '../i18n/messages.js';
 
@@ -29,7 +30,7 @@ export function ChannelsPage({
   const [search, setSearch] = useState('');
   const [copied, setCopied] = useState(false);
   const [confirmOff, setConfirmOff] = useState<ChannelItem | null>(null);
-  const [errorMsg, setErrorMsg] = useState('');
+  const [errorToast, setErrorToast] = useState<{ message: string; kind: string } | null>(null);
 
   async function loadChannels(): Promise<void> {
     const res = await apiFetch<{
@@ -52,7 +53,7 @@ export function ChannelsPage({
     kind: string,
     action: 'connect' | 'disconnect' | 'reconnect',
   ): Promise<void> {
-    setErrorMsg('');
+    setErrorToast(null);
     try {
       await apiFetch(`/api/channels/${kind}`, {
         method: 'PATCH',
@@ -60,7 +61,10 @@ export function ChannelsPage({
       });
       await loadChannels();
     } catch (err) {
-      setErrorMsg(err instanceof Error ? err.message : 'Não foi possível atualizar o canal.');
+      setErrorToast({
+        message: err instanceof Error ? err.message : 'Não foi possível atualizar o canal.',
+        kind,
+      });
     }
   }
 
@@ -70,6 +74,7 @@ export function ChannelsPage({
     setTimeout(() => setCopied(false), 2000);
   }
 
+  const errorCount = channels.filter((ch) => ch.status === 'error').length;
   const visible = channels.filter(
     (ch) =>
       ch.kind.toLowerCase().includes(search.toLowerCase()) ||
@@ -85,20 +90,19 @@ export function ChannelsPage({
             Onde o Kavren atende. Cada canal liga e desliga mantendo o histórico único no funil.
           </p>
         </div>
-        <span className="chip tab">
-          {activeCount} de {maxChannels > 20 ? 'ilimitados' : maxChannels} canais ativos
-        </span>
-      </div>
-
-      {errorMsg && (
-        <div
-          className="painel"
-          role="alert"
-          style={{ padding: 14, marginBottom: 16, background: 'var(--falha)' }}
-        >
-          {errorMsg}
+        <div className="canais-resumo tab">
+          <span>
+            {activeCount} de {maxChannels > 20 ? 'ilimitados' : maxChannels} canais ativos
+          </span>
+          {errorCount > 0 && (
+            <Selo tom="falha">
+              {errorCount === 1
+                ? t(locale, 'channels.errorSingle')
+                : `${errorCount} ${t(locale, 'channels.errorPlural')}`}
+            </Selo>
+          )}
         </div>
-      )}
+      </div>
 
       <section className="secao-config">
         <span className="busca" style={{ maxWidth: 340, marginBottom: 12 }}>
@@ -261,6 +265,15 @@ export function ChannelsPage({
           </button>
         </div>
       </Modal>
+      {errorToast && (
+        <Toast
+          tone="error"
+          text={errorToast.message}
+          actionLabel={t(locale, 'channels.retryReconnect')}
+          onAction={() => void updateChannel(errorToast.kind, 'reconnect')}
+          onClose={() => setErrorToast(null)}
+        />
+      )}
     </div>
   );
 }

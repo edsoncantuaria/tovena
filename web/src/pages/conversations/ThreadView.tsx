@@ -99,7 +99,11 @@ export function ThreadView(props: ThreadViewProps): ReactNode {
       )}
       {thread ? (
         <>
-          <ExtractionList extractions={thread.extractions} onApprove={props.onApprove} />
+          <ExtractionList
+            extractions={thread.extractions}
+            locale={locale}
+            onApprove={props.onApprove}
+          />
           <Messages messages={thread.messages} />
         </>
       ) : (

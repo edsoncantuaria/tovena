@@ -209,4 +209,131 @@ test.describe('Kavren end-to-end flows and responsive layout', () => {
     await page.getByRole('button', { name: 'Sair' }).click();
     await expect(page).toHaveURL(/\/$/);
   });
+
+  test('clean UX flows: single stage scroller, card 2nd line + menu, empty CTAs, collapsed extractions, toasts', async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto('/entrar');
+    await page.fill('#auth-email', 'demo@kavren.test');
+    await page.fill('#auth-password', 'demo-kavren-2026');
+    await page.getByRole('button', { name: 'Entrar' }).click();
+    await expect(page).toHaveURL(/\/painel/);
+
+    // Single stage selector (StageScroller with count + R$), no duplicate progress bar, no R$ in column headers
+    await expect(page.locator('.funil-progresso')).toHaveCount(0);
+    await expect(page.locator('.etapas-faixa')).toBeVisible();
+    await expect(page.locator('.etapas-cel button').first()).toContainText(/R\$/);
+    await expect(page.locator('.coluna-cab .valor-coluna')).toHaveCount(0);
+
+    // Card 2nd line displays channel + estimated value; custom "…" menu works and closes on Escape
+    const firstCard = page.locator('.cartao-lead').first();
+    await expect(firstCard.locator('.cartao-meta .canal')).toBeVisible();
+    await expect(firstCard.locator('.cartao-meta .cartao-valor')).toContainText(/R\$/);
+    await firstCard.locator('.menu-btn').click();
+    await expect(firstCard.getByRole('menu')).toBeVisible();
+    await expect(firstCard.getByRole('menuitem', { name: 'Abrir fio' })).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(firstCard.getByRole('menu')).toHaveCount(0);
+
+    // AgentPage: Save triggers transient toast instead of inline badge
+    await page.getByRole('link', { name: 'Agente' }).first().click();
+    await expect(page.getByRole('heading', { name: 'Agente' })).toBeVisible();
+    await page.getByRole('button', { name: 'Salvar alterações' }).click();
+    await expect(page.locator('.toast-clean[role="status"]')).toContainText('Alterações salvas');
+
+    // ChannelsPage: discreet count line + error toast with "Tentar reconectar" on API failure
+    await page.getByRole('link', { name: 'Canais' }).first().click();
+    await expect(page.getByRole('heading', { name: 'Canais' })).toBeVisible();
+    await expect(page.locator('.canais-resumo')).toContainText(/canais ativos/);
+    await expect(page.locator('.cabeca-pagina .chip', { hasText: /canais ativos/ })).toHaveCount(0);
+
+    let failOnce = true;
+    await page.route('**/api/channels/*', async (route) => {
+      if (route.request().method() === 'PATCH' && failOnce) {
+        failOnce = false;
+        await route.fulfill({
+          status: 500,
+          contentType: 'application/json',
+          body: JSON.stringify({ error: 'Falha temporária no canal.' }),
+        });
+        return;
+      }
+      await route.continue();
+    });
+    const connectOrOff = page
+      .locator('.lista-linha')
+      .filter({ hasText: 'Desligar' })
+      .first()
+      .getByRole('button', { name: 'Desligar' });
+    await connectOrOff.click();
+    await page.getByRole('button', { name: 'Desligar canal' }).click();
+    const errorToast = page.locator('.toast-clean[role="alert"]');
+    await expect(errorToast).toContainText('Falha temporária no canal.');
+    await expect(errorToast.getByRole('button', { name: 'Tentar reconectar' })).toBeVisible();
+    await errorToast.getByRole('button', { name: 'Tentar reconectar' }).click();
+    await expect(errorToast).toHaveCount(0);
+    await page.unroute('**/api/channels/*');
+
+    // Conversations: ExtractionList collapsed when all reviewed, expanded on click
+    await page.route('**/api/leads/*/messages', async (route) => {
+      if (route.request().method() === 'GET') {
+        await route.fulfill({
+          status: 200,
+          contentType: 'application/json',
+          body: JSON.stringify({
+            messages: [
+              {
+                id: 'm1',
+                sender: 'lead',
+                content: 'Segue comprovante.',
+                citationsJson: null,
+                toolTraceJson: null,
+                createdAt: new Date().toISOString(),
+              },
+            ],
+            extractions: [
+              {
+                id: 'ex1',
+                docType: 'receipt',
+                extractedJson: JSON.stringify({ payerOrClient: 'Ana Costa', amountCents: 24000 }),
+                confidence: 0.96,
+                needsReview: 0,
+              },
+            ],
+          }),
+        });
+        return;
+      }
+      await route.continue();
+    });
+    await page.getByRole('link', { name: 'Conversas' }).first().click();
+    await expect(page.getByRole('heading', { name: 'Conversas' })).toBeVisible();
+    const extractionToggle = page.locator('.extraidos-barra');
+    await expect(extractionToggle).toHaveAttribute('aria-expanded', 'false');
+    await expect(page.locator('.extraido')).toHaveCount(0);
+    await extractionToggle.click();
+    await expect(extractionToggle).toHaveAttribute('aria-expanded', 'true');
+    await expect(page.locator('.extraido')).toHaveCount(1);
+    await page.unroute('**/api/leads/*/messages');
+
+    // Conversations empty state (no leads) shows CTA "Conectar canal"
+    await page.route('**/api/leads', async (route) => {
+      if (route.request().method() === 'GET') {
+        await route.fulfill({
+          status: 200,
+          contentType: 'application/json',
+          body: JSON.stringify({ leads: [] }),
+        });
+        return;
+      }
+      await route.continue();
+    });
+    await page.goto('/conversas');
+    const connectCta = page.locator('.fio-vazio').getByRole('button', { name: 'Conectar canal' });
+    await expect(connectCta).toBeVisible();
+    await connectCta.click();
+    await expect(page).toHaveURL(/\/canais/);
+    await page.unroute('**/api/leads');
+  });
 });

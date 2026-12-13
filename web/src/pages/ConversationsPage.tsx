@@ -9,7 +9,13 @@ function leadInUrl(): boolean {
   return new URLSearchParams(window.location.search).has('lead');
 }
 
-export function ConversationsPage({ locale }: { locale: Locale }): ReactNode {
+export function ConversationsPage({
+  locale,
+  navigate,
+}: {
+  locale: Locale;
+  navigate: (path: string) => void;
+}): ReactNode {
   const conv = useConversations();
   const [trajectoryOpen, setTrajectoryOpen] = useState(false);
   // No celular, lista e fio são vistas separadas; o "voltar" do navegador retorna à lista.
@@ -69,12 +75,31 @@ export function ConversationsPage({ locale }: { locale: Locale }): ReactNode {
             onApprove={(id) => void conv.approve(lead.id, id)}
           />
         ) : (
-          <section className="fio">
-            <p className="conv-vazio">
-              {conv.leads?.length === 0
-                ? 'Quando um lead escrever, a conversa aparece aqui.'
-                : 'Selecione uma conversa.'}
-            </p>
+          <section className="fio fio-vazio">
+            <div className="conv-vazio-box">
+              <p className="conv-vazio">
+                {conv.leads?.length === 0
+                  ? t(locale, 'conv.emptyNoLeads')
+                  : t(locale, 'conv.emptySelect')}
+              </p>
+              {conv.leads?.length === 0 ? (
+                <button
+                  type="button"
+                  className="btn btn-primario"
+                  onClick={() => navigate('/canais')}
+                >
+                  {t(locale, 'conv.connectChannel')}
+                </button>
+              ) : (
+                <button
+                  type="button"
+                  className="btn btn-primario"
+                  onClick={() => navigate('/painel')}
+                >
+                  {t(locale, 'conv.openFunnel')}
+                </button>
+              )}
+            </div>
           </section>
         )}
         {trajectoryOpen && (
