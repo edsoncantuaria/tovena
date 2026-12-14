@@ -1,7 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import { calculateCheckoutAmounts } from '../src/billing/plans.js';
 import { classifyInstagramDm, isWithinMetaWindow } from '../src/channels/instagram.js';
-import { verifyHeaderSecret, verifyMetaSignature, verifyStripeSignature } from '../src/channels/verify.js';
+import {
+  verifyHeaderSecret,
+  verifyMetaSignature,
+  verifyStripeSignature,
+} from '../src/channels/verify.js';
 import { evaluateFollowupEligibility } from '../src/agent/followup.js';
 import { hmacSha256Hex } from '../src/lib/crypto.js';
 import { MemoryRateLimiter } from '../src/lib/rate-limit.js';
@@ -78,14 +82,28 @@ describe('Channels and security verification', () => {
 
     const now = Date.now();
     const eligible = evaluateFollowupEligibility(
-      { id: '1', name: 'Ana', channel: 'whatsapp', stage: 'em-conversa', needsHuman: 0, lastMessageAt: new Date(now - 5 * 3_600_000).toISOString() },
+      {
+        id: '1',
+        name: 'Ana',
+        channel: 'whatsapp',
+        stage: 'em-conversa',
+        needsHuman: 0,
+        lastMessageAt: new Date(now - 5 * 3_600_000).toISOString(),
+      },
       4,
       now,
     );
     expect(eligible.eligible).toBe(true);
 
     const blockedIg = evaluateFollowupEligibility(
-      { id: '2', name: 'Bia', channel: 'instagram', stage: 'em-conversa', needsHuman: 0, lastMessageAt: new Date(now - 26 * 3_600_000).toISOString() },
+      {
+        id: '2',
+        name: 'Bia',
+        channel: 'instagram',
+        stage: 'em-conversa',
+        needsHuman: 0,
+        lastMessageAt: new Date(now - 26 * 3_600_000).toISOString(),
+      },
       4,
       now,
     );

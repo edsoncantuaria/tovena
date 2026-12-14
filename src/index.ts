@@ -32,11 +32,17 @@ app.post('/mcp', async (c) => {
   const auth = c.req.header('authorization') ?? '';
   const token = auth.startsWith('Bearer ') ? auth.slice(7).trim() : '';
   if (!token) {
-    return c.json({ jsonrpc: '2.0', id: null, error: { code: -32001, message: 'Missing Bearer token.' } }, 401);
+    return c.json(
+      { jsonrpc: '2.0', id: null, error: { code: -32001, message: 'Missing Bearer token.' } },
+      401,
+    );
   }
   const reqBody = (await c.req.json().catch(() => null)) as JsonRpcRequest | null;
   if (!reqBody || reqBody.jsonrpc !== '2.0' || !reqBody.method) {
-    return c.json({ jsonrpc: '2.0', id: null, error: { code: -32600, message: 'Invalid JSON-RPC request.' } }, 400);
+    return c.json(
+      { jsonrpc: '2.0', id: null, error: { code: -32600, message: 'Invalid JSON-RPC request.' } },
+      400,
+    );
   }
   const db = createDb(c.env.DB);
   const res = await handleMcpRpc(db, token, reqBody);

@@ -17,7 +17,16 @@ const HUMAN_REQUEST_PATTERNS = [
   'hablar con humano',
 ];
 
-const BOOKING_PATTERNS = ['agendar', 'marcar', 'horario', 'amanha', 'aula experimental', 'book', 'schedule', 'agendar cita'];
+const BOOKING_PATTERNS = [
+  'agendar',
+  'marcar',
+  'horario',
+  'amanha',
+  'aula experimental',
+  'book',
+  'schedule',
+  'agendar cita',
+];
 
 export async function runAgentTurn(
   db: Database,
@@ -59,7 +68,9 @@ export async function runAgentTurn(
   if (BOOKING_PATTERNS.some((p) => norm.includes(p))) {
     const tomorrow = nextBusinessDateIso();
     const t0 = Date.now();
-    const avail = await executeAgentTool(db, input.tenantId, 'check_availability', { dateIso: tomorrow });
+    const avail = await executeAgentTool(db, input.tenantId, 'check_availability', {
+      dateIso: tomorrow,
+    });
     trajectory.push({
       tool: 'check_availability',
       args: { dateIso: tomorrow },
@@ -69,7 +80,11 @@ export async function runAgentTurn(
 
     const slots = (avail.data.available as string[] | undefined) ?? [];
     const chosenSlot = slots[0] ?? '09:00';
-    const wantsDirectConfirm = norm.includes('confirm') || norm.includes('sim') || norm.includes('fechado') || /\b\d{1,2}h\b/.test(norm);
+    const wantsDirectConfirm =
+      norm.includes('confirm') ||
+      norm.includes('sim') ||
+      norm.includes('fechado') ||
+      /\b\d{1,2}h\b/.test(norm);
 
     if (wantsDirectConfirm) {
       const t1 = Date.now();
@@ -210,20 +225,29 @@ export async function runAgentTurn(
 }
 
 function isPriceQuery(norm: string): boolean {
-  return ['preco', 'valor', 'quanto', 'custa', 'plano', 'price', 'cost', 'cuanto'].some((k) => norm.includes(k));
+  return ['preco', 'valor', 'quanto', 'custa', 'plano', 'price', 'cost', 'cuanto'].some((k) =>
+    norm.includes(k),
+  );
 }
 
 function buildGroundedReply(hit: RetrievedChunk, locale: string, tone: string): string {
   const snippet = hit.content.replace(/\s+/g, ' ').trim().slice(0, 220);
   if (locale === 'en') {
-    const closing = tone === 'humanizado' ? 'Would you like me to check an available time for you?' : 'Shall I reserve a time slot for you?';
+    const closing =
+      tone === 'humanizado'
+        ? 'Would you like me to check an available time for you?'
+        : 'Shall I reserve a time slot for you?';
     return `${snippet} ${closing}`;
   }
   if (locale === 'es') {
-    const closing = tone === 'humanizado' ? '¿Quieres que te reserve un horario?' : '¿Deseas agendar un horario?';
+    const closing =
+      tone === 'humanizado' ? '¿Quieres que te reserve un horario?' : '¿Deseas agendar un horario?';
     return `${snippet} ${closing}`;
   }
-  const closing = tone === 'humanizado' ? 'Quer que eu já veja um horário livre para você?' : 'Deseja reservar um horário?';
+  const closing =
+    tone === 'humanizado'
+      ? 'Quer que eu já veja um horário livre para você?'
+      : 'Deseja reservar um horário?';
   return `${snippet} ${closing}`;
 }
 
@@ -245,14 +269,18 @@ function localizedHandoffReply(locale: string, kind: 'human_request' | 'no_sourc
 
 function localizedSlotsReply(locale: string, dateIso: string, slots: string[]): string {
   const list = slots.join(', ');
-  if (locale === 'en') return `We have open slots on ${dateIso} at ${list}. Which one works best for you?`;
-  if (locale === 'es') return `Tenemos horarios libres el ${dateIso} a las ${list}. ¿Cuál te viene mejor?`;
+  if (locale === 'en')
+    return `We have open slots on ${dateIso} at ${list}. Which one works best for you?`;
+  if (locale === 'es')
+    return `Tenemos horarios libres el ${dateIso} a las ${list}. ¿Cuál te viene mejor?`;
   return `Temos horários livres em ${dateIso} às ${list}. Qual fica melhor para você?`;
 }
 
 function localizedBookingConfirmed(locale: string, dateIso: string, slot: string): string {
-  if (locale === 'en') return `Booked for ${dateIso} at ${slot}. I also scheduled a reminder 4 hours before.`;
-  if (locale === 'es') return `Agendado para el ${dateIso} a las ${slot}. También programé un recordatorio 4 horas antes.`;
+  if (locale === 'en')
+    return `Booked for ${dateIso} at ${slot}. I also scheduled a reminder 4 hours before.`;
+  if (locale === 'es')
+    return `Agendado para el ${dateIso} a las ${slot}. También programé un recordatorio 4 horas antes.`;
   return `Agendado para ${dateIso} às ${slot}. Também deixei o lembrete programado para 4 horas antes.`;
 }
 

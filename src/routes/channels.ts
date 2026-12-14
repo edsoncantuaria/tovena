@@ -56,7 +56,10 @@ channelRoutes.patch('/:kind', requireAuth, async (c) => {
       return c.json({ error: 'O canal de voz está disponível a partir do plano Rede.' }, 403);
     }
     if (target.status !== 'connected' && activeCount >= plan.maxChannels) {
-      return c.json({ error: `Limite de ${plan.maxChannels} canais ativos atingido no plano ${plan.name}.` }, 403);
+      return c.json(
+        { error: `Limite de ${plan.maxChannels} canais ativos atingido no plano ${plan.name}.` },
+        403,
+      );
     }
   }
 

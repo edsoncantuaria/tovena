@@ -4,10 +4,25 @@ export type InstagramIntent = 'question' | 'order' | 'complaint' | 'spam';
 
 export function classifyInstagramDm(text: string): InstagramIntent {
   const norm = normalizeText(text);
-  const spamSignals = ['ganhe dinheiro', 'cripto', 'bit.ly', 'seguidores gratis', 'free followers', 'promo link'];
+  const spamSignals = [
+    'ganhe dinheiro',
+    'cripto',
+    'bit.ly',
+    'seguidores gratis',
+    'free followers',
+    'promo link',
+  ];
   if (spamSignals.some((s) => norm.includes(s))) return 'spam';
 
-  const complaintSignals = ['reclamacao', 'horrivel', 'estorno', 'procon', 'nunca mais', 'complaint', 'refund'];
+  const complaintSignals = [
+    'reclamacao',
+    'horrivel',
+    'estorno',
+    'procon',
+    'nunca mais',
+    'complaint',
+    'refund',
+  ];
   if (complaintSignals.some((s) => norm.includes(s))) return 'complaint';
 
   const orderSignals = ['quero fechar', 'quero comprar', 'assinar', 'fechar plano', 'order', 'buy'];

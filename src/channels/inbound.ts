@@ -42,7 +42,13 @@ export async function processInboundMessage(
 
   if (!lead) {
     if (existingLeads.length >= plan.maxConversationsPerMonth) {
-      return { leadId: '', leadMessageId: '', replyMessageId: null, turn: null, limitReached: true };
+      return {
+        leadId: '',
+        leadMessageId: '',
+        replyMessageId: null,
+        turn: null,
+        limitReached: true,
+      };
     }
     const leadId = newId('led');
     await db.insert(leads).values({
@@ -93,7 +99,13 @@ export async function processInboundMessage(
   }
 
   if (lead.assignedHuman === 1) {
-    return { leadId: lead.id, leadMessageId, replyMessageId: null, turn: null, limitReached: false };
+    return {
+      leadId: lead.id,
+      leadMessageId,
+      replyMessageId: null,
+      turn: null,
+      limitReached: false,
+    };
   }
 
   const turn = await runAgentTurn(

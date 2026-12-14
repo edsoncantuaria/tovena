@@ -16,7 +16,10 @@ export function chunkDocument(title: string, rawContent: string): TextChunk[] {
   const result: TextChunk[] = [];
 
   for (const section of sections) {
-    const paragraphs = section.body.split(/\n{2,}/).map((p) => p.trim()).filter(Boolean);
+    const paragraphs = section.body
+      .split(/\n{2,}/)
+      .map((p) => p.trim())
+      .filter(Boolean);
     let buffer = '';
     let part = 1;
 
@@ -38,7 +41,10 @@ export function chunkDocument(title: string, rawContent: string): TextChunk[] {
   return result;
 }
 
-function splitByHeadings(text: string, fallbackTitle: string): Array<{ heading: string; body: string }> {
+function splitByHeadings(
+  text: string,
+  fallbackTitle: string,
+): Array<{ heading: string; body: string }> {
   const lines = text.split('\n');
   const sections: Array<{ heading: string; body: string }> = [];
   let currentHeading = fallbackTitle;

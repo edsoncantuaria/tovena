@@ -27,7 +27,11 @@ export async function registerOwner(
   input: { businessName: string; email: string; password: string; locale?: AppLocale },
 ): Promise<{ token: string; session: AuthSession }> {
   const email = input.email.trim().toLowerCase();
-  const existing = await db.select({ id: users.id }).from(users).where(eq(users.email, email)).get();
+  const existing = await db
+    .select({ id: users.id })
+    .from(users)
+    .where(eq(users.email, email))
+    .get();
   if (existing) {
     throw new Error('EMAIL_IN_USE');
   }
@@ -36,7 +40,11 @@ export async function registerOwner(
   const tenantId = newId('ten');
   const userId = newId('usr');
   const baseSlug = slugify(input.businessName);
-  const existingSlug = await db.select({ id: tenants.id }).from(tenants).where(eq(tenants.slug, baseSlug)).get();
+  const existingSlug = await db
+    .select({ id: tenants.id })
+    .from(tenants)
+    .where(eq(tenants.slug, baseSlug))
+    .get();
   const slug = existingSlug ? `${baseSlug}-${randomToken(2)}` : baseSlug;
   const locale = input.locale ?? 'pt-BR';
 
@@ -216,7 +224,13 @@ export async function confirmPasswordReset(
   const reset = await db
     .select()
     .from(passwordResets)
-    .where(and(eq(passwordResets.tokenHash, tokenHash), isNull(passwordResets.usedAt), gt(passwordResets.expiresAt, now)))
+    .where(
+      and(
+        eq(passwordResets.tokenHash, tokenHash),
+        isNull(passwordResets.usedAt),
+        gt(passwordResets.expiresAt, now),
+      ),
+    )
     .get();
   if (!reset) return false;
 

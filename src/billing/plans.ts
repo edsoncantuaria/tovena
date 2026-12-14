@@ -51,7 +51,11 @@ export const PLANS: Record<'base' | 'estudio' | 'rede', PlanDefinition> = {
     maxConversationsPerMonth: 2000,
     includesVoice: true,
     features: {
-      'pt-BR': ['canais ilimitados + voz', '2.000 conversas/mês', 'fila prioritária no atendimento'],
+      'pt-BR': [
+        'canais ilimitados + voz',
+        '2.000 conversas/mês',
+        'fila prioritária no atendimento',
+      ],
       en: ['unlimited channels + voice', '2,000 conversations/month', 'priority human queue'],
       es: ['canales ilimitados + voz', '2.000 conversaciones/mes', 'fila prioritaria humana'],
     },

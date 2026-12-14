@@ -56,7 +56,11 @@ export async function handleMcpRpc(
   if (!tokenRow) {
     return {
       status: 401,
-      body: { jsonrpc: '2.0', id: req.id, error: { code: -32001, message: 'Unauthorized MCP token.' } },
+      body: {
+        jsonrpc: '2.0',
+        id: req.id,
+        error: { code: -32001, message: 'Unauthorized MCP token.' },
+      },
     };
   }
 
@@ -81,7 +85,11 @@ export async function handleMcpRpc(
   if (req.method !== 'tools/call') {
     return {
       status: 400,
-      body: { jsonrpc: '2.0', id: req.id, error: { code: -32601, message: `Method not found: ${req.method}` } },
+      body: {
+        jsonrpc: '2.0',
+        id: req.id,
+        error: { code: -32601, message: `Method not found: ${req.method}` },
+      },
     };
   }
 
@@ -107,7 +115,10 @@ export async function handleMcpRpc(
   }
 
   if (toolName === 'get_agenda') {
-    const rows = await db.select().from(appointments).where(eq(appointments.tenantId, tokenRow.tenantId));
+    const rows = await db
+      .select()
+      .from(appointments)
+      .where(eq(appointments.tenantId, tokenRow.tenantId));
     return { status: 200, body: { jsonrpc: '2.0', id: req.id, result: { appointments: rows } } };
   }
 

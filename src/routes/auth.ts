@@ -17,7 +17,10 @@ import { forgotSchema, loginSchema, registerSchema, resetSchema } from '../lib/v
 
 export const authRoutes = new Hono<{ Bindings: Env; Variables: AppVariables }>();
 
-function clientKey(c: { req: { header: (name: string) => string | undefined } }, scope: string): string {
+function clientKey(
+  c: { req: { header: (name: string) => string | undefined } },
+  scope: string,
+): string {
   const ip = c.req.header('cf-connecting-ip') ?? c.req.header('x-forwarded-for') ?? 'local';
   return `${scope}:${ip}`;
 }
@@ -30,7 +33,10 @@ authRoutes.post('/register', async (c) => {
   const body = await c.req.json().catch(() => null);
   const parsed = registerSchema.safeParse(body);
   if (!parsed.success) {
-    return c.json({ error: parsed.error.issues[0]?.message ?? 'Dados inválidos.', issues: parsed.error.issues }, 400);
+    return c.json(
+      { error: parsed.error.issues[0]?.message ?? 'Dados inválidos.', issues: parsed.error.issues },
+      400,
+    );
   }
   const db = createDb(c.env.DB);
   try {

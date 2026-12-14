@@ -11,7 +11,11 @@ interface Bucket {
 export class MemoryRateLimiter {
   private readonly buckets = new Map<string, Bucket>();
 
-  check(key: string, rule: RateLimitRule, now = Date.now()): { allowed: boolean; retryAfterSec: number } {
+  check(
+    key: string,
+    rule: RateLimitRule,
+    now = Date.now(),
+  ): { allowed: boolean; retryAfterSec: number } {
     const existing = this.buckets.get(key);
     if (!existing || existing.resetAt <= now) {
       this.buckets.set(key, { count: 1, resetAt: now + rule.windowMs });

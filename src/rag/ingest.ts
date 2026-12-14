@@ -48,7 +48,10 @@ export async function searchTenantKnowledge(
   topK = 3,
 ): Promise<RetrievedChunk[]> {
   const docs = await db.select().from(knowledgeDocs).where(eq(knowledgeDocs.tenantId, tenantId));
-  const chunks = await db.select().from(knowledgeChunks).where(eq(knowledgeChunks.tenantId, tenantId));
+  const chunks = await db
+    .select()
+    .from(knowledgeChunks)
+    .where(eq(knowledgeChunks.tenantId, tenantId));
 
   const docMap = new Map(docs.map((d) => [d.id, d]));
   const indexed: IndexedChunk[] = [];
@@ -80,7 +83,11 @@ export async function deleteTenantDocument(
     .where(and(eq(knowledgeDocs.id, docId), eq(knowledgeDocs.tenantId, tenantId)))
     .get();
   if (!existing) return false;
-  await db.delete(knowledgeChunks).where(and(eq(knowledgeChunks.docId, docId), eq(knowledgeChunks.tenantId, tenantId)));
-  await db.delete(knowledgeDocs).where(and(eq(knowledgeDocs.id, docId), eq(knowledgeDocs.tenantId, tenantId)));
+  await db
+    .delete(knowledgeChunks)
+    .where(and(eq(knowledgeChunks.docId, docId), eq(knowledgeChunks.tenantId, tenantId)));
+  await db
+    .delete(knowledgeDocs)
+    .where(and(eq(knowledgeDocs.id, docId), eq(knowledgeDocs.tenantId, tenantId)));
   return true;
 }

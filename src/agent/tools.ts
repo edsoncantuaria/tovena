@@ -8,7 +8,10 @@ import type { LeadStage } from '../lib/validation.js';
 
 export const toolSchemas = {
   search_catalog: z.object({ query: z.string().min(1).max(200) }),
-  search_knowledge: z.object({ query: z.string().min(1).max(200), topK: z.number().int().min(1).max(5).default(3) }),
+  search_knowledge: z.object({
+    query: z.string().min(1).max(200),
+    topK: z.number().int().min(1).max(5).default(3),
+  }),
   check_availability: z.object({ dateIso: z.string().regex(/^\d{4}-\d{2}-\d{2}$/) }),
   book_appointment: z.object({
     leadId: z.string().min(1),
@@ -48,25 +51,34 @@ export async function executeAgentTool(
   rawArgs: unknown,
 ): Promise<ToolExecutionOutput> {
   if (name === 'search_catalog' || name === 'search_knowledge') {
-    const query = name === 'search_knowledge'
-      ? toolSchemas.search_knowledge.parse(rawArgs).query
-      : toolSchemas.search_catalog.parse(rawArgs).query;
+    const query =
+      name === 'search_knowledge'
+        ? toolSchemas.search_knowledge.parse(rawArgs).query
+        : toolSchemas.search_catalog.parse(rawArgs).query;
     const topK = name === 'search_knowledge' ? toolSchemas.search_knowledge.parse(rawArgs).topK : 3;
     const hits = await searchTenantKnowledge(db, tenantId, query, topK);
     const filtered = name === 'search_catalog' ? hits.filter((h) => h.isPriceSource) : hits;
     const finalHits = filtered.length > 0 ? filtered : hits;
     if (finalHits[0]) {
       const first = finalHits[0];
-      const doc = await db.select().from(knowledgeDocs).where(eq(knowledgeDocs.id, first.docId)).get();
+      const doc = await db
+        .select()
+        .from(knowledgeDocs)
+        .where(eq(knowledgeDocs.id, first.docId))
+        .get();
       if (doc) {
-        await db.update(knowledgeDocs).set({ usageCount: doc.usageCount + 1 }).where(eq(knowledgeDocs.id, doc.id));
+        await db
+          .update(knowledgeDocs)
+          .set({ usageCount: doc.usageCount + 1 })
+          .where(eq(knowledgeDocs.id, doc.id));
       }
     }
     return {
       ok: true,
-      summary: finalHits.length > 0
-        ? `Encontrou ${finalHits.length} trecho(s), topo: ${finalHits[0]?.citation ?? ''}`
-        : 'Nenhum trecho encontrado na base.',
+      summary:
+        finalHits.length > 0
+          ? `Encontrou ${finalHits.length} trecho(s), topo: ${finalHits[0]?.citation ?? ''}`
+          : 'Nenhum trecho encontrado na base.',
       data: { hits: finalHits },
     };
   }

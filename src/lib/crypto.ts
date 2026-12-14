@@ -56,13 +56,9 @@ export async function verifyPassword(password: string, stored: string): Promise<
 }
 
 async function deriveKey(password: string, salt: string, iterations: number): Promise<string> {
-  const baseKey = await crypto.subtle.importKey(
-    'raw',
-    encoder.encode(password),
-    'PBKDF2',
-    false,
-    ['deriveBits'],
-  );
+  const baseKey = await crypto.subtle.importKey('raw', encoder.encode(password), 'PBKDF2', false, [
+    'deriveBits',
+  ]);
   const bits = await crypto.subtle.deriveBits(
     { name: 'PBKDF2', salt: encoder.encode(salt), iterations, hash: 'SHA-256' },
     baseKey,

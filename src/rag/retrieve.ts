@@ -14,11 +14,7 @@ export interface RetrievedChunk extends IndexedChunk {
   citation: string;
 }
 
-export function retrieveTopK(
-  query: string,
-  chunks: IndexedChunk[],
-  topK = 3,
-): RetrievedChunk[] {
+export function retrieveTopK(query: string, chunks: IndexedChunk[], topK = 3): RetrievedChunk[] {
   const queryTokens = tokenize(query);
   if (queryTokens.length === 0 || chunks.length === 0) return [];
 
@@ -71,6 +67,18 @@ function prefixMatchCount(freq: Map<string, number>, queryToken: string): number
 }
 
 function isPriceQuestion(tokens: string[]): boolean {
-  const priceTerms = ['preco', 'valor', 'quanto', 'custa', 'mensal', 'plano', 'aulas', 'price', 'cost', 'plan', 'cuanto'];
+  const priceTerms = [
+    'preco',
+    'valor',
+    'quanto',
+    'custa',
+    'mensal',
+    'plano',
+    'aulas',
+    'price',
+    'cost',
+    'plan',
+    'cuanto',
+  ];
   return tokens.some((t) => priceTerms.some((p) => t.startsWith(p)));
 }

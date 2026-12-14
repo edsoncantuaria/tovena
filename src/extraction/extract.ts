@@ -42,7 +42,8 @@ export function extractDocumentFromText(
     docType,
     payerOrClient,
     amountCents,
-    currency: lower.includes('usd') || lower.includes('$') && !lower.includes('r$') ? 'USD' : 'BRL',
+    currency:
+      lower.includes('usd') || (lower.includes('$') && !lower.includes('r$')) ? 'USD' : 'BRL',
     dateIso,
     referenceCode,
     paymentMethod,
@@ -58,18 +59,19 @@ export function extractDocumentFromText(
 }
 
 function detectDocType(lower: string): 'receipt' | 'quote' | 'order' {
-  if (lower.includes('orcamento') || lower.includes('orçamento') || lower.includes('quote')) return 'quote';
+  if (lower.includes('orcamento') || lower.includes('orçamento') || lower.includes('quote'))
+    return 'quote';
   if (lower.includes('pedido') || lower.includes('order')) return 'order';
   return 'receipt';
 }
 
 function extractAmountCents(text: string): number | null {
-  const match = /(?:R\$|BRL|USD|\$)\s*(\d{1,3}(?:[.,]\d{3})*(?:[.,]\d{2})|\d+(?:[.,]\d{2})?)/i.exec(text);
+  const match = /(?:R\$|BRL|USD|\$)\s*(\d{1,3}(?:[.,]\d{3})*(?:[.,]\d{2})|\d+(?:[.,]\d{2})?)/i.exec(
+    text,
+  );
   if (!match || !match[1]) return null;
   const raw = match[1];
-  const normalized = raw.includes(',')
-    ? raw.replace(/\./g, '').replace(',', '.')
-    : raw;
+  const normalized = raw.includes(',') ? raw.replace(/\./g, '').replace(',', '.') : raw;
   const num = Number(normalized);
   if (!Number.isFinite(num) || num < 0) return null;
   return Math.round(num * 100);
@@ -84,7 +86,9 @@ function extractDateIso(text: string): string | null {
 }
 
 function extractReference(text: string): string | null {
-  const match = /(?:id|ref|protocolo|comprovante|e2e|n[ºo°]?)\s*[:#-]?\s*([A-Z0-9-]{6,32})/i.exec(text);
+  const match = /(?:id|ref|protocolo|comprovante|e2e|n[ºo°]?)\s*[:#-]?\s*([A-Z0-9-]{6,32})/i.exec(
+    text,
+  );
   return match && match[1] ? match[1].trim() : null;
 }
 
@@ -95,9 +99,16 @@ function extractPayer(text: string): string | null {
 
 function detectPaymentMethod(lower: string): 'pix' | 'card' | 'boleto' | 'transfer' | 'unknown' {
   if (lower.includes('pix')) return 'pix';
-  if (lower.includes('cart') || lower.includes('card') || lower.includes('visa') || lower.includes('master')) return 'card';
+  if (
+    lower.includes('cart') ||
+    lower.includes('card') ||
+    lower.includes('visa') ||
+    lower.includes('master')
+  )
+    return 'card';
   if (lower.includes('boleto')) return 'boleto';
-  if (lower.includes('ted') || lower.includes('doc') || lower.includes('transfer')) return 'transfer';
+  if (lower.includes('ted') || lower.includes('doc') || lower.includes('transfer'))
+    return 'transfer';
   return 'unknown';
 }
 
