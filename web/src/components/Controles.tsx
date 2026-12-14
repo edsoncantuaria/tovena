@@ -1,4 +1,19 @@
 import { useEffect, useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
+import { MorphIcon } from 'morphicons/react';
+
+/** Seta de estado (fechado/aberto) com morph de mola; respeita reduced-motion do sistema. */
+export function SetaEstado({ aberto, className }: { aberto: boolean; className?: string }) {
+  return (
+    <MorphIcon
+      className={className}
+      icon={aberto ? 'M6 15l6-6 6 6' : 'M6 9l6 6 6-6'}
+      size={14}
+      strokeWidth={2}
+      reducedMotion="user"
+      aria-hidden="true"
+    />
+  );
+}
 
 export interface OpcaoSeletor {
   value: string;
@@ -105,7 +120,7 @@ export function Seletor(props: {
           )}
           {selected?.curto ?? selected?.label}
         </span>
-        <span className="seletor-seta" aria-hidden="true" />
+        <SetaEstado aberto={open} className="seletor-seta" />
       </button>
       {open && (
         <span className="seletor-lista" role="listbox" aria-label={props.label}>

@@ -600,13 +600,10 @@ textarea[aria-invalid='true'] {
 }
 .seletor-seta {
   position: absolute;
-  right: 14px;
+  right: 12px;
   top: 50%;
-  width: 8px;
-  height: 8px;
-  border-right: 2px solid currentColor;
-  border-bottom: 2px solid currentColor;
-  transform: translateY(-70%) rotate(45deg);
+  transform: translateY(-50%);
+  pointer-events: none;
 }
 .seletor-lista {
   position: absolute;
@@ -745,8 +742,6 @@ textarea[aria-invalid='true'] {
   text-align: left;
 }
 .pergunta-sinal {
-  font-size: 1rem;
-  line-height: 1;
   flex: none;
 }
 

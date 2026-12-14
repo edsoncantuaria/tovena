@@ -1,6 +1,7 @@
 import { useState, type MouseEvent, type ReactNode } from 'react';
 import { PLANS } from '../../../../src/billing/plans.js';
 import { ChannelIcon } from '../../components/Icons.js';
+import { MorphIcon } from 'morphicons/react';
 import type { LandingCopy } from '../../i18n/landing.js';
 import type { Locale } from '../../i18n/messages.js';
 
@@ -104,9 +105,14 @@ export function Faq({ copy }: { copy: LandingCopy }): ReactNode {
               onClick={() => setAberta(aberta === i ? -1 : i)}
             >
               <span>{item.q}</span>
-              <span className="pergunta-sinal" aria-hidden="true">
-                {aberta === i ? '−' : '+'}
-              </span>
+              <MorphIcon
+                className="pergunta-sinal"
+                icon={aberta === i ? 'M5 12h14' : 'M12 5v14M5 12h14'}
+                size={16}
+                strokeWidth={2}
+                reducedMotion="user"
+                aria-hidden="true"
+              />
             </button>
             {aberta === i && <p>{item.a}</p>}
           </div>
