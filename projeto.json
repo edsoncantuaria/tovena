@@ -1,7 +1,7 @@
 {
   "nome": "Tovena",
   "slug": "tovena",
-  "antes": "Kavren (reprovado pelo agy: homônimos de tecnologia/IA e kavren.com.br registrado)",
+  "antes": "Kavren (reprovado: homônimos de tecnologia/IA e kavren.com.br registrado)",
   "descricao": "Vendedor com IA multicanal para quem vive de hora marcada: site, WhatsApp, voz, Telegram e Instagram, resposta com fonte do catálogo, agendamento sem conflito, comprovante para conferência e passagem para humano.",
   "paleta": ["#241433 ameixa-campo", "#321C47 ameixa-2", "#6D28D9 violeta-acao", "#F1EDF5 campo-lilas", "#FFFFFF superficie", "#DDD3E8 traco", "#1E1426 tinta", "#5E5068 tinta-2", "#B7E04A lima-presenca (so ponto/canal ativo)", "#1F7A3D ok", "#8A5100 aguardando", "#B42318 falha"],
   "fontes": ["Bricolage Grotesque (titulos)", "Hanken Grotesk (interface, peso max 600)", "Spline Sans Mono (horario, valor, codigo)"],
