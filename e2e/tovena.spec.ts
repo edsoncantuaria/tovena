@@ -1,4 +1,4 @@
-import { createHmac } from 'node:crypto';
+import { createHmac, randomBytes } from 'node:crypto';
 import { expect, test } from '@playwright/test';
 
 const WIDTHS = [390, 768, 1366, 1440] as const;
@@ -462,6 +462,7 @@ test.describe('Tovena end-to-end flows and responsive layout', () => {
       ['/conversas', 'Conversations'],
       ['/agente', 'Agent'],
       ['/canais', 'Channels'],
+      ['/integracoes', 'Integrations'],
       ['/cobranca', 'Billing'],
     ] as const) {
       await page.getByRole('link', { name: heading }).first().click();
@@ -473,5 +474,115 @@ test.describe('Tovena end-to-end flows and responsive layout', () => {
       /Trocar de plano|Faturas|Forma de pagamento/,
     );
     await expect(page.locator('main')).toContainText('Change plan');
+  });
+
+  test('ecosystem integrations: configure sandbox secret, receive signed lead.ganho, inspect funnel, agenda and log', async ({
+    page,
+    request,
+  }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto('/entrar');
+    await page.fill('#auth-email', 'demo@tovena.test');
+    await page.fill('#auth-password', 'demo-tovena-2026');
+    await page.getByRole('button', { name: 'Entrar' }).click();
+    await expect(page).toHaveURL(/\/painel/);
+
+    // Abre Integrações pela navegação existente
+    await page.getByRole('link', { name: 'Integrações' }).first().click();
+    await expect(page).toHaveURL(/\/integracoes/);
+    await expect(page.getByRole('heading', { level: 1, name: 'Integrações' })).toBeVisible();
+
+    // Gera segredo de teste no próprio teste (nunca credencial real)
+    const rawKey = randomBytes(24);
+    const testSecret = `whsec_${rawKey.toString('base64')}`;
+    const tenantRef = 'emp_e2e_ostiva_01';
+
+    await page.fill('#eco-tenant-ref', tenantRef);
+    await page.fill('#eco-secret', testSecret);
+    await page.getByRole('button', { name: 'Salvar configuração' }).click();
+
+    await expect(page.getByText('Integração salva para sandbox.')).toBeVisible();
+    await expect(page.locator('.eco-config-linha')).toContainText(tenantRef);
+    await expect(page.locator('.eco-config-linha')).toContainText('Segredo configurado (oculto)');
+    await expect(page.locator('body')).not.toContainText(testSecret);
+
+    // Dispara lead.ganho assinado (Standard Webhooks) via request
+    const payload = {
+      id: 'evt_e2e_001',
+      type: 'lead.ganho',
+      version: 1,
+      occurred_at: new Date().toISOString(),
+      source: 'ostiva',
+      environment: 'sandbox',
+      tenant_ref: tenantRef,
+      correlation_id: 'corr_e2e_ostiva_001',
+      idempotency_key: 'idem_e2e_ostiva_001',
+      data: {
+        lead_ref: 'ost_e2e_77',
+        nome: 'Renata Campos Ostiva',
+        contato: '+55 11 97777-4455',
+        valor_estimado_centavos: 129000,
+        resumo: 'Negócio ganho vindo da campanha Ostiva',
+      },
+    };
+    const rawBody = JSON.stringify(payload);
+    const webhookId = 'wh_e2e_001';
+    const ts = String(Math.floor(Date.now() / 1000));
+    const sig = createHmac('sha256', rawKey)
+      .update(`${webhookId}.${ts}.${rawBody}`)
+      .digest('base64');
+
+    const ingest = await page.request.post('/api/ecossistema/eventos', {
+      headers: {
+        'content-type': 'application/json',
+        'webhook-id': webhookId,
+        'webhook-timestamp': ts,
+        'webhook-signature': `v1,${sig}`,
+      },
+      data: rawBody,
+    });
+    expect(ingest.status()).toBe(201);
+
+    // Evento aparece no log de Integrações
+    await page.reload();
+    await expect(page.locator('.eco-evento-linha').first()).toContainText('lead.ganho');
+    await expect(page.locator('.eco-evento-linha').first()).toContainText('corr_e2e_ostiva_001');
+
+    // Gera chave de módulo na UI, exibe uma vez no modal e consulta API de módulo sem sessão
+    await page.getByRole('button', { name: 'Gerar chave de módulo' }).click();
+    const onceKey = (await page.getByTestId('module-key-once').innerText()).trim();
+    expect(onceKey).toMatch(/^tov_mod_/);
+    await page.getByRole('button', { name: 'Chave guardada' }).click();
+    await expect(page.getByTestId('module-key-once')).toHaveCount(0);
+
+    const modRes = await request.get('/api/ecossistema/modulo/followups', {
+      headers: { authorization: `Bearer ${onceKey}` },
+    });
+    expect(modRes.status()).toBe(200);
+    const modJson = (await modRes.json()) as { followups: Array<{ correlation_id: string }> };
+    expect(modJson.followups.some((f) => f.correlation_id === 'corr_e2e_ostiva_001')).toBe(true);
+
+    // Mobile 390px sem rolagem horizontal em Integrações
+    await page.setViewportSize({ width: 390, height: 844 });
+    const overflow = await page.evaluate(
+      () => document.documentElement.scrollWidth > window.innerWidth + 1,
+    );
+    expect(overflow).toBe(false);
+    await page.setViewportSize({ width: 1440, height: 900 });
+
+    // Lead visível no Funil (etapa Cliente) com origem e correlação no detalhe
+    await page.getByRole('link', { name: 'Funil' }).first().click();
+    const card = page.locator('.coluna[data-stage="cliente"] .cartao-lead', {
+      hasText: 'Renata Campos Ostiva',
+    });
+    await expect(card).toBeVisible();
+    await card.locator('.cartao-abre').click();
+    await expect(page.getByRole('dialog')).toContainText('Ostiva');
+    await expect(page.getByRole('dialog')).toContainText('corr_e2e_ostiva_001');
+    await page.getByRole('dialog').getByRole('button', { name: 'Fechar detalhes' }).click();
+
+    // Follow-up visível na Agenda
+    await page.getByRole('link', { name: 'Agenda' }).first().click();
+    await expect(page.locator('.agenda-linha', { hasText: 'Renata Campos Ostiva' })).toBeVisible();
   });
 });

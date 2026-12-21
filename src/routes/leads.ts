@@ -31,7 +31,10 @@ leadsRoutes.get('/', async (c) => {
     return (
       row.name.toLowerCase().includes(q) ||
       row.channel.toLowerCase().includes(q) ||
-      row.summary.toLowerCase().includes(q)
+      row.summary.toLowerCase().includes(q) ||
+      row.origin.toLowerCase().includes(q) ||
+      row.externalRef.toLowerCase().includes(q) ||
+      row.correlationId.toLowerCase().includes(q)
     );
   });
 

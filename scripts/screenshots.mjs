@@ -1,8 +1,9 @@
 import { execFileSync, spawn } from 'node:child_process';
+import { createHmac, randomBytes } from 'node:crypto';
 import { copyFileSync, mkdirSync, rmSync } from 'node:fs';
 import { chromium } from '@playwright/test';
 
-const PORT = 18792;
+const PORT = Number(process.env.SHOTS_PORT ?? 18794);
 const BASE = `http://127.0.0.1:${PORT}`;
 const PERSIST_DIR = '.wrangler/shots';
 
@@ -38,6 +39,7 @@ async function waitForHealth(timeoutMs = 60_000) {
 }
 
 rmSync(PERSIST_DIR, { recursive: true, force: true });
+mkdirSync(PERSIST_DIR, { recursive: true });
 execFileSync('npx', ['wrangler', 'd1', 'migrations', 'apply', 'tovena-db', '--local', '--persist-to', PERSIST_DIR], {
   stdio: ['ignore', 'inherit', 'inherit'],
   env: { ...process.env, CI: '1' },
@@ -59,6 +61,8 @@ const server = spawn(
     PERSIST_DIR,
     '--var',
     `APP_URL:${BASE}`,
+    '--var',
+    'SESSION_SECRET:screenshots-local-session-secret',
   ],
   // grupo próprio: encerrar só o npx deixaria wrangler/workerd ocupando a porta
   { stdio: 'ignore', detached: true },
@@ -113,6 +117,72 @@ try {
       }
       await context.close();
     }
+
+    // Configura sandbox e dispara um lead.ganho assinado para capturar Integrações (configurada + log)
+    {
+      const setupCtx = await browser.newContext();
+      const loginSetup = await setupCtx.request.post(`${BASE}/api/auth/login`, {
+        data: { email: 'demo@tovena.test', password: 'demo-tovena-2026' },
+      });
+      if (!loginSetup.ok()) throw new Error(`Demo login failed (${loginSetup.status()})`);
+      const rawKey = randomBytes(24);
+      const demoSecret = `whsec_${rawKey.toString('base64')}`;
+      const tenantRef = 'emp_vento_ostiva_sandbox';
+      const saveCfg = await setupCtx.request.put(`${BASE}/api/ecossistema/config`, {
+        data: {
+          environment: 'sandbox',
+          source_app: 'ostiva',
+          tenant_ref: tenantRef,
+          secret: demoSecret,
+        },
+      });
+      if (!saveCfg.ok()) throw new Error(`Ecosystem config setup failed (${saveCfg.status()})`);
+      const rawBody = JSON.stringify({
+        id: 'evt_shot_001',
+        type: 'lead.ganho',
+        version: 1,
+        occurred_at: new Date().toISOString(),
+        source: 'ostiva',
+        environment: 'sandbox',
+        tenant_ref: tenantRef,
+        correlation_id: 'corr_ostiva_vento_001',
+        idempotency_key: 'idem_shot_001',
+        data: {
+          lead_ref: 'ost_vento_42',
+          nome: 'Camila Rocha',
+          contato: '+55 11 98111-2233',
+          valor_estimado_centavos: 185000,
+          resumo: 'Negócio ganho vindo do Ostiva para acompanhamento inicial.',
+        },
+      });
+      const whId = 'wh_shot_001';
+      const ts = String(Math.floor(Date.now() / 1000));
+      const sig = createHmac('sha256', rawKey).update(`${whId}.${ts}.${rawBody}`).digest('base64');
+      const ingest = await setupCtx.request.post(`${BASE}/api/ecossistema/eventos`, {
+        headers: {
+          'content-type': 'application/json',
+          'webhook-id': whId,
+          'webhook-timestamp': ts,
+          'webhook-signature': `v1,${sig}`,
+        },
+        data: rawBody,
+      });
+      if (!ingest.ok()) throw new Error(`Ecosystem event setup failed (${ingest.status()})`);
+      const moduleKey = await setupCtx.request.post(`${BASE}/api/ecossistema/modulo/chaves`, {
+        data: { environment: 'sandbox', scopes: ['followups:read', 'followups:write'] },
+      });
+      if (!moduleKey.ok()) throw new Error(`Module key setup failed (${moduleKey.status()})`);
+      const intPage = await setupCtx.newPage();
+      for (const vp of WIDTHS) {
+        await intPage.setViewportSize(vp);
+        await intPage.goto(`${BASE}/integracoes`, { waitUntil: 'domcontentloaded' });
+        await intPage.waitForSelector('.eco-evento-linha', { timeout: 15_000 });
+        await intPage.waitForTimeout(300);
+        await intPage.screenshot({ path: `capturas/integracoes-${vp.width}.png`, fullPage: true });
+      }
+      await setupCtx.close();
+    }
+
     // capturas curadas que o README exibe
     mkdirSync('docs/screenshots', { recursive: true });
     const curated = {
@@ -121,6 +191,8 @@ try {
       'conversas-1440': 'conversas',
       'agenda-1440': 'agenda',
       'conversa-aberta-390': 'conversas-mobile',
+      'integracoes-1440': 'integracoes',
+      'integracoes-390': 'integracoes-mobile',
     };
     for (const [from, to] of Object.entries(curated)) {
       copyFileSync(`capturas/${from}.png`, `docs/screenshots/${to}.png`);
@@ -129,5 +201,9 @@ try {
     await browser.close();
   }
 } finally {
-  process.kill(-server.pid, 'SIGTERM');
+  try {
+    process.kill(-server.pid, 'SIGTERM');
+  } catch {
+    // já encerrado
+  }
 }

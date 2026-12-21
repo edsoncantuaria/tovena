@@ -56,6 +56,9 @@ export const leads = sqliteTable('leads', {
   summary: text('summary').notNull().default(''),
   photoUrl: text('photo_url').notNull().default(''),
   lostReason: text('lost_reason').notNull().default(''),
+  origin: text('origin').notNull().default(''),
+  externalRef: text('external_ref').notNull().default(''),
+  correlationId: text('correlation_id').notNull().default(''),
   needsHuman: integer('needs_human').notNull().default(0),
   assignedHuman: integer('assigned_human').notNull().default(0),
   lastMessageAt: text('last_message_at').notNull(),
@@ -174,5 +177,53 @@ export const mcpTokens = sqliteTable('mcp_tokens', {
   tokenHash: text('token_hash').notNull().unique(),
   allowedToolsJson: text('allowed_tools_json').notNull(),
   createdAt: text('created_at').notNull(),
+  revokedAt: text('revoked_at'),
+});
+
+export const ecosystemConfigs = sqliteTable('ecosystem_configs', {
+  id: text('id').primaryKey(),
+  tenantId: text('tenant_id').notNull(),
+  environment: text('environment').notNull(),
+  sourceApp: text('source_app').notNull().default('ostiva'),
+  tenantRef: text('tenant_ref').notNull(),
+  secretEncrypted: text('secret_encrypted').notNull(),
+  createdAt: text('created_at').notNull(),
+  updatedAt: text('updated_at').notNull(),
+  revokedAt: text('revoked_at'),
+});
+
+export const ecosystemEvents = sqliteTable('ecosystem_events', {
+  id: text('id').primaryKey(),
+  tenantId: text('tenant_id').notNull(),
+  configId: text('config_id').notNull(),
+  environment: text('environment').notNull(),
+  source: text('source').notNull(),
+  type: text('type').notNull(),
+  eventId: text('event_id').notNull(),
+  correlationId: text('correlation_id').notNull(),
+  causationId: text('causation_id'),
+  idempotencyKey: text('idempotency_key').notNull(),
+  webhookId: text('webhook_id').notNull(),
+  status: text('status').notNull(),
+  leadId: text('lead_id'),
+  appointmentId: text('appointment_id'),
+  callbackUrl: text('callback_url'),
+  callbackStatus: text('callback_status').notNull().default('none'),
+  callbackAttempts: integer('callback_attempts').notNull().default(0),
+  callbackLastError: text('callback_last_error'),
+  summaryMin: text('summary_min').notNull().default(''),
+  createdAt: text('created_at').notNull(),
+  updatedAt: text('updated_at').notNull(),
+});
+
+export const ecosystemModuleKeys = sqliteTable('ecosystem_module_keys', {
+  id: text('id').primaryKey(),
+  tenantId: text('tenant_id').notNull(),
+  environment: text('environment').notNull(),
+  keyHash: text('key_hash').notNull().unique(),
+  keyPrefix: text('key_prefix').notNull(),
+  scopesJson: text('scopes_json').notNull().default('[]'),
+  createdAt: text('created_at').notNull(),
+  lastUsedAt: text('last_used_at'),
   revokedAt: text('revoked_at'),
 });

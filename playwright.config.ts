@@ -4,6 +4,7 @@ const PORT = 18791;
 const PROVIDER_PORT = 18792;
 const VARS = [
   `APP_URL:http://127.0.0.1:${PORT}`,
+  'SESSION_SECRET:e2e-session-secret-tovena',
   'WAHA_WEBHOOK_SECRET:e2e-waha-secret',
   'META_APP_SECRET:e2e-meta-secret',
   'TELEGRAM_WEBHOOK_SECRET:e2e-tg-secret',

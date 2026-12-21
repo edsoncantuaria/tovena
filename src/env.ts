@@ -3,6 +3,7 @@ export interface Env {
   ASSETS?: Fetcher;
   APP_URL?: string;
   SESSION_SECRET?: string;
+  ECOSYSTEM_CONFIG_KEY?: string;
   OPENROUTER_API_KEY?: string;
   OPENROUTER_MODEL?: string;
   OPENROUTER_FALLBACK_MODEL?: string;

@@ -30,6 +30,7 @@ export async function createTestEnv(): Promise<TestEnv> {
     env: {
       DB: d1,
       APP_URL: 'http://127.0.0.1:8791',
+      SESSION_SECRET: 'test-session-secret-for-ecosystem',
       STRIPE_WEBHOOK_SECRET: 'whsec_test',
       MERCADOPAGO_WEBHOOK_SECRET: 'mp_secret_test',
       WAHA_WEBHOOK_SECRET: 'waha_secret_test',

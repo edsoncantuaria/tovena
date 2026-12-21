@@ -2,7 +2,9 @@ import { INTL_LOCALE, t, type Locale } from '../i18n/messages.js';
 
 export function channelLabel(kind: string, locale: Locale = 'pt-BR'): string {
   const keys = ['whatsapp', 'widget', 'instagram', 'telegram', 'voz'];
-  return keys.includes(kind) ? t(locale, `channel.${kind}` as 'channel.widget') : kind;
+  if (keys.includes(kind)) return t(locale, `channel.${kind}` as 'channel.widget');
+  if (kind === 'ostiva') return 'Ostiva';
+  return kind;
 }
 
 export function formatBrl(cents: number): string {

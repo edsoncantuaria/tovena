@@ -6,6 +6,7 @@ import { conversations } from './app/conversations.js';
 import { agenda } from './app/agenda.js';
 import { agent } from './app/agent.js';
 import { channels } from './app/channels.js';
+import { integrations } from './app/integrations.js';
 import { billing } from './app/billing.js';
 import { auth } from './app/auth.js';
 
@@ -20,6 +21,7 @@ const merge = (loc: Locale) => ({
   ...agenda[loc],
   ...agent[loc],
   ...channels[loc],
+  ...integrations[loc],
   ...billing[loc],
   ...auth[loc],
 });

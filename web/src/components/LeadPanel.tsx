@@ -110,6 +110,24 @@ export function LeadPanel({ lead, onChange, notify, onOpenThread, onClose }: Pro
           <dt>{t('lead.stage')}</dt>
           <dd>{t(`stage.${lead.stage}`)}</dd>
         </div>
+        {lead.origin && (
+          <div>
+            <dt>{t('lead.origin')}</dt>
+            <dd>{channelLabel(lead.origin, locale)}</dd>
+          </div>
+        )}
+        {lead.externalRef && (
+          <div>
+            <dt>{t('lead.externalRef')}</dt>
+            <dd className="mono">{lead.externalRef}</dd>
+          </div>
+        )}
+        {lead.correlationId && (
+          <div>
+            <dt>{t('lead.correlationId')}</dt>
+            <dd className="mono">{lead.correlationId}</dd>
+          </div>
+        )}
         {lead.stage === 'perdida' && lead.lostReason && (
           <div>
             <dt>{t('lead.lostReason')}</dt>

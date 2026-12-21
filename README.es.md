@@ -38,6 +38,7 @@ Abra `http://127.0.0.1:8791`. `seed:demo` (fixture en `tests/support/`, fuera de
 - **Agenda** — agendar, reagendar, cancelar (con confirmación) y concluir atenciones; los conflictos se rechazan; cancelar el último horario futuro devuelve el lead a *Em conversa*.
 - **Agente** — base de conocimiento con fuente de precio, tono, horario, confianza mínima, tokens MCP (crear/revocar).
 - **Canales** — enciende y apaga cada canal, código del widget.
+- **Integraciones** — configuración por entorno (`sandbox`/`production`) de `tenant_ref` y secreto cifrado del ecosistema, endpoints públicos y registro de eventos recibidos con reenvío de callback.
 - **Cobro** — planes, Pix, tarjeta 2–12× (anual), mitad ahora / mitad después, cancelar un cobro abierto sin borrar pagos, comprobante emitido por el servidor, CSV de facturas.
 - **Cuenta** — copia JSON completa del negocio.
 
@@ -56,8 +57,54 @@ Abra `http://127.0.0.1:8791`. `seed:demo` (fixture en `tests/support/`, fuera de
 | Informe del embudo con datos reales | `buildFunnelReport` | [tests/exports-and-billing-state.test.ts](tests/exports-and-billing-state.test.ts) |
 | Citas RAG, extracción de documentos, cuentas de cobro | `chunkDocument`, `extractDocumentFromText`, `calculateCheckoutAmounts` | [tests/rag-and-extraction.test.ts](tests/rag-and-extraction.test.ts), [tests/billing-and-channels.test.ts](tests/billing-and-channels.test.ts) |
 | Token MCP y lista de herramientas permitidas | Hash del Bearer + `ALLOWED_MCP_TOOLS` | [tests/api-integration.test.ts](tests/api-integration.test.ts) |
+| Ecosistema v1 (`lead.ganho` → `followup.criado`, Standard Webhooks, idempotencia, callback con retry/SSRF, aislamiento) | `src/ecosystem/*`, `src/routes/ecosystem.ts` | [tests/ecosystem.test.ts](tests/ecosystem.test.ts) |
 | Recorridos de UI, diseño responsivo (390/768/1366/1440), movimiento reducido, interfaz en inglés | Playwright | [e2e/tovena.spec.ts](e2e/tovena.spec.ts) |
 | Casos de evaluación de agente/RAG/rechazo/i18n | Runner Python sin conexión | [python/tests/test_evals.py](python/tests/test_evals.py) |
+
+## Integraciones y contrato del ecosistema (v1)
+Tovena actúa como destino del flujo piloto `lead.ganho → followup.criado` en el ecosistema, con aislamiento estricto por empresa (`tenant_id`) y entorno (`sandbox` y `production`).
+
+- **Descubrimiento público:** `GET /.well-known/ecossistema.json` expone `contract_version: 1`, entornos (`sandbox`, `production`), consumo (`["lead.ganho"]`), emisión (`["followup.criado"]`), endpoints y esquema de firma (`standard-webhooks`), sin secretos.
+- **Ingesta de eventos:** `POST /api/ecossistema/eventos` recibe el sobre JSON v1 (`id`, `type`, `version: 1`, `occurred_at`, `source`, `environment`, `tenant_ref`, `correlation_id`, `causation_id`, `idempotency_key`, `data`, `links.status_callback`).
+- **Firma Standard Webhooks:** cabeceras `webhook-id`, `webhook-timestamp` (segundos, tolerancia de ±5 minutos) y `webhook-signature` (`v1,<base64>` HMAC-SHA256 sobre `${webhook-id}.${webhook-timestamp}.${cuerpo_bruto}`). Admite secretos `whsec_<base64>` y UTF-8 crudo, múltiples firmas separadas por espacio y comparación en tiempo constante. Origen, entorno, `tenant_ref` o firma inválidos devuelven `401` genérico sin efectos secundarios.
+- **Idempotencia:** repeticiones con la misma `idempotency_key` o el mismo `webhook-id` en el mismo tenant/entorno devuelven `200` con los mismos `lead_id` y `appointment_id`, sin duplicar leads, citas ni callbacks ya enviados. Eventos fuera del piloto devuelven `202` (`ignorado`) sin efecto.
+- **Callback de estado:** tras procesar `lead.ganho`, envía un `POST` firmado a `links.status_callback` con `type: "followup.criado"` (`causation_id` igual al `id` recibido e `idempotency_key: "tovena:followup:<id>"`), hasta 3 intentos con espera corta, protección SSRF (en `production` exige HTTPS público; en `sandbox` permite `http://localhost` y `http://127.0.0.1`) y reenvío manual en `POST /api/ecossistema/eventos/:id/reenviar-callback`. El fallo del callback no revierte el lead ni la cita y queda visible en el registro de **Integraciones**.
+- **Secretos y minimización de datos:** los secretos se cifran en reposo (AES-GCM) con `ECOSYSTEM_CONFIG_KEY` (32 bytes en base64) o, en su ausencia, derivando de `SESSION_SECRET`; sin ninguna de las dos, guardar un secreto devuelve `503`. El secreto nunca vuelve a mostrarse en la API, la UI ni los registros. El registro guarda solo el mínimo operativo, sin payloads personales completos.
+
+### API de módulo (shell Ostiva)
+El shell Ostiva consulta y actualiza seguimientos de Tovena sin inicio de sesión separado, autenticado mediante `Authorization: Bearer <clave_de_modulo>` acotada por empresa y entorno (`sandbox` o `production`). Las claves (`tov_mod_...`) se generan en **Integraciones** o vía `POST /api/ecossistema/modulo/chaves`, se muestran una sola vez y se guardan solo como hash SHA-256.
+
+- **Descubrimiento:** `GET /.well-known/ecossistema.json` incluye el bloque `module` con `endpoints`, `scopes` (`["followups:read", "followups:write"]`) y `auth: "bearer-api-key"`.
+- **Gestión (sesión autenticada):** `POST /api/ecossistema/modulo/chaves`, `GET /api/ecossistema/modulo/chaves` (solo prefijo enmascarado y metadatos) y `DELETE /api/ecossistema/modulo/chaves/:id`.
+- **Consumo (Bearer API key, sin sesión):**
+  - `GET /api/ecossistema/modulo/followups` (alcance `followups:read`, filtro opcional `?status=confirmed|done|cancelled`) — devuelve solo seguimientos creados por el ecosistema de ese tenant y entorno.
+  - `GET /api/ecossistema/modulo/followups/:id` (alcance `followups:read`).
+  - `POST /api/ecossistema/modulo/followups/:id/concluir` (alcance `followups:write`) — marca el seguimiento como `done` en la Agenda.
+  - `POST /api/ecossistema/modulo/followups/:id/remarcar` (alcance `followups:write`, cuerpo `{"starts_at":"2026-12-28T14:00:00"}`) — conserva la duración, valida fecha futura y conflictos de agenda.
+- **Errores:** clave inválida o revocada → `401`; alcance faltante → `403`; seguimiento de otro tenant/entorno → `404`; conflicto o ya cerrado → `409`.
+
+```bash
+curl -H "Authorization: Bearer tov_mod_<EJEMPLO>" \
+  https://<APP_URL>/api/ecossistema/modulo/followups?status=confirmed
+```
+
+```json
+{
+  "environment": "sandbox",
+  "followups": [
+    {
+      "id": "apt_ejemplo",
+      "lead": { "id": "led_ejemplo", "nome": "Marina Duarte", "contato": "+55 11 98888-1122" },
+      "title": "Follow-up ostiva: Marina Duarte",
+      "starts_at": "2026-12-28T14:00:00",
+      "ends_at": "2026-12-28T14:30:00",
+      "status": "confirmed",
+      "correlation_id": "corr_piloto_001",
+      "origem": "ostiva"
+    }
+  ]
+}
+```
 
 ## Cómo probar
 Los comandos que ejecuta el CI (`.github/workflows/ci.yml`), sin claves externas ni red:

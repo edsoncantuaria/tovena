@@ -17,6 +17,9 @@ export interface LeadItem {
   lastMessageAt: string;
   photoUrl?: string;
   lostReason?: string;
+  origin?: string;
+  externalRef?: string;
+  correlationId?: string;
 }
 
 export const fetchLead = (id: string) =>

@@ -9,9 +9,18 @@ import { ConversationsPage } from './pages/ConversationsPage.js';
 import { AgendaPage } from './pages/AgendaPage.js';
 import { AgentPage } from './pages/AgentPage.js';
 import { ChannelsPage } from './pages/ChannelsPage.js';
+import { IntegrationsPage } from './pages/IntegrationsPage.js';
 import { BillingPage } from './pages/BillingPage.js';
 
-const PROTECTED_ROUTES = ['/painel', '/conversas', '/agenda', '/agente', '/canais', '/cobranca'];
+const PROTECTED_ROUTES = [
+  '/painel',
+  '/conversas',
+  '/agenda',
+  '/agente',
+  '/canais',
+  '/integracoes',
+  '/cobranca',
+];
 const LOCALE_KEY = 'tovena.locale';
 
 function initialLocale(): Locale {
@@ -102,6 +111,7 @@ export function App(): ReactNode {
           {route === '/agenda' && <AgendaPage navigate={navigate} />}
           {route === '/agente' && <AgentPage />}
           {route === '/canais' && <ChannelsPage navigate={navigate} />}
+          {route === '/integracoes' && <IntegrationsPage navigate={navigate} />}
           {route === '/cobranca' && <BillingPage />}
         </AppShell>
       );

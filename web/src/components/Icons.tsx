@@ -8,6 +8,7 @@ import {
   MessageCircle,
   MessagesSquare,
   Mic,
+  Package,
   Search,
   Send,
   Settings2,
@@ -44,6 +45,7 @@ const CHANNEL_ICON: Record<string, LucideIcon> = {
   telegram: Send,
   voz: Mic,
   widget: Globe,
+  ostiva: Package,
 };
 
 export function ChannelIcon({ kind, size = 16 }: { kind: string; size?: number }): ReactNode {
@@ -71,6 +73,7 @@ const NAV_ICON: Record<string, LucideIcon> = {
   '/agenda': CalendarDays,
   '/agente': Radio,
   '/canais': Globe,
+  '/integracoes': Package,
   '/cobranca': Wallet,
   more: Settings2,
 };

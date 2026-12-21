@@ -6,7 +6,7 @@ compatibility_flags = ["nodejs_compat"]
 [assets]
 directory = "./public"
 binding = "ASSETS"
-run_worker_first = ["/api/*", "/mcp", "/widget/*", "/health"]
+run_worker_first = ["/api/*", "/.well-known/*", "/mcp", "/widget/*", "/health"]
 not_found_handling = "single-page-application"
 
 [[d1_databases]]

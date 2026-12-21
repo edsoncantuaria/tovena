@@ -10,6 +10,8 @@ import { billingRoutes } from './routes/billing.js';
 import { appointmentRoutes } from './routes/appointments.js';
 import { exportRoutes } from './routes/exports.js';
 import { reportRoutes } from './routes/reports.js';
+import { ecosystemRoutes } from './routes/ecosystem.js';
+import { ECOSYSTEM_DISCOVERY } from './ecosystem/service.js';
 import { handleMcpRpc, type JsonRpcRequest } from './mcp/server.js';
 import type { AppVariables } from './auth/middleware.js';
 
@@ -23,6 +25,7 @@ app.use('*', async (c, next) => {
 });
 
 app.get('/health', (c) => c.json({ status: 'ok', service: 'tovena' }));
+app.get('/.well-known/ecossistema.json', (c) => c.json(ECOSYSTEM_DISCOVERY));
 
 app.route('/api/auth', authRoutes);
 app.route('/api/leads', leadsRoutes);
@@ -33,6 +36,7 @@ app.route('/api/billing', billingRoutes);
 app.route('/api/appointments', appointmentRoutes);
 app.route('/api/export', exportRoutes);
 app.route('/api/reports', reportRoutes);
+app.route('/api/ecossistema', ecosystemRoutes);
 
 app.post('/mcp', async (c) => {
   const auth = c.req.header('authorization') ?? '';

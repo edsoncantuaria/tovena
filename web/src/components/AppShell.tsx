@@ -37,6 +37,7 @@ const OPERATION: Item[] = [
 const SETUP: Item[] = [
   { path: '/agente', key: 'nav.agent' },
   { path: '/canais', key: 'nav.channels' },
+  { path: '/integracoes', key: 'nav.integrations' },
   { path: '/cobranca', key: 'nav.billing' },
 ];
 const BOTTOM: Item[] = [...OPERATION, SETUP[0] as Item];

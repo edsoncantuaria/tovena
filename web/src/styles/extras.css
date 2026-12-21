@@ -503,3 +503,187 @@
 .passo-texto small {
   color: var(--texto-2);
 }
+
+/* Integrações do ecossistema */
+.integracoes-pagina {
+  display: grid;
+  gap: var(--e4);
+  min-width: 0;
+}
+.aviso-chave-eco {
+  padding: var(--e3);
+}
+.integracoes-grade {
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+  gap: var(--e4);
+  align-items: start;
+}
+.eco-coluna-dir {
+  display: grid;
+  gap: var(--e4);
+  min-width: 0;
+}
+.eco-bloco {
+  padding: var(--e4);
+  display: grid;
+  gap: var(--e3);
+  min-width: 0;
+}
+.eco-bloco h2 {
+  font-size: var(--h3);
+  font-weight: 600;
+}
+.eco-vazio {
+  margin: 0;
+  padding: var(--e4) var(--e3);
+}
+.eco-form {
+  display: grid;
+  gap: var(--e3);
+}
+.eco-form-linha {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--e3);
+}
+.eco-form .seletor,
+.eco-form .seletor-botao {
+  width: 100%;
+}
+.segredo-input-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+.segredo-input-wrap input {
+  width: 100%;
+  padding-right: 44px;
+}
+.segredo-olho {
+  position: absolute;
+  right: 4px;
+  min-height: 32px;
+  padding: 4px 8px;
+}
+.eco-form-acoes {
+  display: flex;
+  justify-content: flex-start;
+}
+.eco-endpoint-lista {
+  display: grid;
+  gap: var(--e3);
+}
+.eco-endpoint-item {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+}
+.eco-snippet {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--e2);
+  flex-wrap: wrap;
+  min-width: 0;
+}
+.eco-snippet code {
+  min-width: 0;
+  flex: 1 1 200px;
+  overflow-wrap: anywhere;
+  font-size: var(--micro);
+}
+.eco-configs-lista,
+.eco-eventos-lista {
+  display: grid;
+  gap: var(--e2);
+}
+.eco-config-linha,
+.eco-evento-linha {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--e3);
+  flex-wrap: wrap;
+  min-width: 0;
+}
+.eco-config-meta,
+.eco-evento-info {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+}
+.eco-config-cab,
+.eco-evento-topo,
+.eco-evento-detalhes {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--e2);
+  min-width: 0;
+}
+.eco-evento-detalhes .mono,
+.eco-config-meta .mono {
+  overflow-wrap: anywhere;
+}
+.eco-evento-callback {
+  display: grid;
+  justify-items: end;
+  gap: 6px;
+  min-width: 0;
+}
+
+@media (max-width: 960px) {
+  .integracoes-grade {
+    grid-template-columns: 1fr;
+  }
+}
+@media (max-width: 600px) {
+  .eco-form-linha {
+    grid-template-columns: 1fr;
+  }
+  .eco-bloco {
+    padding: var(--e3);
+  }
+  .eco-evento-callback {
+    justify-items: start;
+    width: 100%;
+  }
+}
+
+.eco-escopos {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--e2);
+}
+.eco-escopo-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 36px;
+  padding: 6px 12px;
+  border: 1px solid var(--traco-forte);
+  border-radius: var(--r-controle);
+  background: var(--superficie);
+  color: var(--texto-2);
+  font: 500 var(--pequeno) var(--f-ui);
+  cursor: pointer;
+}
+.eco-escopo-btn[aria-pressed='true'] {
+  border-color: var(--acao);
+  background: var(--recua);
+  color: var(--tinta);
+}
+.eco-chave-unica {
+  display: grid;
+  gap: var(--e3);
+}
+.eco-chave-unica code {
+  display: block;
+  padding: 10px 12px;
+  border: 1px solid var(--traco);
+  border-radius: var(--r-controle);
+  background: var(--recua);
+  overflow-wrap: anywhere;
+  font-size: var(--pequeno);
+}
