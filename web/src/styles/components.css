@@ -322,6 +322,83 @@ textarea:focus {
   box-shadow: 0 0 0 3px rgba(31, 122, 77, 0.15);
   outline: none;
 }
+input:hover:not(:disabled, :focus),
+textarea:hover:not(:disabled, :focus) {
+  border-color: var(--traco-forte);
+}
+input:disabled,
+textarea:disabled {
+  background: var(--recua);
+  color: var(--texto-2);
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+input::placeholder,
+textarea::placeholder {
+  color: var(--texto-2);
+}
+input[type='search']::-webkit-search-cancel-button,
+input[type='search']::-webkit-search-decoration,
+input[type='number']::-webkit-inner-spin-button,
+input[type='number']::-webkit-outer-spin-button {
+  appearance: none;
+  display: none;
+}
+input[type='number'] {
+  appearance: textfield;
+}
+/* checkbox e radio desenhados na identidade (sem controle do sistema) */
+input[type='checkbox'],
+input[type='radio'] {
+  display: inline-grid;
+  flex: none;
+  place-content: center;
+  width: 18px;
+  height: 18px;
+  margin: 0;
+  border: 1px solid var(--traco-forte);
+  border-radius: 4px;
+  background: var(--superficie);
+  appearance: none;
+  cursor: pointer;
+  transition:
+    background-color var(--dur-fast) var(--ease-out),
+    border-color var(--dur-fast) var(--ease-out);
+}
+input[type='radio'],
+input[type='radio']:focus-visible {
+  border-radius: 50%;
+}
+input[type='checkbox']:hover:not(:disabled),
+input[type='radio']:hover:not(:disabled) {
+  border-color: var(--acento);
+}
+input[type='checkbox']:checked {
+  border-color: var(--acento);
+  background: var(--acento)
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23fff' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3.5 8.5l3 3 6-7'/%3E%3C/svg%3E")
+    center / 12px no-repeat;
+}
+input[type='radio']:checked {
+  border-color: var(--acento);
+  background: radial-gradient(circle, var(--acento) 0 4px, var(--superficie) 5px);
+}
+input[type='checkbox']:disabled,
+input[type='radio']:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+input[type='checkbox'][aria-invalid='true'],
+input[type='radio'][aria-invalid='true'] {
+  border-color: var(--falha);
+}
+button:disabled {
+  cursor: not-allowed;
+}
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--traco-forte) transparent;
+}
 input[aria-invalid='true'],
 textarea[aria-invalid='true'] {
   border-color: var(--tinta);

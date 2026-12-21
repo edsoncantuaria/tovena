@@ -89,23 +89,60 @@
 .app .palavra[aria-current='page']::after {
   transform: scale(1);
 }
+/* Busca nasce colapsada: o slot ocupa só o botão-lupa; o campo se revela sobre o
+   vão livre à esquerda (ancorado à direita), sem mexer na largura do fluxo. */
 .busca-global {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  width: 210px;
-  min-height: 36px;
-  padding: 0 10px;
+  position: relative;
+  flex: none;
+  width: 36px;
+  height: 36px;
+}
+.busca-abre {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
   border: 1px solid var(--ameixa-linha);
   border-radius: var(--r-botao);
   background: rgba(244, 238, 250, 0.07);
   color: var(--sobre-ameixa-2);
+  cursor: pointer;
 }
-.busca-global:focus-within {
-  border-color: var(--sobre-ameixa-2);
+.busca-abre:hover {
+  color: var(--sobre-ameixa);
   background: rgba(244, 238, 250, 0.12);
 }
-.busca-global input {
+.busca-global[data-aberta='sim'] .busca-abre {
+  visibility: hidden;
+}
+.busca-campo {
+  position: absolute;
+  top: 0;
+  right: 0;
+  z-index: 2;
+  display: none;
+  align-items: center;
+  gap: 8px;
+  box-sizing: border-box;
+  width: 260px;
+  height: 36px;
+  padding: 0 10px;
+  border: 1px solid var(--sobre-ameixa-2);
+  border-radius: var(--r-botao);
+  background: linear-gradient(rgba(244, 238, 250, 0.12), rgba(244, 238, 250, 0.12)), var(--ameixa);
+  color: var(--sobre-ameixa-2);
+}
+.busca-global[data-aberta='sim'] .busca-campo {
+  display: flex;
+  animation: busca-revela 200ms var(--ease-out);
+}
+.busca-global[data-aberta='sim'] .busca-campo > svg {
+  animation: busca-assenta 200ms var(--ease-out);
+}
+.busca-campo:focus-within {
+  box-shadow: 0 0 0 2px rgba(244, 238, 250, 0.45);
+}
+.busca-campo input {
   flex: 1;
   min-width: 0;
   border: 0;
@@ -114,8 +151,24 @@
   font: 400 var(--pequeno) var(--f-ui);
   outline: none;
 }
-.busca-global input::placeholder {
+.busca-campo input::placeholder {
   color: var(--sobre-ameixa-2);
+}
+.busca-campo input::-webkit-search-cancel-button,
+.busca-campo input::-webkit-search-decoration {
+  appearance: none;
+  display: none;
+}
+@keyframes busca-revela {
+  from {
+    opacity: 0;
+    transform: translateX(8px);
+  }
+}
+@keyframes busca-assenta {
+  from {
+    transform: translateX(6px) scale(1.15);
+  }
 }
 .btn-cta {
   min-height: 36px;

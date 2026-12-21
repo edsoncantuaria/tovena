@@ -132,13 +132,6 @@
 .opcao:has(input:checked) {
   box-shadow: 0 0 0 2px var(--acento);
 }
-.opcao input {
-  flex: none;
-  width: 18px;
-  height: 18px;
-  margin: 0;
-  accent-color: var(--tinta);
-}
 .opcao-texto {
   display: grid;
   flex: 1;

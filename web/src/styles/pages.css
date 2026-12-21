@@ -55,6 +55,13 @@
   align-items: center;
   gap: 8px;
 }
+.ponto-pendente {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--falha);
+  flex: none;
+}
 .filtro-humano.ativo {
   background: var(--recua);
   border-color: var(--traco-forte);

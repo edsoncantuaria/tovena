@@ -1,4 +1,13 @@
-import { useState, type FormEvent, type MouseEvent, type ReactNode } from 'react';
+import {
+  useEffect,
+  useRef,
+  useState,
+  type FocusEvent,
+  type FormEvent,
+  type KeyboardEvent,
+  type MouseEvent,
+  type ReactNode,
+} from 'react';
 import { Plus, Search } from 'lucide-react';
 import { AccountMenu } from './AccountMenu.js';
 import { BrandLogo, NavIcon } from './Icons.js';
@@ -46,6 +55,18 @@ export function AppShell({
   const [cta, setCta] = useState<ShellCta | null>(null);
   const [query, setQuery] = useState('');
   const [moreOpen, setMoreOpen] = useState(false);
+  const [searchOpen, setSearchOpen] = useState(false);
+  const searchInput = useRef<HTMLInputElement>(null);
+  const searchButton = useRef<HTMLButtonElement>(null);
+  const restoreSearchFocus = useRef(false);
+  useEffect(() => {
+    if (searchOpen) {
+      searchInput.current?.focus();
+    } else if (restoreSearchFocus.current) {
+      restoreSearchFocus.current = false;
+      searchButton.current?.focus();
+    }
+  }, [searchOpen]);
   const go = (path: string) => (e: MouseEvent) => {
     e.preventDefault();
     setMoreOpen(false);
@@ -56,6 +77,18 @@ export function AppShell({
     e.preventDefault();
     const term = query.trim();
     navigate(term ? `/conversas?q=${encodeURIComponent(term)}` : '/conversas');
+    setSearchOpen(false);
+  }
+
+  function searchKey(e: KeyboardEvent): void {
+    if (e.key !== 'Escape' || !searchOpen) return;
+    e.preventDefault();
+    restoreSearchFocus.current = true;
+    setSearchOpen(false);
+  }
+
+  function searchBlur(e: FocusEvent<HTMLFormElement>): void {
+    if (!e.currentTarget.contains(e.relatedTarget)) setSearchOpen(false);
   }
 
   const link = (item: Item, className: string, icon = false) => (
@@ -88,15 +121,36 @@ export function AppShell({
                 {SETUP.map((item) => link(item, 'palavra'))}
               </span>
             </nav>
-            <form className="busca-global" role="search" onSubmit={search}>
-              <Search size={15} aria-hidden="true" />
-              <input
-                type="search"
-                value={query}
-                onChange={(e) => setQuery(e.target.value)}
-                placeholder={t('search.global')}
+            <form
+              className="busca-global"
+              role="search"
+              data-aberta={searchOpen ? 'sim' : 'nao'}
+              onSubmit={search}
+              onKeyDown={searchKey}
+              onBlur={searchBlur}
+            >
+              <button
+                ref={searchButton}
+                type="button"
+                className="busca-abre"
                 aria-label={t('search.global')}
-              />
+                aria-expanded={searchOpen}
+                aria-controls="busca-global-campo"
+                onClick={() => setSearchOpen(true)}
+              >
+                <Search size={16} aria-hidden="true" />
+              </button>
+              <div className="busca-campo" id="busca-global-campo">
+                <Search size={15} aria-hidden="true" />
+                <input
+                  ref={searchInput}
+                  type="search"
+                  value={query}
+                  onChange={(e) => setQuery(e.target.value)}
+                  placeholder={t('search.global')}
+                  aria-label={t('search.global')}
+                />
+              </div>
             </form>
             {cta && (
               <button type="button" className="btn btn-cta cta-barra" onClick={cta.onClick}>

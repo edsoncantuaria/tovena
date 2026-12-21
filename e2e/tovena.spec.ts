@@ -65,6 +65,20 @@ test.describe('Tovena end-to-end flows and responsive layout', () => {
 
     // Human attention quick filter
     const humanFilter = page.locator('.filtro-humano');
+    // Pendência = ponto de status sem número
+    await expect(humanFilter.locator('.ponto-pendente')).toHaveCount(1);
+    await expect(humanFilter).toHaveText(/^Precisa de humano\s*Há leads aguardando$/);
+
+    // Busca global nasce colapsada; abre por clique, Esc recolhe e devolve o foco ao botão
+    const searchToggle = page.getByRole('button', { name: 'Buscar conversa' });
+    await expect(searchToggle).toHaveAttribute('aria-expanded', 'false');
+    await expect(page.locator('.busca-campo')).toBeHidden();
+    await searchToggle.click();
+    await expect(page.getByRole('searchbox', { name: 'Buscar conversa' })).toBeFocused();
+    await page.keyboard.press('Escape');
+    await expect(page.locator('.busca-campo')).toBeHidden();
+    await expect(searchToggle).toBeFocused();
+
     await humanFilter.click();
     await expect(page.locator('.cartao-lead').first()).not.toContainText('Passou para o time');
     await page.locator('.cartao-lead .cartao-abre').first().click();
@@ -103,6 +117,10 @@ test.describe('Tovena end-to-end flows and responsive layout', () => {
     await page.getByRole('button', { name: /Anual/i }).click();
     await expect(page.getByText('Cartão parcelado — 2 a 12× sem juros')).toBeVisible();
     await page.getByText('Cartão parcelado — 2 a 12× sem juros').click();
+    // Radio desenhado na identidade: sem aparência nativa e com marcação própria
+    const parcelado = page.getByRole('radio', { name: /Cartão parcelado/ });
+    await expect(parcelado).toBeChecked();
+    expect(await parcelado.evaluate((el) => getComputedStyle(el).appearance)).toBe('none');
     await expect(page.getByRole('button', { name: 'Confirmar plano' })).toBeEnabled();
     await page.getByRole('button', { name: 'Confirmar plano' }).click();
     await page.getByRole('button', { name: 'Confirmar', exact: true }).click();
@@ -220,10 +238,15 @@ test.describe('Tovena end-to-end flows and responsive layout', () => {
     await page.getByRole('button', { name: 'Entrar' }).click();
     await expect(page).toHaveURL(/\/painel/);
 
-    // Single stage selector (StageScroller with count + R$), no duplicate progress bar, no R$ in column headers
+    // Single stage selector (StageScroller with name + R$ sum, no lead count), no duplicate progress bar, no R$ in column headers
     await expect(page.locator('.funil-progresso')).toHaveCount(0);
     await expect(page.locator('.etapas-faixa')).toBeVisible();
-    await expect(page.locator('.etapas-cel button').first()).toContainText(/R\$/);
+    const stageTabs = page.locator('.etapas-cel button');
+    await expect(stageTabs.first()).toContainText(/R\$/);
+    for (const text of await stageTabs.allTextContents()) {
+      // name, then the R$ sum in parentheses; no digit (lead count) before the R$ value
+      expect(text).toMatch(/^\D+\(R\$/);
+    }
     await expect(page.locator('.coluna-cab .valor-coluna')).toHaveCount(0);
 
     // Card 2nd line displays channel + estimated value; custom "…" menu works and closes on Escape

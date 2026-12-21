@@ -59,10 +59,11 @@ export function LeadList({ leads, selectedId, initialQuery, onSelect }: LeadList
         onClick={() => setOnlyHuman((v) => !v)}
       >
         <span>{t('funnel.needsHuman')}</span>
-        {humanCount > 0 ? (
-          <Selo tom="falha">{humanCount}</Selo>
-        ) : (
-          <span className="chip">{humanCount}</span>
+        {humanCount > 0 && (
+          <>
+            <span className="ponto-pendente" aria-hidden="true" />
+            <span className="invisivel">{t('funnel.humanPending')}</span>
+          </>
         )}
       </button>
       {(channel || query) && (

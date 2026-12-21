@@ -7,7 +7,6 @@ import { LostReasonModal } from '../components/LostReasonModal.js';
 import { Modal } from '../components/Modal.js';
 import { PrimeirosPassos } from '../components/PrimeirosPassos.js';
 import { ReportModal } from '../components/ReportModal.js';
-import { Selo } from '../components/Selo.js';
 import { useShellCta } from '../components/ShellCta.js';
 import { StageScroller } from '../components/StageScroller.js';
 import { AppointmentModal } from '../components/AppointmentModal.js';
@@ -238,10 +237,11 @@ export function FunnelPage({ navigate }: { navigate: (path: string) => void }): 
           onClick={() => setOnlyHuman((v) => !v)}
         >
           <span>{t('funnel.needsHuman')}</span>
-          {humanCount > 0 ? (
-            <Selo tom="aguardando">{humanCount}</Selo>
-          ) : (
-            <span className="chip">{humanCount}</span>
+          {humanCount > 0 && (
+            <>
+              <span className="ponto-pendente" aria-hidden="true" />
+              <span className="invisivel">{t('funnel.humanPending')}</span>
+            </>
           )}
         </button>
         <span className="funil-contagem tab">
@@ -278,7 +278,7 @@ export function FunnelPage({ navigate }: { navigate: (path: string) => void }): 
               aria-pressed={mobileStage === st}
               onClick={() => setMobileStage(st)}
             >
-              {t(`stage.${st}`)} · {items.length} ({formatBrl(sum)})
+              {t(`stage.${st}`)} ({formatBrl(sum)})
             </button>
           );
         })}
@@ -390,7 +390,7 @@ export function FunnelPage({ navigate }: { navigate: (path: string) => void }): 
                         </span>
                       </div>
                       <div className="cartao-meta">
-                        <span className="canal" title={channelLabel(lead.channel, locale)}>
+                        <span className="canal">
                           <ChannelIcon kind={lead.channel} />
                           <span>{channelLabel(lead.channel, locale)}</span>
                         </span>
