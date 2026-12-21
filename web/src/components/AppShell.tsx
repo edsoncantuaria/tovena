@@ -116,10 +116,14 @@ export function AppShell({
             </a>
             <nav className="palavras" aria-label={t('nav.sections')}>
               <span className="grupo" role="group" aria-label={t('nav.groupOps')}>
-                {OPERATION.map((item) => link(item, 'palavra'))}
+                <span className="grupo-rotulo">{t('nav.groupOps')}</span>
+                <span className="grupo-links">
+                  {OPERATION.map((item) => link(item, 'palavra', true))}
+                </span>
               </span>
               <span className="grupo" role="group" aria-label={t('nav.groupSetup')}>
-                {SETUP.map((item) => link(item, 'palavra'))}
+                <span className="grupo-rotulo">{t('nav.groupSetup')}</span>
+                <span className="grupo-links">{SETUP.map((item) => link(item, 'palavra'))}</span>
               </span>
             </nav>
             <form
