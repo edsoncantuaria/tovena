@@ -1,16 +1,25 @@
 # Changelog
 
-All notable changes to Kavren are documented in this file.
+All notable changes to Tovena are documented in this file.
 
 ## [Unreleased]
 ### Changed
-- Product renamed from Pronto to Kavren: interface, landing, metadata, e-mails, receipts, MCP token prefix (`kavren_mcp_`; issued tokens keep working) and widget global (`window.KavrenWidget`). Database, Worker and session cookie names are unchanged.
-- New visual identity: deep green field with a fine grid, flat aligned surfaces, yellow reserved for the primary action; status is always shown with icon and label.
-- Landing rewritten for clinics, studios, workshops and schools, fully translated to EN, pt-BR and ES.
+- Product renamed from Kavren to Tovena (name rejected: technology/AI homonyms and a registered `.com.br`). Interface, landing, metadata, e-mails, receipts (`TV-` prefix), MCP token prefix (`tovena_mcp_`), widget global (`window.TovenaWidget`), session cookie (`tovena_session`), Worker and D1 names (`tovena`, `tovena-db`) and the Python evals package (`tovena_evals`).
+- New identity: plum ink field, violet action, lilac-grey body, a single lime presence dot; Bricolage Grotesque + Hanken Grotesk + Spline Sans Mono; `lucide-react` icons (morphicons removed).
+- App shell is now a top "service desk" bar with grouped destinations, global conversation search, contextual primary action, flag language switch and account menu; phone gets a bottom bar plus "More".
+- Landing rewritten: split headline around a five-channel fan, typed proof conversation with cited source, funnel in five numbered columns.
+- Whole interface (not only the landing) is available in pt-BR, EN and ES.
+### Added
+- Agenda: list, book, reschedule, cancel and complete appointments (UI + API) with conflict detection shared with the agent tool.
+- Lost leads require a reason and can be resumed; lead context panel in Funnel and Conversations.
+- Funnel report (period, stages, channels, appointments, received amount) and exports: leads, conversations and invoices as CSV, full account backup as JSON.
+- Invoices: cancel an open charge without erasing payments; receipt served by the API.
+- Guided first steps in the empty funnel (knowledge base, channel, first conversation).
+- Journey integration test (catalog → conversation → funnel → agenda → export, with tenant isolation) and two new E2E flows.
 ### Fixed
-- The landing demo no longer fabricates a reply when the API fails; it says it is unavailable.
-- The sample conversation in the landing demo is labelled as an example.
-- The phone funnel shows that more stage tabs can be scrolled into view.
+- The demo seed refuses to run in production; the session cookie is `Secure` over https.
+- MCP `get_agenda` no longer lists cancelled appointments.
+- The landing demo never fabricates a reply when the API fails and labels the example conversation; the phone funnel shows that more stage tabs can be scrolled.
 
 ## [1.0.0] - 2026-12-11
 ### Added

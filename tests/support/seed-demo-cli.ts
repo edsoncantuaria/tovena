@@ -1,10 +1,12 @@
 import { getPlatformProxy } from 'wrangler';
 import { createDb } from '../../src/db/client.js';
-import { seedDemo } from './seed-demo.js';
+import { assertDemoSeedAllowed, seedDemo } from './seed-demo.js';
+
+assertDemoSeedAllowed();
 
 const proxy = await getPlatformProxy<{ DB: D1Database }>({
   configPath: 'wrangler.toml',
-  persist: process.env.KAVREN_PERSIST_TO ? { path: process.env.KAVREN_PERSIST_TO } : true,
+  persist: process.env.TOVENA_PERSIST_TO ? { path: process.env.TOVENA_PERSIST_TO } : true,
 });
 
 try {

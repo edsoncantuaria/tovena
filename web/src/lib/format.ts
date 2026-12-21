@@ -1,13 +1,8 @@
-const CHANNEL_LABEL: Record<string, string> = {
-  whatsapp: 'WhatsApp',
-  widget: 'Site',
-  instagram: 'Instagram',
-  telegram: 'Telegram',
-  voz: 'Voz',
-};
+import { INTL_LOCALE, t, type Locale } from '../i18n/messages.js';
 
-export function channelLabel(kind: string): string {
-  return CHANNEL_LABEL[kind] ?? kind;
+export function channelLabel(kind: string, locale: Locale = 'pt-BR'): string {
+  const keys = ['whatsapp', 'widget', 'instagram', 'telegram', 'voz'];
+  return keys.includes(kind) ? t(locale, `channel.${kind}` as 'channel.widget') : kind;
 }
 
 export function formatBrl(cents: number): string {
@@ -15,18 +10,31 @@ export function formatBrl(cents: number): string {
   return `R$ ${whole.replace(/\B(?=(\d{3})+(?!\d))/g, '.')},${fraction}`;
 }
 
-export function formatDate(iso: string): string {
-  return new Date(iso).toLocaleDateString('pt-BR');
+export function formatDate(iso: string, locale: Locale = 'pt-BR'): string {
+  return new Date(iso).toLocaleDateString(INTL_LOCALE[locale]);
 }
 
-export function formatTime(iso: string): string {
-  return new Date(iso).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+export function formatTime(iso: string, locale: Locale = 'pt-BR'): string {
+  return new Date(iso).toLocaleTimeString(INTL_LOCALE[locale], {
+    hour: '2-digit',
+    minute: '2-digit',
+  });
 }
 
-export function formatElapsed(iso: string, now = Date.now()): string {
+/** Horário de agenda (data local sem fuso): "sex., 21 dez. · 09:00". */
+export function formatSlot(local: string, locale: Locale = 'pt-BR'): string {
+  const day = new Date(`${local.slice(0, 10)}T12:00:00`).toLocaleDateString(INTL_LOCALE[locale], {
+    weekday: 'short',
+    day: '2-digit',
+    month: 'short',
+  });
+  return `${day} · ${local.slice(11, 16)}`;
+}
+
+export function formatElapsed(iso: string, locale: Locale = 'pt-BR', now = Date.now()): string {
   const minutes = Math.max(0, Math.floor((now - new Date(iso).getTime()) / 60_000));
-  if (minutes < 1) return 'agora';
-  if (minutes < 60) return `${minutes} min`;
-  if (minutes < 24 * 60) return `${Math.floor(minutes / 60)} h`;
-  return formatDate(iso).slice(0, 5);
+  if (minutes < 1) return t(locale, 'common.now');
+  if (minutes < 60) return t(locale, 'time.min', { n: minutes });
+  if (minutes < 24 * 60) return t(locale, 'time.hour', { n: Math.floor(minutes / 60) });
+  return formatDate(iso, locale).slice(0, 5);
 }

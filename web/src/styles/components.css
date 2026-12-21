@@ -7,9 +7,7 @@
   padding: 6px 14px;
   border-radius: var(--r-botao);
   border: 1px solid transparent;
-  font:
-    500 0.8125rem / 1 'Onest',
-    sans-serif;
+  font: 500 0.8125rem / 1 var(--f-ui);
   color: var(--texto);
   background: transparent;
   cursor: pointer;
@@ -36,7 +34,7 @@
   color: #ffffff;
 }
 .btn-primario:hover:not(:disabled) {
-  background: #000000;
+  background: var(--acao-hover);
 }
 /* desabilitado: só contorno, sem amarelo lavado */
 .btn-primario:disabled {
@@ -46,7 +44,7 @@
   opacity: 0.7;
 }
 .btn-contorno {
-  border-color: #c9d1d9;
+  border-color: var(--traco-forte);
   background: var(--superficie);
 }
 .btn-contorno:hover:not(:disabled) {
@@ -61,7 +59,7 @@
 }
 .btn-perigo {
   background: var(--superficie);
-  border-color: #c9d1d9;
+  border-color: var(--traco-forte);
   color: var(--falha);
 }
 .btn-perigo:hover:not(:disabled) {
@@ -90,7 +88,7 @@
   box-shadow: var(--sombra);
 }
 .painel-interativo:hover {
-  border-color: #c9d1d9;
+  border-color: var(--traco-forte);
 }
 
 /* Canal sem quadrado redundante: apenas o ícone recebe a cor da plataforma */
@@ -239,84 +237,6 @@
   background: var(--superficie);
   border-bottom: 1px solid var(--traco);
 }
-/* App: sidebar branca; a landing mantem a barra superior */
-.app {
-  display: grid;
-  grid-template-columns: 216px minmax(0, 1fr);
-  min-height: 100dvh;
-}
-.app > main {
-  min-width: 0;
-}
-.app .barra {
-  border-bottom: 0;
-  border-right: 1px solid var(--traco);
-  height: 100dvh;
-}
-.app .barra-dentro {
-  height: 100%;
-  max-width: none;
-  margin: 0;
-  padding: 16px 12px;
-  flex-direction: column;
-  align-items: stretch;
-  justify-content: flex-start;
-  gap: 20px;
-}
-.app .barra .palavras {
-  margin: 0;
-  flex-direction: column;
-  align-items: stretch;
-  gap: 2px;
-}
-.app .palavra {
-  border-radius: var(--r-botao);
-  padding: 0 10px;
-}
-.app .palavra::after {
-  left: 0;
-  right: auto;
-  top: 8px;
-  bottom: 8px;
-  width: 2px;
-  height: auto;
-  transform: scaleY(0);
-  transform-origin: center top;
-}
-.app .palavra:hover::after {
-  transform: scaleY(0.6);
-}
-.app .palavra[aria-current='page']::after,
-.app .palavra.ativa::after {
-  transform: scaleY(1);
-}
-.app .palavra[aria-current='page'],
-.app .palavra.ativa {
-  background: var(--recua);
-}
-.app .conta {
-  margin-top: auto;
-}
-@media (max-width: 960px) {
-  .app {
-    display: block;
-  }
-  .app .barra {
-    height: auto;
-    border-right: 0;
-    border-bottom: 1px solid var(--traco);
-  }
-  .app .barra-dentro {
-    flex-direction: row;
-    align-items: center;
-    justify-content: space-between;
-    padding: 0 var(--e3);
-    height: 54px;
-  }
-  .app .conta {
-    margin-top: 0;
-  }
-}
 .barra-dentro {
   max-width: 1360px;
   margin: 0 auto;
@@ -388,7 +308,7 @@ textarea {
   background: var(--superficie);
   color: var(--tinta);
   font:
-    400 0.8125rem 'Onest',
+    400 0.8125rem var(--f-ui),
     sans-serif;
 }
 textarea {
@@ -585,7 +505,7 @@ textarea[aria-invalid='true'] {
   background: var(--superficie);
   color: var(--tinta);
   font:
-    400 0.8125rem 'Onest',
+    400 0.8125rem var(--f-ui),
     sans-serif;
   text-align: left;
   cursor: pointer;
@@ -633,7 +553,7 @@ textarea[aria-invalid='true'] {
   background: transparent;
   color: inherit;
   font:
-    400 0.8125rem 'Onest',
+    400 0.8125rem var(--f-ui),
     sans-serif;
   text-align: left;
   cursor: pointer;
@@ -737,7 +657,7 @@ textarea[aria-invalid='true'] {
   color: inherit;
   cursor: pointer;
   font:
-    500 0.875rem 'Onest',
+    500 0.875rem var(--f-ui),
     sans-serif;
   text-align: left;
 }
@@ -748,36 +668,4 @@ textarea[aria-invalid='true'] {
 .cartao-lead .nome.nome-com-foto {
   display: flex;
   -webkit-line-clamp: unset;
-}
-
-/* Selo da identidade no app: sidebar/topbar verde-profundo com grade fina de 32px,
-   âmbar contido no item ativo — o mesmo campo da landing, sem quebrar a densidade. */
-.app .barra {
-  background:
-    linear-gradient(rgba(247, 245, 236, 0.05) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(247, 245, 236, 0.05) 1px, transparent 1px), #254a40;
-  background-size: 32px 32px;
-  border-color: #2f5d50;
-  color: #f7f5ec;
-}
-.app .marca {
-  color: #f7f5ec;
-}
-.app .palavra {
-  color: rgba(247, 245, 236, 0.72);
-}
-.app .palavra:hover {
-  color: #f7f5ec;
-}
-.app .palavra::after {
-  background: #f2c230;
-}
-.app .palavra[aria-current='page'],
-.app .palavra.ativa {
-  color: #f7f5ec;
-  background: rgba(247, 245, 236, 0.1);
-}
-.app .conta,
-.app .conta button {
-  color: #f7f5ec;
 }

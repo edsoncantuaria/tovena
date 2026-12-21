@@ -1,28 +1,27 @@
 import { useEffect, useState, type ReactNode } from 'react';
-import { t, type Locale } from '../i18n/messages.js';
+import { X } from 'lucide-react';
+import { LeadPanel } from '../components/LeadPanel.js';
+import { useToast } from '../components/useToast.js';
+import { useLocale, useT } from '../i18n/messages.js';
 import { LeadList } from './conversations/LeadList.js';
 import { ThreadView } from './conversations/ThreadView.js';
 import { TrajectoryPanel } from './conversations/TrajectoryPanel.js';
 import { useConversations } from './conversations/useConversations.js';
 
-function leadInUrl(): boolean {
-  return new URLSearchParams(window.location.search).has('lead');
-}
+const params = () => new URLSearchParams(window.location.search);
 
-export function ConversationsPage({
-  locale,
-  navigate,
-}: {
-  locale: Locale;
-  navigate: (path: string) => void;
-}): ReactNode {
-  const conv = useConversations();
-  const [trajectoryOpen, setTrajectoryOpen] = useState(false);
+type Tab = 'lead' | 'trajetoria';
+
+export function ConversationsPage({ navigate }: { navigate: (path: string) => void }): ReactNode {
+  const t = useT();
+  const conv = useConversations(useLocale());
+  const { notify, toast } = useToast();
+  const [panel, setPanel] = useState<Tab | null>(null);
   // No celular, lista e fio são vistas separadas; o "voltar" do navegador retorna à lista.
-  const [inThread, setInThread] = useState(leadInUrl);
+  const [inThread, setInThread] = useState(() => params().has('lead'));
 
   useEffect(() => {
-    const onPop = () => setInThread(leadInUrl());
+    const onPop = () => setInThread(params().has('lead'));
     window.addEventListener('popstate', onPop);
     return () => window.removeEventListener('popstate', onPop);
   }, []);
@@ -40,12 +39,16 @@ export function ConversationsPage({
     setInThread(false);
   }
 
+  function togglePanel(tab: Tab): void {
+    setPanel((current) => (current === tab ? null : tab));
+  }
+
   const lead = conv.leads?.find((l) => l.id === conv.selectedId);
 
   return (
     <div className="conversas" data-vista={inThread ? 'fio' : 'lista'}>
       <div className="cabeca-pagina">
-        <h1>{t(locale, 'conv.title')}</h1>
+        <h1>{t('conv.title')}</h1>
       </div>
       {conv.error && (
         <p className="erro-campo" role="alert">
@@ -53,11 +56,11 @@ export function ConversationsPage({
         </p>
       )}
 
-      <div className={`conversa-grid ${trajectoryOpen ? '' : 'trajetoria-fechada'}`}>
+      <div className={`conversa-grid ${panel ? '' : 'trajetoria-fechada'}`}>
         <LeadList
           leads={conv.leads}
           selectedId={conv.selectedId}
-          locale={locale}
+          initialQuery={params().get('q') ?? ''}
           onSelect={openThread}
         />
         {lead ? (
@@ -65,10 +68,9 @@ export function ConversationsPage({
             key={lead.id}
             lead={lead}
             thread={conv.thread}
-            locale={locale}
-            trajectoryOpen={trajectoryOpen}
+            panelOpen={panel !== null}
             onBack={backToList}
-            onToggleTrajectory={() => setTrajectoryOpen((v) => !v)}
+            onOpenPanel={togglePanel}
             onToggleTakeover={() => conv.toggleTakeover(lead)}
             onReply={(content) => conv.sendReply(lead.id, content)}
             onExtract={(rawText) => conv.extract(lead.id, rawText)}
@@ -78,9 +80,7 @@ export function ConversationsPage({
           <section className="fio fio-vazio">
             <div className="conv-vazio-box">
               <p className="conv-vazio">
-                {conv.leads?.length === 0
-                  ? t(locale, 'conv.emptyNoLeads')
-                  : t(locale, 'conv.emptySelect')}
+                {conv.leads?.length === 0 ? t('conv.emptyNoLeads') : t('conv.emptySelect')}
               </p>
               {conv.leads?.length === 0 ? (
                 <button
@@ -88,7 +88,7 @@ export function ConversationsPage({
                   className="btn btn-primario"
                   onClick={() => navigate('/canais')}
                 >
-                  {t(locale, 'conv.connectChannel')}
+                  {t('conv.connectChannel')}
                 </button>
               ) : (
                 <button
@@ -96,20 +96,45 @@ export function ConversationsPage({
                   className="btn btn-primario"
                   onClick={() => navigate('/painel')}
                 >
-                  {t(locale, 'conv.openFunnel')}
+                  {t('conv.openFunnel')}
                 </button>
               )}
             </div>
           </section>
         )}
-        {trajectoryOpen && (
-          <TrajectoryPanel
-            messages={conv.thread?.messages ?? []}
-            locale={locale}
-            onClose={() => setTrajectoryOpen(false)}
-          />
+        {panel && lead && (
+          <aside className="trajetoria contexto">
+            <div className="contexto-abas" role="tablist" aria-label={t('conv.panelTabs')}>
+              {(['lead', 'trajetoria'] as const).map((tab) => (
+                <button
+                  key={tab}
+                  type="button"
+                  role="tab"
+                  aria-selected={panel === tab}
+                  onClick={() => setPanel(tab)}
+                >
+                  {tab === 'lead' ? t('conv.tabLead') : t('conv.tabTrajectory')}
+                </button>
+              ))}
+              <button
+                type="button"
+                className="btn btn-fantasma trajetoria-fecha"
+                aria-label={t('common.close')}
+                onClick={() => setPanel(null)}
+              >
+                <X size={16} aria-hidden="true" />
+                <span className="invisivel">{t('common.close')}</span>
+              </button>
+            </div>
+            {panel === 'lead' ? (
+              <LeadPanel lead={lead} onChange={conv.replaceLead} notify={notify} />
+            ) : (
+              <TrajectoryPanel messages={conv.thread?.messages ?? []} />
+            )}
+          </aside>
         )}
       </div>
+      {toast}
     </div>
   );
 }

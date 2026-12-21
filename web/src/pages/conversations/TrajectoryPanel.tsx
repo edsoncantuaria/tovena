@@ -1,60 +1,58 @@
 import type { ReactNode } from 'react';
 import { PopoverInfo } from '../../components/PopoverInfo.js';
-import { t, type Locale } from '../../i18n/messages.js';
+import { useT, type MsgKey } from '../../i18n/messages.js';
 import type { MessageItem, Trajectory } from './types.js';
-
-const TOOL_LABEL: Record<string, string> = {
-  search_catalog: 'Consultou o catálogo',
-  draft_reply: 'Escreveu a resposta',
-  book_appointment: 'Marcou na agenda',
-  transfer_to_human: 'Passou para o time',
-};
 
 function latestTrajectory(messages: MessageItem[]): Trajectory | null {
   const last = [...messages].reverse().find((m) => m.trajectoryJson);
   return last?.trajectoryJson ? (JSON.parse(last.trajectoryJson) as Trajectory) : null;
 }
 
-export function TrajectoryPanel({
-  messages,
-  locale,
-  onClose,
-}: {
-  messages: MessageItem[];
-  locale: Locale;
-  onClose: () => void;
-}): ReactNode {
+const KNOWN_TOOLS = [
+  'search_catalog',
+  'search_knowledge',
+  'check_availability',
+  'draft_reply',
+  'book_appointment',
+  'transfer_to_human',
+  'create_or_update_lead',
+];
+
+export function TrajectoryPanel({ messages }: { messages: MessageItem[] }): ReactNode {
+  const t = useT();
   const trajectory = latestTrajectory(messages);
   return (
-    <aside className="trajetoria">
+    <div className="trajetoria-corpo">
       <div className="trajetoria-cab">
-        <h2>{t(locale, 'conv.trajectory')}</h2>
+        <h2>{t('conv.trajectory')}</h2>
         <PopoverInfo
-          label="Sobre a trajetória"
-          title="Trajetória do agente"
-          body="Mostra as ferramentas chamadas, a fonte consultada e a confiança da última resposta."
+          label={t('conv.trajectoryAbout')}
+          title={t('conv.trajectoryAboutTitle')}
+          body={t('conv.trajectoryAboutBody')}
         />
-        <button type="button" className="btn btn-fantasma trajetoria-fecha" onClick={onClose}>
-          Fechar
-        </button>
       </div>
       {trajectory ? (
         <>
           <p>
-            Confiança <strong>{Math.round((trajectory.confidence ?? 0) * 100)}%</strong>
+            {t('conv.confidenceLabel')}{' '}
+            <strong>{Math.round((trajectory.confidence ?? 0) * 100)}%</strong>
           </p>
           <ol className="passos">
             {(trajectory.steps ?? []).map((step, index) => (
               <li key={index}>
-                <strong>{TOOL_LABEL[step.tool] ?? step.tool}</strong>
+                <strong>
+                  {KNOWN_TOOLS.includes(step.tool)
+                    ? t(`conv.tool.${step.tool}` as MsgKey)
+                    : step.tool}
+                </strong>
                 {step.resultSummary}
               </li>
             ))}
           </ol>
         </>
       ) : (
-        <p>Nenhuma execução registrada neste fio ainda.</p>
+        <p>{t('conv.noTrajectory')}</p>
       )}
-    </aside>
+    </div>
   );
 }

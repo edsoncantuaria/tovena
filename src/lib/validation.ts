@@ -50,6 +50,7 @@ export const createLeadSchema = z.object({
 
 export const updateLeadSchema = z.object({
   stage: z.enum(LEAD_STAGES).optional(),
+  lostReason: z.string().trim().max(200).optional(),
   needsHuman: z.boolean().optional(),
   assignedHuman: z.boolean().optional(),
   summary: z.string().trim().max(400).optional(),
@@ -91,4 +92,20 @@ export const checkoutSchema = z.object({
   paymentMethod: z.enum(['pix', 'card_installments', 'partial_50']),
   installments: z.number().int().min(1).max(12).default(1),
   provider: z.enum(['stripe', 'mercadopago']).default('mercadopago'),
+});
+
+const LOCAL_DATETIME = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(:\d{2})?$/;
+const localDateTime = z.string().regex(LOCAL_DATETIME, 'Data e hora inválidas.');
+
+export const createAppointmentSchema = z.object({
+  leadId: z.string().min(1, 'Escolha o lead.'),
+  title: z.string().trim().min(2, 'Informe o título.').max(120),
+  startsAt: localDateTime,
+  endsAt: localDateTime,
+});
+
+export const rescheduleAppointmentSchema = z.object({
+  startsAt: localDateTime,
+  endsAt: localDateTime.optional(),
+  title: z.string().trim().min(2).max(120).optional(),
 });

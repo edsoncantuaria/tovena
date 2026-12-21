@@ -7,7 +7,14 @@ import { requireAuth, type AppVariables } from '../auth/middleware.js';
 import { checkoutSchema } from '../lib/validation.js';
 import { getPlanById, PLANS } from '../billing/plans.js';
 import { ProviderNotConfiguredError, ProviderRequestError } from '../billing/providers.js';
-import { createPlanCheckout, listTenantInvoices, startInvoicePayment } from '../billing/service.js';
+import {
+  cancelOpenInvoice,
+  createPlanCheckout,
+  getInvoiceReceipt,
+  InvoiceStateError,
+  listTenantInvoices,
+  startInvoicePayment,
+} from '../billing/service.js';
 
 export const billingRoutes = new Hono<{ Bindings: Env; Variables: AppVariables }>();
 
@@ -85,6 +92,34 @@ billingRoutes.post('/invoices/:id/pay', async (c) => {
     return c.json({ invoice, checkoutUrl: invoice.checkoutUrl });
   } catch (err) {
     return paymentError(c, err);
+  }
+});
+
+billingRoutes.post('/invoices/:id/cancel', async (c) => {
+  const db = createDb(c.env.DB);
+  try {
+    const invoice = await cancelOpenInvoice(db, c.get('session').tenantId, c.req.param('id'));
+    if (!invoice) return c.json({ error: 'Fatura não encontrada.' }, 404);
+    return c.json({ invoice });
+  } catch (err) {
+    if (err instanceof InvoiceStateError) {
+      return c.json({ error: 'Fatura já quitada: não há cobrança aberta para cancelar.' }, 409);
+    }
+    throw err;
+  }
+});
+
+billingRoutes.get('/invoices/:id/receipt', async (c) => {
+  const db = createDb(c.env.DB);
+  try {
+    const receipt = await getInvoiceReceipt(db, c.get('session').tenantId, c.req.param('id'));
+    if (!receipt) return c.json({ error: 'Fatura não encontrada.' }, 404);
+    return c.json({ receipt });
+  } catch (err) {
+    if (err instanceof InvoiceStateError) {
+      return c.json({ error: 'Esta fatura ainda não tem pagamento confirmado.' }, 409);
+    }
+    throw err;
   }
 });
 

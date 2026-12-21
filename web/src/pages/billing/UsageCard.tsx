@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import { Selo } from '../../components/Selo.js';
 import { formatBrl } from '../../lib/format.js';
+import { useT } from '../../i18n/messages.js';
 import type { BillingData } from './types.js';
 
 function Meter({
@@ -12,19 +13,20 @@ function Meter({
   used: number;
   max: number | null;
 }): ReactNode {
+  const t = useT();
   const ratio = max === null ? 0 : Math.min(1, used / Math.max(1, max));
   return (
     <div className="medidor">
       <span>
         {label}{' '}
         {ratio >= 1 ? (
-          <Selo tom="falha">Limite atingido</Selo>
+          <Selo tom="falha">{t('billing.limitReached')}</Selo>
         ) : ratio >= 0.75 ? (
-          <Selo tom="aguardando">Perto do limite</Selo>
+          <Selo tom="aguardando">{t('billing.nearLimit')}</Selo>
         ) : null}
       </span>
       <strong className="tab">
-        {used} de {max ?? 'ilimitados'}
+        {t('billing.usedOf', { used, max: max ?? t('billing.unlimited') })}
       </strong>
       <div className="pista-uso">
         <div
@@ -37,20 +39,25 @@ function Meter({
 }
 
 export function UsageCard({ data }: { data: BillingData }): ReactNode {
+  const t = useT();
   const { currentPlan, billingCycle, usage } = data;
   const annual = billingCycle === 'annual';
   return (
     <section className="secao-config cob-resumo" aria-labelledby="plano-atual">
       <div>
-        <h2 id="plano-atual">Plano {currentPlan.name}</h2>
+        <h2 id="plano-atual">{t('billing.plan', { name: currentPlan.name })}</h2>
         <p className="tab">
           {formatBrl(annual ? currentPlan.annualCents : currentPlan.monthlyCents)}
-          {annual ? ' por ano' : ' por mês'}
+          {annual ? t('billing.perYear') : t('billing.perMonth')}
         </p>
       </div>
-      <Meter label="Conversas" used={usage.conversations} max={usage.maxConversations} />
       <Meter
-        label="Canais ligados"
+        label={t('billing.conversations')}
+        used={usage.conversations}
+        max={usage.maxConversations}
+      />
+      <Meter
+        label={t('billing.channelsOn')}
         used={usage.activeChannels}
         max={usage.maxChannels > 20 ? null : usage.maxChannels}
       />

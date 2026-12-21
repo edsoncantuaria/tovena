@@ -1,11 +1,12 @@
-import { useEffect, useRef, useState, type MouseEvent, type ReactNode } from 'react';
-import { BrandLogo, InfoIcon } from '../components/Icons.js';
-import { LANDING, type LandingCopy } from '../i18n/landing.js';
-import { t, type Locale } from '../i18n/messages.js';
-import { DemoDia } from './landing/DemoDia.js';
+import { useState, type MouseEvent, type ReactNode } from 'react';
+import { BrandLogo } from '../components/Icons.js';
 import { Seletor } from '../components/Controles.js';
-import { OPCOES_IDIOMA } from '../components/idiomas.js';
-import { Channels, Faq, Plans, Steps, type Go } from './landing/Sections.js';
+import { opcoesIdioma } from '../components/idiomas.js';
+import { LANDING } from '../i18n/landing.js';
+import { useT, type Locale } from '../i18n/messages.js';
+import { Hero, type Go } from './landing/Hero.js';
+import { Prova } from './landing/Prova.js';
+import { Channels, Faq, FunnelSection, Plans } from './landing/Sections.js';
 
 interface LandingPageProps {
   locale: Locale;
@@ -17,87 +18,96 @@ interface LandingPageProps {
 export function LandingPage(props: LandingPageProps): ReactNode {
   const { locale, navigate } = props;
   const copy = LANDING[locale];
+  const [focus, setFocus] = useState(0);
   const go: Go = (path) => (e: MouseEvent) => {
     e.preventDefault();
     navigate(path);
   };
 
   return (
-    <div className="landing">
-      <LandingHeader {...props} copy={copy} go={go} />
+    <div className="landing lp">
+      <Header {...props} go={go} />
       <main>
-        <Hero copy={copy} go={go} />
-        <DemoDia locale={locale} copy={copy.demo} />
+        <Hero copy={copy} go={go} focus={focus} onFocus={setFocus} />
+        <Prova copy={copy.demo} />
+        <FunnelSection copy={copy} />
         <Channels copy={copy} />
-        <Steps copy={copy} />
         <Plans copy={copy} locale={locale} go={go} />
         <Faq copy={copy} />
-        <section className="faixa-final">
+        <section className="lp-final">
           <h2>{copy.closingTitle}</h2>
           <p>{copy.closingBody}</p>
-          <div className="hero-acoes">
-            <a className="btn btn-primario" href="/cadastro" onClick={go('/cadastro')}>
+          <div className="lp-acoes">
+            <a className="btn btn-cta btn-grande" href="/cadastro" onClick={go('/cadastro')}>
               {copy.closingPrimary}
             </a>
-            <a className="btn btn-contorno" href="/entrar" onClick={go('/entrar')}>
+            <a
+              className="btn btn-fantasma-escuro btn-grande"
+              href="/entrar"
+              onClick={go('/entrar')}
+            >
               {copy.closingSecondary}
             </a>
           </div>
         </section>
       </main>
-      <LandingFooter copy={copy} go={go} />
+      <Footer locale={locale} go={go} />
     </div>
   );
 }
 
-function LandingHeader({
-  copy,
+function Header({
   go,
   locale,
   onLocaleChange,
   isAuthenticated,
-}: LandingPageProps & { copy: LandingCopy; go: Go }): ReactNode {
-  const links = [
-    ['#para-quem', copy.nav.who],
-    ['#demo', copy.nav.demo],
+}: LandingPageProps & { go: Go }): ReactNode {
+  const t = useT();
+  const copy = LANDING[locale];
+  const links: Array<[string, string]> = [
+    ['#prova', copy.nav.demo],
+    ['#funil', copy.nav.funnel],
     ['#canais', copy.nav.channels],
-    ['#como', copy.nav.how],
     ['#planos', copy.nav.plans],
     ['#perguntas', copy.nav.faq],
   ];
   return (
-    <header className="barra">
-      <div className="barra-dentro">
+    <header className="lp-topo">
+      <div className="lp-topo-dentro">
         <a className="marca" href="/" onClick={go('/')}>
           <BrandLogo />
-          Kavren
+          Tovena
         </a>
-        <nav className="palavras" aria-label={copy.sectionsLabel}>
+        <nav className="lp-nav" aria-label={copy.sectionsLabel}>
           {links.map(([href, label]) => (
-            <a key={href} className="palavra" href={href}>
+            <a key={href} href={href}>
               {label}
             </a>
           ))}
         </nav>
-        <div className="barra-fim">
+        <div className="lp-topo-fim">
           <Seletor
             compact
             label={copy.languageLabel}
             value={locale}
-            options={OPCOES_IDIOMA}
+            options={opcoesIdioma(t)}
             onChange={(v) => onLocaleChange(v as Locale)}
           />
           {isAuthenticated ? (
-            <a className="btn btn-primario" href="/painel" onClick={go('/painel')}>
-              {t(locale, 'nav.funnel')}
+            <a className="btn btn-cta" href="/painel" onClick={go('/painel')}>
+              {t('nav.funnel')}
             </a>
           ) : (
             <>
-              <a className="btn btn-fantasma entrar-topo" href="/entrar" onClick={go('/entrar')}>
+              <a
+                className="btn btn-fantasma-escuro entrar-topo"
+                href="/entrar"
+                onClick={go('/entrar')}
+              >
                 {copy.login}
               </a>
-              <a className="btn btn-primario" href="/cadastro" onClick={go('/cadastro')}>
-                {copy.ctaPrimary}
+              <a className="btn btn-cta" href="/cadastro" onClick={go('/cadastro')}>
+                {copy.hero.ctaPrimary}
               </a>
             </>
           )}
@@ -107,76 +117,15 @@ function LandingHeader({
   );
 }
 
-/** Etiqueta ⓘ do segmento: a explicação vive no popover, não em cards. */
-function Segmento({ segment }: { segment: LandingCopy['segments'][number] }): ReactNode {
-  const [open, setOpen] = useState(false);
-  const botao = useRef<HTMLButtonElement>(null);
-
-  useEffect(() => {
-    if (!open) return;
-    const onKey = (e: KeyboardEvent): void => {
-      if (e.key === 'Escape') {
-        setOpen(false);
-        botao.current?.focus();
-      }
-    };
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  }, [open]);
-
+function Footer({ locale, go }: { locale: Locale; go: Go }): ReactNode {
+  const copy = LANDING[locale];
   return (
-    <li className="segmento-etiqueta">
-      <button
-        type="button"
-        ref={botao}
-        className="segmento-chip"
-        aria-expanded={open}
-        aria-label={`${segment.name}: ${segment.line}`}
-        onClick={() => setOpen((v) => !v)}
-      >
-        {segment.name}
-        <InfoIcon />
-      </button>
-      {open && (
-        <div className="popover-box" role="note">
-          <div className="popover-titulo">{segment.name}</div>
-          <div>{segment.line}</div>
-        </div>
-      )}
-    </li>
-  );
-}
-
-function Hero({ copy, go }: { copy: LandingCopy; go: Go }): ReactNode {
-  return (
-    <section className="hero">
-      <h1>{copy.title}</h1>
-      <p className="sub-hero">{copy.sub}</p>
-      <div className="hero-acoes">
-        <a className="btn btn-primario" href="/cadastro" onClick={go('/cadastro')}>
-          {copy.ctaPrimary}
-        </a>
-        <a className="btn btn-contorno" href="/entrar" onClick={go('/entrar')}>
-          {copy.ctaSecondary}
-        </a>
-      </div>
-      <ul className="segmentos" id="para-quem" aria-label={copy.nav.who}>
-        {copy.segments.map((segment) => (
-          <Segmento key={segment.name} segment={segment} />
-        ))}
-      </ul>
-    </section>
-  );
-}
-
-function LandingFooter({ copy, go }: { copy: LandingCopy; go: Go }): ReactNode {
-  return (
-    <footer className="rodape">
-      <div className="rodape-dentro">
+    <footer className="lp-rodape">
+      <div className="lp-rodape-dentro">
         <div>
           <a className="marca" href="/" onClick={go('/')}>
             <BrandLogo />
-            Kavren
+            Tovena
           </a>
           <p>
             {copy.footer}{' '}
@@ -186,7 +135,7 @@ function LandingFooter({ copy, go }: { copy: LandingCopy; go: Go }): ReactNode {
             .
           </p>
         </div>
-        <div className="rodape-links">
+        <div className="lp-rodape-links">
           <a className="link" href="/entrar" onClick={go('/entrar')}>
             {copy.login}
           </a>

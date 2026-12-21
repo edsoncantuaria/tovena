@@ -1,8 +1,8 @@
 import { z } from 'zod';
 import { and, eq } from 'drizzle-orm';
 import type { Database } from '../db/client.js';
-import { appointments, knowledgeDocs, leads } from '../db/schema.js';
-import { newId } from '../lib/crypto.js';
+import { knowledgeDocs, leads } from '../db/schema.js';
+import { AppointmentError, availableSlots, createAppointment } from '../appointments/service.js';
 import { searchTenantKnowledge } from '../rag/ingest.js';
 import type { LeadStage } from '../lib/validation.js';
 
@@ -41,8 +41,6 @@ export interface ToolExecutionOutput {
   summary: string;
   data: Record<string, unknown>;
 }
-
-const DEFAULT_SLOTS = ['09:00', '10:30', '14:00', '16:30', '18:00'];
 
 export async function executeAgentTool(
   db: Database,
@@ -85,16 +83,7 @@ export async function executeAgentTool(
 
   if (name === 'check_availability') {
     const parsed = toolSchemas.check_availability.parse(rawArgs);
-    const booked = await db
-      .select({ startsAt: appointments.startsAt })
-      .from(appointments)
-      .where(and(eq(appointments.tenantId, tenantId), eq(appointments.status, 'confirmed')));
-    const bookedTimes = new Set(
-      booked
-        .filter((a) => a.startsAt.startsWith(parsed.dateIso))
-        .map((a) => a.startsAt.slice(11, 16)),
-    );
-    const available = DEFAULT_SLOTS.filter((slot) => !bookedTimes.has(slot));
+    const available = await availableSlots(db, tenantId, parsed.dateIso);
     return {
       ok: true,
       summary: `${available.length} horários livres em ${parsed.dateIso}.`,
@@ -104,28 +93,23 @@ export async function executeAgentTool(
 
   if (name === 'book_appointment') {
     const parsed = toolSchemas.book_appointment.parse(rawArgs);
-    const id = newId('apt');
-    const now = new Date().toISOString();
-    await db.insert(appointments).values({
-      id,
-      tenantId,
-      leadId: parsed.leadId,
-      title: parsed.title,
-      startsAt: parsed.startsAt,
-      endsAt: parsed.endsAt,
-      status: 'confirmed',
-      reminderSent: 0,
-      createdAt: now,
-    });
-    await db
-      .update(leads)
-      .set({ stage: 'agendada', lastMessageAt: now })
-      .where(and(eq(leads.id, parsed.leadId), eq(leads.tenantId, tenantId)));
-    return {
-      ok: true,
-      summary: `Agendamento confirmado (${parsed.startsAt}).`,
-      data: { appointmentId: id, startsAt: parsed.startsAt },
-    };
+    try {
+      const created = await createAppointment(db, tenantId, parsed);
+      return {
+        ok: true,
+        summary: `Agendamento confirmado (${created.startsAt}).`,
+        data: { appointmentId: created.id, startsAt: created.startsAt },
+      };
+    } catch (err) {
+      if (err instanceof AppointmentError) {
+        return {
+          ok: false,
+          summary: `Agendamento recusado: ${err.code}.`,
+          data: { code: err.code },
+        };
+      }
+      throw err;
+    }
   }
 
   if (name === 'create_or_update_lead') {

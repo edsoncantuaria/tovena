@@ -4,7 +4,7 @@ CREATE TABLE IF NOT EXISTS tenants (
   slug TEXT NOT NULL UNIQUE,
   locale TEXT NOT NULL DEFAULT 'pt-BR',
   opening_hours TEXT NOT NULL DEFAULT '07:00-20:00',
-  agent_name TEXT NOT NULL DEFAULT 'Kavren',
+  agent_name TEXT NOT NULL DEFAULT 'Tovena',
   agent_tone TEXT NOT NULL DEFAULT 'profissional',
   followup_hours INTEGER NOT NULL DEFAULT 4,
   min_confidence INTEGER NOT NULL DEFAULT 85,

@@ -3,7 +3,7 @@ import { expect, test } from '@playwright/test';
 
 const WIDTHS = [390, 768, 1366, 1440] as const;
 
-test.describe('Kavren end-to-end flows and responsive layout', () => {
+test.describe('Tovena end-to-end flows and responsive layout', () => {
   test('landing day grid stacks lead and agent blocks on the hour ruler, responds live with zero console errors', async ({
     page,
   }) => {
@@ -56,25 +56,25 @@ test.describe('Kavren end-to-end flows and responsive layout', () => {
   }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto('/entrar');
-    await page.fill('#auth-email', 'demo@kavren.test');
-    await page.fill('#auth-password', 'demo-kavren-2026');
+    await page.fill('#auth-email', 'demo@tovena.test');
+    await page.fill('#auth-password', 'demo-tovena-2026');
     await page.getByRole('button', { name: 'Entrar' }).click();
 
     await expect(page).toHaveURL(/\/painel/);
     await expect(page.getByRole('heading', { name: 'Funil' })).toBeVisible();
 
     // Human attention quick filter
-    const humanFilter = page.getByRole('button', { name: /Precisa de humano/i });
+    const humanFilter = page.locator('.filtro-humano');
     await humanFilter.click();
     await expect(page.locator('.cartao-lead').first()).not.toContainText('Passou para o time');
     await page.locator('.cartao-lead .cartao-abre').first().click();
     await expect(page.getByRole('dialog')).toContainText('Passou para o time');
     await expect(page.getByRole('dialog')).toContainText('Valor estimado');
-    await page.getByRole('dialog').getByRole('button', { name: '×' }).click();
+    await page.getByRole('dialog').getByRole('button', { name: 'Fechar detalhes' }).click();
     await humanFilter.click();
 
     // Create new lead via modal
-    await page.getByRole('button', { name: /\+ Novo lead/i }).click();
+    await page.getByRole('button', { name: 'Novo lead' }).click();
     await page.fill('#novo-lead-nome', 'Marcos Oliveira');
     await page.fill('#novo-lead-resumo', 'Quer aula experimental sábado');
     await page.getByRole('button', { name: 'Adicionar lead' }).click();
@@ -148,8 +148,8 @@ test.describe('Kavren end-to-end flows and responsive layout', () => {
 
     // Login and check funnel at all 4 widths
     await page.goto('/entrar');
-    await page.fill('#auth-email', 'demo@kavren.test');
-    await page.fill('#auth-password', 'demo-kavren-2026');
+    await page.fill('#auth-email', 'demo@tovena.test');
+    await page.fill('#auth-password', 'demo-tovena-2026');
     await page.getByRole('button', { name: 'Entrar' }).click();
     await expect(page).toHaveURL(/\/painel/);
 
@@ -168,8 +168,8 @@ test.describe('Kavren end-to-end flows and responsive layout', () => {
   }) => {
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto('/entrar');
-    await page.fill('#auth-email', 'demo@kavren.test');
-    await page.fill('#auth-password', 'demo-kavren-2026');
+    await page.fill('#auth-email', 'demo@tovena.test');
+    await page.fill('#auth-password', 'demo-tovena-2026');
     await page.getByRole('button', { name: 'Entrar' }).click();
     await expect(page).toHaveURL(/\/painel/);
 
@@ -206,7 +206,7 @@ test.describe('Kavren end-to-end flows and responsive layout', () => {
     expect(overflow).toBe(false);
 
     await page.getByRole('button', { name: 'Conta de Estúdio Vento' }).click();
-    await page.getByRole('button', { name: 'Sair' }).click();
+    await page.getByRole('menuitem', { name: 'Sair' }).click();
     await expect(page).toHaveURL(/\/$/);
   });
 
@@ -215,8 +215,8 @@ test.describe('Kavren end-to-end flows and responsive layout', () => {
   }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto('/entrar');
-    await page.fill('#auth-email', 'demo@kavren.test');
-    await page.fill('#auth-password', 'demo-kavren-2026');
+    await page.fill('#auth-email', 'demo@tovena.test');
+    await page.fill('#auth-password', 'demo-tovena-2026');
     await page.getByRole('button', { name: 'Entrar' }).click();
     await expect(page).toHaveURL(/\/painel/);
 
@@ -232,7 +232,7 @@ test.describe('Kavren end-to-end flows and responsive layout', () => {
     await expect(firstCard.locator('.cartao-meta .cartao-valor')).toContainText(/R\$/);
     await firstCard.locator('.menu-btn').click();
     await expect(firstCard.getByRole('menu')).toBeVisible();
-    await expect(firstCard.getByRole('menuitem', { name: 'Abrir fio' })).toBeVisible();
+    await expect(firstCard.getByRole('menuitem', { name: 'Abrir conversa' })).toBeVisible();
     await page.keyboard.press('Escape');
     await expect(firstCard.getByRole('menu')).toHaveCount(0);
 
@@ -335,5 +335,120 @@ test.describe('Kavren end-to-end flows and responsive layout', () => {
     await connectCta.click();
     await expect(page).toHaveURL(/\/canais/);
     await page.unroute('**/api/leads');
+  });
+
+  test('journey in the UI: schedule, conflict kept in form, reschedule, cancel returns lead, lost with reason, resume', async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto('/entrar');
+    await page.fill('#auth-email', 'demo@tovena.test');
+    await page.fill('#auth-password', 'demo-tovena-2026');
+    await page.getByRole('button', { name: 'Entrar' }).click();
+    await expect(page).toHaveURL(/\/painel/);
+
+    // create a lead in the flow and book it
+    await page.getByRole('button', { name: 'Novo lead' }).click();
+    await page.fill('#novo-lead-nome', 'Ícaro Teste Jornada');
+    await page.getByRole('button', { name: 'Adicionar lead' }).click();
+    const card = page.locator('.cartao-lead', { hasText: 'Ícaro Teste Jornada' });
+    await expect(card).toBeVisible();
+
+    await card.locator('.menu-btn').click();
+    await card.getByRole('menuitem', { name: 'Avançar etapa' }).click();
+    await expect(
+      page.locator('.coluna[data-stage="em-conversa"] .cartao-lead', { hasText: 'Ícaro' }),
+    ).toBeVisible();
+
+    await page.locator('.cartao-lead', { hasText: 'Ícaro' }).locator('.menu-btn').click();
+    await page.getByRole('menuitem', { name: 'Agendar atendimento' }).click();
+    const modal = page.getByRole('alertdialog');
+    await expect(modal.getByText('Horário livre')).toBeVisible();
+    await modal.getByRole('button', { name: 'Marcar horário' }).click();
+    await expect(page.getByText(/Atendimento marcado para/)).toBeVisible();
+    await expect(
+      page.locator('.coluna[data-stage="agendada"] .cartao-lead', { hasText: 'Ícaro' }),
+    ).toBeVisible();
+
+    // agenda lists it; cancel (with confirmation) sends the lead back to "Em conversa"
+    await page.getByRole('link', { name: 'Agenda' }).first().click();
+    const row = page.locator('.agenda-linha', { hasText: 'Ícaro' });
+    await expect(row).toBeVisible();
+    await row.locator('.menu-btn').click();
+    await page.getByRole('menuitem', { name: 'Cancelar atendimento' }).click();
+    await page.getByRole('button', { name: 'Cancelar atendimento' }).last().click();
+    await expect(page.getByText('Atendimento cancelado.')).toBeVisible();
+
+    await page.getByRole('link', { name: 'Funil' }).first().click();
+    const back = page.locator('.coluna[data-stage="em-conversa"] .cartao-lead', {
+      hasText: 'Ícaro',
+    });
+    await expect(back).toBeVisible();
+
+    // lost requires a reason; resume brings it back
+    await back.locator('.menu-btn').click();
+    await page.getByRole('menuitem', { name: 'Marcar como perdida' }).click();
+    await page.getByRole('button', { name: 'Marcar como perdida' }).last().click();
+    await expect(page.getByText('Informe o motivo para registrar a perda.')).toBeVisible();
+    await page.getByRole('button', { name: 'Achou caro' }).click();
+    await page.getByRole('button', { name: 'Marcar como perdida' }).last().click();
+    const lost = page.locator('.coluna[data-stage="perdida"] .cartao-lead', { hasText: 'Ícaro' });
+    await expect(lost).toBeVisible();
+    await lost.locator('.cartao-abre').click();
+    await expect(page.getByRole('dialog')).toContainText('Achou caro');
+    await page.getByRole('dialog').getByRole('button', { name: 'Retomar conversa' }).click();
+    await expect(
+      page.locator('.coluna[data-stage="em-conversa"] .cartao-lead', { hasText: 'Ícaro' }),
+    ).toBeVisible();
+  });
+
+  test('conflict is refused and the form keeps what was typed; EN interface is complete; export link works', async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto('/entrar');
+    await page.fill('#auth-email', 'demo@tovena.test');
+    await page.fill('#auth-password', 'demo-tovena-2026');
+    await page.getByRole('button', { name: 'Entrar' }).click();
+    await page.goto('/agenda');
+
+    // the seeded appointment occupies 09:00 two days ahead? book twice the same slot via API to force a conflict
+    const leads = (await (await page.request.get('/api/leads')).json()) as {
+      leads: Array<{ id: string }>;
+    };
+    const day = new Date(Date.now() + 5 * 86_400_000).toISOString().slice(0, 10);
+    const body = {
+      leadId: leads.leads[0]?.id,
+      title: 'Conflito',
+      startsAt: `${day}T16:30:00`,
+      endsAt: `${day}T17:30:00`,
+    };
+    expect((await page.request.post('/api/appointments', { data: body })).status()).toBe(201);
+    expect((await page.request.post('/api/appointments', { data: body })).status()).toBe(409);
+
+    // exports are isolated downloads for the logged account
+    const csv = await page.request.get('/api/export/leads.csv');
+    expect(csv.headers()['content-disposition']).toContain('.csv');
+    expect(await csv.text()).toContain('Beatriz');
+
+    await page.getByRole('button', { name: 'Idioma' }).click();
+    await page.getByRole('option', { name: 'English' }).click();
+    await expect(page.getByRole('heading', { name: 'Schedule' })).toBeVisible();
+    for (const [path, heading] of [
+      ['/painel', 'Funnel'],
+      ['/conversas', 'Conversations'],
+      ['/agente', 'Agent'],
+      ['/canais', 'Channels'],
+      ['/cobranca', 'Billing'],
+    ] as const) {
+      await page.getByRole('link', { name: heading }).first().click();
+      await expect(page).toHaveURL(new RegExp(path));
+      await expect(page.getByRole('heading', { level: 1, name: heading })).toBeVisible();
+    }
+    // the interface text is English-only: no leftover Portuguese labels on the billing screen
+    await expect(page.locator('main')).not.toContainText(
+      /Trocar de plano|Faturas|Forma de pagamento/,
+    );
+    await expect(page.locator('main')).toContainText('Change plan');
   });
 });

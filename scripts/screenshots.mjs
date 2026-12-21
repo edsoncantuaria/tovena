@@ -1,5 +1,5 @@
 import { execFileSync, spawn } from 'node:child_process';
-import { mkdirSync, rmSync } from 'node:fs';
+import { copyFileSync, mkdirSync, rmSync } from 'node:fs';
 import { chromium } from '@playwright/test';
 
 const PORT = 18792;
@@ -17,6 +17,8 @@ const SCREENS = [
   { name: 'landing', path: '/', auth: false },
   { name: 'funil', path: '/painel', auth: true },
   { name: 'conversas', path: '/conversas', auth: true },
+  { name: 'agenda', path: '/agenda', auth: true },
+  { name: 'agente', path: '/agente', auth: true },
   { name: 'canais', path: '/canais', auth: true },
   { name: 'cobranca', path: '/cobranca', auth: true },
 ];
@@ -36,13 +38,13 @@ async function waitForHealth(timeoutMs = 60_000) {
 }
 
 rmSync(PERSIST_DIR, { recursive: true, force: true });
-execFileSync('npx', ['wrangler', 'd1', 'migrations', 'apply', 'kavren-db', '--local', '--persist-to', PERSIST_DIR], {
+execFileSync('npx', ['wrangler', 'd1', 'migrations', 'apply', 'tovena-db', '--local', '--persist-to', PERSIST_DIR], {
   stdio: ['ignore', 'inherit', 'inherit'],
   env: { ...process.env, CI: '1' },
 });
 execFileSync('npx', ['tsx', 'tests/support/seed-demo-cli.ts'], {
   stdio: 'inherit',
-  env: { ...process.env, KAVREN_PERSIST_TO: `${process.cwd()}/${PERSIST_DIR}/v3` },
+  env: { ...process.env, TOVENA_PERSIST_TO: `${process.cwd()}/${PERSIST_DIR}/v3` },
 });
 
 const server = spawn(
@@ -89,7 +91,7 @@ try {
 
       // Login as demo owner
       const loginRes = await page.request.post(`${BASE}/api/auth/login`, {
-        data: { email: 'demo@kavren.test', password: 'demo-kavren-2026' },
+        data: { email: 'demo@tovena.test', password: 'demo-tovena-2026' },
       });
       if (!loginRes.ok()) throw new Error(`Demo login failed (${loginRes.status()})`);
 
@@ -110,6 +112,18 @@ try {
         }
       }
       await context.close();
+    }
+    // capturas curadas que o README exibe
+    mkdirSync('docs/screenshots', { recursive: true });
+    const curated = {
+      'landing-1440': 'landing',
+      'funil-1440': 'funil',
+      'conversas-1440': 'conversas',
+      'agenda-1440': 'agenda',
+      'conversa-aberta-390': 'conversas-mobile',
+    };
+    for (const [from, to] of Object.entries(curated)) {
+      copyFileSync(`capturas/${from}.png`, `docs/screenshots/${to}.png`);
     }
   } finally {
     await browser.close();

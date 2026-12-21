@@ -45,7 +45,7 @@
   transition: box-shadow var(--dur-fast) linear;
 }
 .item-conversa:hover {
-  border-color: #c9d1d9;
+  border-color: var(--traco-forte);
 }
 .item-conversa[aria-current='true'] {
   box-shadow: inset 2px 0 0 var(--acento);
@@ -228,12 +228,12 @@
   background: var(--campo);
   color: var(--texto-2);
   font:
-    500 var(--micro) 'Onest',
+    500 var(--micro) var(--f-ui),
     sans-serif;
   text-align: left;
 }
 .extraidos-barra:hover {
-  border-color: #c9d1d9;
+  border-color: var(--traco-forte);
   color: var(--tinta);
 }
 .extraidos-resumo {

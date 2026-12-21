@@ -4,8 +4,10 @@ import { ChannelIcon, SearchIcon } from '../components/Icons.js';
 import { Modal } from '../components/Modal.js';
 import { PopoverInfo } from '../components/PopoverInfo.js';
 import { Toast } from '../components/Toast.js';
+import { useToast } from '../components/useToast.js';
 import { apiFetch } from '../lib/api.js';
-import { t, type Locale } from '../i18n/messages.js';
+import { channelLabel } from '../lib/format.js';
+import { useLocale, useT } from '../i18n/messages.js';
 
 interface ChannelItem {
   id: string;
@@ -16,13 +18,10 @@ interface ChannelItem {
   activityCount: number;
 }
 
-export function ChannelsPage({
-  locale,
-  navigate,
-}: {
-  locale: Locale;
-  navigate: (path: string) => void;
-}): ReactNode {
+export function ChannelsPage({ navigate }: { navigate: (path: string) => void }): ReactNode {
+  const t = useT();
+  const locale = useLocale();
+  const { notify, toast } = useToast();
   const [channels, setChannels] = useState<ChannelItem[]>([]);
   const [activeCount, setActiveCount] = useState(0);
   const [maxChannels, setMaxChannels] = useState(4);
@@ -44,7 +43,6 @@ export function ChannelsPage({
     setMaxChannels(res.maxChannels);
     setSnippet(res.widgetSnippet);
   }
-
   useEffect(() => {
     void loadChannels();
   }, []);
@@ -60,9 +58,15 @@ export function ChannelsPage({
         body: JSON.stringify({ action }),
       });
       await loadChannels();
+      const name = channelLabel(kind, locale);
+      if (action === 'disconnect') notify(t('channels.offDone', { name }));
+      else
+        notify(t('channels.onDone', { name }), t('channels.openConversations'), () =>
+          navigate('/conversas'),
+        );
     } catch (err) {
       setErrorToast({
-        message: err instanceof Error ? err.message : 'Não foi possível atualizar o canal.',
+        message: err instanceof Error ? err.message : t('channels.updateFailed'),
         kind,
       });
     }
@@ -75,101 +79,92 @@ export function ChannelsPage({
   }
 
   const errorCount = channels.filter((ch) => ch.status === 'error').length;
+  const term = search.toLowerCase();
   const visible = channels.filter(
     (ch) =>
-      ch.kind.toLowerCase().includes(search.toLowerCase()) ||
-      ch.label.toLowerCase().includes(search.toLowerCase()),
+      ch.kind.toLowerCase().includes(term) ||
+      ch.label.toLowerCase().includes(term) ||
+      channelLabel(ch.kind, locale).toLowerCase().includes(term),
   );
 
   return (
     <div>
       <div className="cabeca-pagina">
         <div>
-          <h1>{t(locale, 'channels.title')}</h1>
-          <p className="sub">
-            Onde o Kavren atende. Cada canal liga e desliga mantendo o histórico único no funil.
-          </p>
+          <h1>{t('channels.title')}</h1>
+          <p className="sub">{t('channels.sub')}</p>
         </div>
         <div className="canais-resumo tab">
           <span>
-            {activeCount} de {maxChannels > 20 ? 'ilimitados' : maxChannels} canais ativos
+            {t('channels.activeOf', {
+              n: activeCount,
+              max: maxChannels > 20 ? t('channels.unlimited') : maxChannels,
+            })}
           </span>
           {errorCount > 0 && (
             <Selo tom="falha">
               {errorCount === 1
-                ? t(locale, 'channels.errorSingle')
-                : `${errorCount} ${t(locale, 'channels.errorPlural')}`}
+                ? t('channels.errorSingle')
+                : `${errorCount} ${t('channels.errorPlural')}`}
             </Selo>
           )}
         </div>
       </div>
 
       <section className="secao-config">
-        <span className="busca" style={{ maxWidth: 340, marginBottom: 12 }}>
+        <span className="busca busca-curta">
           <SearchIcon />
           <input
             type="text"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            placeholder="Buscar canal"
-            aria-label="Buscar canal"
+            placeholder={t('channels.search')}
+            aria-label={t('channels.search')}
           />
         </span>
 
         <div>
           {visible.map((ch) => (
-            <div
-              key={ch.id}
-              className="lista-linha"
-              data-canal={ch.kind}
-              style={{ alignItems: 'flex-start' }}
-            >
-              <span
-                className="canal"
-                style={{ minWidth: 130, fontSize: 'var(--pequeno)', color: 'var(--texto)' }}
-              >
+            <div key={ch.id} className="lista-linha lista-linha-topo" data-canal={ch.kind}>
+              <span className="canal canal-nome">
                 <ChannelIcon kind={ch.kind} />
                 {ch.kind}
               </span>
 
               <span className="cresce">
-                <strong style={{ fontSize: '0.9375rem' }}>{ch.label}</strong>
+                <strong>{ch.label}</strong>
                 {ch.status === 'error' && ch.errorMessage ? (
                   <span className="erro-campo">{ch.errorMessage}</span>
                 ) : ch.status === 'plan_locked' ? (
-                  <span style={{ fontSize: 'var(--micro)', color: 'var(--texto-2)' }}>
-                    disponível no plano Rede
-                  </span>
+                  <span className="meta-linha">{t('channels.lockedPlan')}</span>
                 ) : (
-                  <span style={{ fontSize: 'var(--micro)', color: 'var(--texto-2)' }}>
-                    {ch.activityCount} interações registradas
+                  <span className="meta-linha">
+                    {t('channels.interactions', { n: ch.activityCount })}
                   </span>
                 )}
                 {ch.kind === 'instagram' && (
-                  <span
-                    style={{
-                      display: 'inline-flex',
-                      alignItems: 'center',
-                      gap: 4,
-                      fontSize: 'var(--micro)',
-                      color: 'var(--texto-2)',
-                    }}
-                  >
-                    janela oficial de resposta
+                  <span className="meta-linha meta-info">
+                    {t('channels.igWindow')}
                     <PopoverInfo
-                      label="Janela de resposta do Instagram"
-                      title="Janela de 24 horas"
-                      body="Respeita a janela oficial da Meta: o follow-up só é enviado dentro do prazo permitido."
+                      label={t('channels.igWindowLabel')}
+                      title={t('channels.igWindowTitle')}
+                      body={t('channels.igWindowBody')}
                     />
                   </span>
                 )}
               </span>
 
               <span>
-                {ch.status === 'connected' && <Selo tom="ok">conectado</Selo>}
-                {ch.status === 'disconnected' && <span className="chip">desligado</span>}
-                {ch.status === 'error' && <Selo tom="falha">erro</Selo>}
-                {ch.status === 'plan_locked' && <Selo tom="aguardando">fora do plano</Selo>}
+                {ch.status === 'connected' && (
+                  <Selo tom="ok">{t('channels.status.connected')}</Selo>
+                )}
+                {ch.status === 'disconnected' && (
+                  <span className="chip">{t('channels.status.disconnected')}</span>
+                )}
+                {ch.status === 'error' && <Selo tom="falha">{t('channels.status.error')}</Selo>}
+                {ch.status === 'plan_locked' && (
+                  <Selo tom="aguardando">{t('channels.status.plan_locked')}</Selo>
+                )}
               </span>
 
               <div>
@@ -179,16 +174,16 @@ export function ChannelsPage({
                     className="btn btn-contorno"
                     onClick={() => setConfirmOff(ch)}
                   >
-                    Desligar
+                    {t('channels.turnOff')}
                   </button>
                 )}
                 {ch.status === 'disconnected' && (
                   <button
                     type="button"
-                    className="btn btn-primario"
+                    className="btn btn-contorno"
                     onClick={() => void updateChannel(ch.kind, 'connect')}
                   >
-                    Ligar
+                    {t('channels.turnOn')}
                   </button>
                 )}
                 {ch.status === 'error' && (
@@ -197,7 +192,7 @@ export function ChannelsPage({
                     className="btn btn-contorno"
                     onClick={() => void updateChannel(ch.kind, 'reconnect')}
                   >
-                    Tentar reconectar
+                    {t('channels.retryReconnect')}
                   </button>
                 )}
                 {ch.status === 'plan_locked' && (
@@ -206,50 +201,40 @@ export function ChannelsPage({
                     className="btn btn-contorno"
                     onClick={() => navigate('/cobranca')}
                   >
-                    Ver plano Rede
+                    {t('channels.seeRede')}
                   </button>
                 )}
               </div>
 
               {ch.kind === 'widget' && snippet && (
-                <div
-                  className="snippet"
-                  style={{
-                    marginTop: 8,
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'space-between',
-                    gap: 12,
-                  }}
-                >
-                  <code>{snippet}</code>
+                <div className="snippet snippet-linha">
+                  <code aria-label={t('channels.widgetSnippet')}>{snippet}</code>
                   <button
                     type="button"
                     className="btn btn-contorno"
-                    style={{ minHeight: 36 }}
                     onClick={() => void copySnippet()}
                   >
-                    {copied ? 'copiado' : 'copiar'}
+                    {copied ? t('channels.copied') : t('channels.copy')}
                   </button>
                 </div>
               )}
             </div>
           ))}
+          {visible.length === 0 && <p className="conv-vazio">{t('channels.notFound')}</p>}
         </div>
       </section>
 
       <Modal
         open={Boolean(confirmOff)}
-        title={`Desligar ${confirmOff?.kind ?? ''}?`}
+        title={t('channels.offTitle', {
+          name: confirmOff ? channelLabel(confirmOff.kind, locale) : '',
+        })}
         onClose={() => setConfirmOff(null)}
       >
-        <p>
-          O Kavren para de responder neste canal imediatamente. O histórico continua guardado no
-          funil.
-        </p>
+        <p>{t('channels.offBody')}</p>
         <div className="dialog-acoes">
           <button type="button" className="btn btn-fantasma" onClick={() => setConfirmOff(null)}>
-            Manter ligado
+            {t('channels.offKeep')}
           </button>
           <button
             type="button"
@@ -261,7 +246,7 @@ export function ChannelsPage({
               }
             }}
           >
-            Desligar canal
+            {t('channels.offConfirm')}
           </button>
         </div>
       </Modal>
@@ -269,11 +254,12 @@ export function ChannelsPage({
         <Toast
           tone="error"
           text={errorToast.message}
-          actionLabel={t(locale, 'channels.retryReconnect')}
+          actionLabel={t('channels.retryReconnect')}
           onAction={() => void updateChannel(errorToast.kind, 'reconnect')}
           onClose={() => setErrorToast(null)}
         />
       )}
+      {toast}
     </div>
   );
 }

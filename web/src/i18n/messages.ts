@@ -1,143 +1,54 @@
+import { createContext, createElement, useContext, type ReactNode } from 'react';
+import { common } from './app/common.js';
+import { shell } from './app/shell.js';
+import { funnel } from './app/funnel.js';
+import { conversations } from './app/conversations.js';
+import { agenda } from './app/agenda.js';
+import { agent } from './app/agent.js';
+import { channels } from './app/channels.js';
+import { billing } from './app/billing.js';
+import { auth } from './app/auth.js';
+
 export type Locale = 'en' | 'pt-BR' | 'es';
+export const LOCALES: Locale[] = ['pt-BR', 'en', 'es'];
 
-export const MESSAGES: Record<Locale, Record<string, string>> = {
-  en: {
-    'nav.channels': 'Channels',
-    'nav.funnel': 'Funnel',
-    'nav.conversations': 'Conversations',
-    'nav.agent': 'Agent',
-    'nav.billing': 'Billing',
-    'funnel.title': 'Funnel',
-    'funnel.search': 'Search lead by name or channel',
-    'funnel.newLead': 'New lead',
-    'funnel.needsHuman': 'Needs human',
-    'funnel.leadsCount': 'leads in the funnel',
-    'funnel.actions': 'Lead actions',
-    'funnel.openThread': 'Open thread',
-    'funnel.advance': 'Advance lead',
-    'funnel.lost': 'Mark lost',
-    'funnel.undo': 'Undo',
-    'funnel.created': 'Lead created',
-    'funnel.moved': 'Lead moved',
-    'funnel.stages': 'Funnel stages',
-    'funnel.connectChannel': 'Connect channel',
-    'conv.title': 'Conversations',
-    'conv.search': 'Search conversation',
-    'conv.takeover': 'Take over & reply',
-    'conv.returnAgent': 'Return to Kavren',
-    'conv.trajectory': 'Agent trajectory',
-    'conv.emptyNoLeads': 'When a lead writes in, the conversation appears here.',
-    'conv.emptySelect': 'Select a conversation.',
-    'conv.openFunnel': 'Open funnel',
-    'conv.connectChannel': 'Connect channel',
-    'conv.extractionsPending': 'pending extraction',
-    'conv.extractionsPendingPlural': 'pending extractions',
-    'conv.extractionsReviewed': 'reviewed extraction',
-    'conv.extractionsReviewedPlural': 'reviewed extractions',
-    'conv.show': 'Show',
-    'conv.hide': 'Hide',
-    'agent.title': 'Agent',
-    'agent.save': 'Save changes',
-    'agent.saved': 'Changes saved',
-    'channels.title': 'Channels',
-    'channels.retryReconnect': 'Try reconnecting',
-    'channels.errorSingle': '1 channel with error',
-    'channels.errorPlural': 'channels with error',
-    'billing.title': 'Billing',
-    'billing.confirm': 'Confirm plan',
-  },
-  'pt-BR': {
-    'nav.channels': 'Canais',
-    'nav.funnel': 'Funil',
-    'nav.conversations': 'Conversas',
-    'nav.agent': 'Agente',
-    'nav.billing': 'Cobrança',
-    'funnel.title': 'Funil',
-    'funnel.search': 'Buscar por nome ou canal',
-    'funnel.newLead': 'Novo lead',
-    'funnel.needsHuman': 'Precisa de humano',
-    'funnel.leadsCount': 'leads no funil',
-    'funnel.actions': 'Ações do lead',
-    'funnel.openThread': 'Abrir fio',
-    'funnel.advance': 'Avançar lead',
-    'funnel.lost': 'Marcar perdida',
-    'funnel.undo': 'Desfazer',
-    'funnel.created': 'Lead criado',
-    'funnel.moved': 'Lead movido',
-    'funnel.stages': 'Etapas do funil',
-    'funnel.connectChannel': 'Conectar canal',
-    'conv.title': 'Conversas',
-    'conv.search': 'Buscar conversa',
-    'conv.takeover': 'Assumir e responder',
-    'conv.returnAgent': 'Devolver ao Kavren',
-    'conv.trajectory': 'Trajetória do agente',
-    'conv.emptyNoLeads': 'Quando um lead escrever, a conversa aparece aqui.',
-    'conv.emptySelect': 'Selecione uma conversa.',
-    'conv.openFunnel': 'Abrir funil',
-    'conv.connectChannel': 'Conectar canal',
-    'conv.extractionsPending': 'extração pendente',
-    'conv.extractionsPendingPlural': 'extrações pendentes',
-    'conv.extractionsReviewed': 'extração revisada',
-    'conv.extractionsReviewedPlural': 'extrações revisadas',
-    'conv.show': 'Ver',
-    'conv.hide': 'Ocultar',
-    'agent.title': 'Agente',
-    'agent.save': 'Salvar alterações',
-    'agent.saved': 'Alterações salvas',
-    'channels.title': 'Canais',
-    'channels.retryReconnect': 'Tentar reconectar',
-    'channels.errorSingle': '1 canal com erro',
-    'channels.errorPlural': 'canais com erro',
-    'billing.title': 'Cobrança',
-    'billing.confirm': 'Confirmar plano',
-  },
-  es: {
-    'nav.channels': 'Canales',
-    'nav.funnel': 'Embudo',
-    'nav.conversations': 'Conversaciones',
-    'nav.agent': 'Agente',
-    'nav.billing': 'Facturación',
-    'funnel.title': 'Embudo',
-    'funnel.search': 'Buscar lead por nombre o canal',
-    'funnel.newLead': 'Nuevo lead',
-    'funnel.needsHuman': 'Requiere humano',
-    'funnel.leadsCount': 'leads en el embudo',
-    'funnel.actions': 'Acciones del lead',
-    'funnel.openThread': 'Abrir hilo',
-    'funnel.advance': 'Avanzar lead',
-    'funnel.lost': 'Marcar perdido',
-    'funnel.undo': 'Deshacer',
-    'funnel.created': 'Lead creado',
-    'funnel.moved': 'Lead movido',
-    'funnel.stages': 'Etapas del embudo',
-    'funnel.connectChannel': 'Conectar canal',
-    'conv.title': 'Conversaciones',
-    'conv.search': 'Buscar conversación',
-    'conv.takeover': 'Asumir y responder',
-    'conv.returnAgent': 'Devolver a Kavren',
-    'conv.trajectory': 'Trayectoria del agente',
-    'conv.emptyNoLeads': 'Cuando un lead escriba, la conversación aparecerá aquí.',
-    'conv.emptySelect': 'Seleccione una conversación.',
-    'conv.openFunnel': 'Abrir embudo',
-    'conv.connectChannel': 'Conectar canal',
-    'conv.extractionsPending': 'extracción pendiente',
-    'conv.extractionsPendingPlural': 'extracciones pendientes',
-    'conv.extractionsReviewed': 'extracción revisada',
-    'conv.extractionsReviewedPlural': 'extracciones revisadas',
-    'conv.show': 'Ver',
-    'conv.hide': 'Ocultar',
-    'agent.title': 'Agente',
-    'agent.save': 'Guardar cambios',
-    'agent.saved': 'Cambios guardados',
-    'channels.title': 'Canales',
-    'channels.retryReconnect': 'Intentar reconectar',
-    'channels.errorSingle': '1 canal con error',
-    'channels.errorPlural': 'canales con error',
-    'billing.title': 'Facturación',
-    'billing.confirm': 'Confirmar plan',
-  },
-};
+const merge = (loc: Locale) => ({
+  ...common[loc],
+  ...shell[loc],
+  ...funnel[loc],
+  ...conversations[loc],
+  ...agenda[loc],
+  ...agent[loc],
+  ...channels[loc],
+  ...billing[loc],
+  ...auth[loc],
+});
 
-export function t(locale: Locale, key: string): string {
-  return MESSAGES[locale]?.[key] ?? MESSAGES['pt-BR'][key] ?? key;
+export const MESSAGES = { 'pt-BR': merge('pt-BR'), en: merge('en'), es: merge('es') };
+
+export type MsgKey = keyof (typeof MESSAGES)['pt-BR'];
+export type Vars = Record<string, string | number>;
+
+export function t(locale: Locale, key: MsgKey, vars?: Vars): string {
+  const raw: string = MESSAGES[locale][key] ?? MESSAGES['pt-BR'][key] ?? key;
+  if (!vars) return raw;
+  return raw.replace(/\{(\w+)\}/g, (_, name: string) => String(vars[name] ?? ''));
 }
+
+const LocaleContext = createContext<Locale>('pt-BR');
+
+export function LocaleProvider({ locale, children }: { locale: Locale; children: ReactNode }) {
+  return createElement(LocaleContext.Provider, { value: locale }, children);
+}
+
+export function useLocale(): Locale {
+  return useContext(LocaleContext);
+}
+
+/** Tradutor ligado ao idioma da tela atual; evita passar `locale` por todos os componentes. */
+export function useT(): (key: MsgKey, vars?: Vars) => string {
+  const locale = useContext(LocaleContext);
+  return (key, vars) => t(locale, key, vars);
+}
+
+export const INTL_LOCALE: Record<Locale, string> = { 'pt-BR': 'pt-BR', en: 'en-US', es: 'es-ES' };

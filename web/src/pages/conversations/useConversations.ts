@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { apiFetch } from '../../lib/api.js';
-import type { LeadItem } from '../FunnelPage.js';
+import type { LeadItem } from '../../lib/leads.js';
+import { t, type Locale } from '../../i18n/messages.js';
 import type { ExtractionItem, MessageItem } from './types.js';
 
 interface ThreadData {
@@ -8,27 +9,30 @@ interface ThreadData {
   extractions: ExtractionItem[];
 }
 
-function messageOf(err: unknown): string {
-  return err instanceof Error ? err.message : 'Não foi possível falar com o servidor.';
+function messageOf(err: unknown, locale: Locale): string {
+  return err instanceof Error ? err.message : t(locale, 'common.serverError');
 }
 
-export function useConversations() {
+export function useConversations(locale: Locale) {
   const [leads, setLeads] = useState<LeadItem[] | null>(null);
   const [selectedId, setSelectedId] = useState('');
   const [thread, setThread] = useState<(ThreadData & { leadId: string }) | null>(null);
   const [error, setError] = useState('');
 
   /** Executa uma ação e mostra a falha na tela; devolve se deu certo. */
-  const run = useCallback(async (action: () => Promise<void>): Promise<boolean> => {
-    setError('');
-    try {
-      await action();
-      return true;
-    } catch (err) {
-      setError(messageOf(err));
-      return false;
-    }
-  }, []);
+  const run = useCallback(
+    async (action: () => Promise<void>): Promise<boolean> => {
+      setError('');
+      try {
+        await action();
+        return true;
+      } catch (err) {
+        setError(messageOf(err, locale));
+        return false;
+      }
+    },
+    [locale],
+  );
 
   useEffect(() => {
     void run(async () => {
@@ -54,6 +58,8 @@ export function useConversations() {
   function patchLead(id: string, patch: Partial<LeadItem>): void {
     setLeads((prev) => prev?.map((l) => (l.id === id ? { ...l, ...patch } : l)) ?? prev);
   }
+
+  const replaceLead = (lead: LeadItem) => patchLead(lead.id, lead);
 
   const toggleTakeover = (lead: LeadItem) =>
     run(async () => {
@@ -106,6 +112,7 @@ export function useConversations() {
     setSelectedId,
     thread: thread?.leadId === selectedId ? thread : null,
     error,
+    replaceLead,
     toggleTakeover,
     sendReply,
     extract,

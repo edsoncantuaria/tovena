@@ -3,46 +3,61 @@ import type { LandingCopy } from './types.js';
 export const PT_BR: LandingCopy = {
   sectionsLabel: 'Seções da página',
   languageLabel: 'Idioma',
-  nav: {
-    demo: 'Demonstração',
-    who: 'Para quem',
-    channels: 'Canais',
-    how: 'Como funciona',
-    plans: 'Planos',
-    faq: 'Perguntas',
-  },
+  nav: { demo: 'Prova', channels: 'Canais', funnel: 'Funil', plans: 'Planos', faq: 'Perguntas' },
   login: 'Entrar',
   signup: 'Criar conta',
-  title: 'O vendedor com IA de quem vive de hora marcada.',
-  sub: 'Cada conversa que chega ocupa um horário na agenda até virar cliente.',
-  ctaPrimary: 'Ativar atendimento',
-  ctaSecondary: 'Entrar',
-  segments: [
-    { name: 'Clínicas', line: 'Valor de consulta e horário saem do que você cadastrou.' },
-    { name: 'Estúdios', line: 'Planos, aula experimental e vaga na turma, na conversa.' },
-    { name: 'Oficinas', line: 'Serviço, preço de tabela e dia de entrada do veículo.' },
-    { name: 'Escolas', line: 'Mensalidade, turmas e visita marcada sem fila.' },
-  ],
+  hero: {
+    eyebrow: 'Vendedor com IA multicanal',
+    lineA: 'O vendedor com IA',
+    lineB: 'de quem vive de hora marcada.',
+    sub: 'Responde no canal em que o cliente escreveu, cita a fonte de cada preço, reserva o horário e entrega a conversa ao time quando precisa de gente.',
+    ctaPrimary: 'Ativar atendimento',
+    ctaSecondary: 'Entrar',
+    focusLead: 'Atende no',
+    segmentsLabel: 'Para quem',
+    segments: ['Clínicas', 'Estúdios', 'Oficinas', 'Escolas'],
+    fanLabel: 'Fragmentos de conversa de exemplo, um por canal',
+    fanExample: 'Exemplos ilustrativos',
+    fan: [
+      { kind: 'widget', name: 'Site', fragment: 'Tem horário na quinta de manhã?', time: '09:41' },
+      {
+        kind: 'whatsapp',
+        name: 'WhatsApp',
+        fragment: 'Quanto fica o plano de 8 aulas?',
+        time: '10:02',
+      },
+      {
+        kind: 'voz',
+        name: 'Voz',
+        fragment: 'Quero marcar uma avaliação para a semana que vem.',
+        time: '10:15',
+      },
+      {
+        kind: 'telegram',
+        name: 'Telegram',
+        fragment: 'Dá para remarcar para sábado?',
+        time: '11:20',
+      },
+      {
+        kind: 'instagram',
+        name: 'Instagram',
+        fragment: 'Vi o stories: ainda tem vaga na turma das 19h?',
+        time: '12:48',
+      },
+    ],
+  },
   demo: {
-    title: 'Um dia na agenda',
-    intro: 'Pergunte como um cliente do Estúdio Vento, um negócio fictício.',
-    business: 'Kavren · Estúdio Vento',
+    title: 'Pergunte como um cliente',
+    intro:
+      'A resposta vem do catálogo de um negócio fictício, o Estúdio Vento, com a fonte citada. Sem fonte, nenhum preço é dito.',
+    business: 'Tovena · Estúdio Vento',
     status: 'negócio fictício de demonstração',
-    widgetName: 'Widget do site',
     exampleBadge: 'Exemplo',
     exampleNote: 'Conversa ilustrativa. Não é um atendimento real.',
     liveNote: 'Daqui para baixo: respostas do serviço de demonstração.',
-    stageNova: 'Nova',
-    stageConversa: 'Em conversa',
-    stageAgendada: 'Agendada',
-    stageCliente: 'Cliente',
-    slotFree: 'Livre',
-    bookedDetail: 'Aula experimental reservada na conversa.',
-    receiptState: 'Comprovante para conferência',
-    handoffState: 'Passou para o time',
     question: 'Oi! Quanto custa o plano de 8 aulas?',
     answer:
-      'O Plano Ritmo fica em R$ 420/mês — são 8 aulas por mês com horário fixo. A avaliação postural inicial é gratuita para alunos novos. Quer reservar uma aula experimental?',
+      'O Plano Ritmo fica em R$ 420/mês: são 8 aulas por mês com horário fixo. A avaliação postural inicial é gratuita para alunos novos. Quer reservar uma aula experimental?',
     sourceTitle: 'Catálogo — Planos (exemplo)',
     sourceExcerpt: '“Plano Ritmo — 8 aulas/mês, horário fixo — R$ 420/mês.”',
     sourceLabel: 'Fonte',
@@ -56,6 +71,37 @@ export const PT_BR: LandingCopy = {
     unavailable:
       'A demonstração ao vivo não está respondendo agora. Nenhum horário, preço ou resposta foi gerado.',
     received: 'Mensagem recebida. O time responde esta conversa.',
+    slotLabel: 'Horário reservado',
+    slotBooked: 'Aula experimental · amanhã 09:00 (exemplo)',
+    leadToken: 'Lead',
+    stages: ['Nova', 'Em conversa', 'Agendada', 'Cliente'],
+  },
+  funnel: {
+    title: 'Cada conversa tem lugar no funil',
+    intro:
+      'Contato novo, conversa, horário marcado, cliente ou perdida: a etapa é visível e muda com a conversa.',
+    stages: [
+      { name: 'Nova', line: 'Chegou por um canal e ganhou canal de origem.' },
+      { name: 'Em conversa', line: 'O agente responde com fonte ou chama o time.' },
+      { name: 'Agendada', line: 'Horário reservado sem conflito na agenda.' },
+      { name: 'Cliente', line: 'Venda concluída e cobrança confirmada.' },
+      { name: 'Perdida', line: 'Motivo registrado; pode ser retomada.' },
+    ],
+    sampleLeads: ['Beatriz N.', 'Thiago V.', 'Helena P.', 'Marcos O.'],
+    rows: [
+      {
+        title: 'Funil',
+        body: 'O time vê quem precisa de gente e assume a conversa sem perder o histórico.',
+      },
+      {
+        title: 'Agenda',
+        body: 'Marcar, remarcar e cancelar respeitam o expediente e os horários ocupados.',
+      },
+      {
+        title: 'Cobrança',
+        body: 'Plano pago só vira ativo quando o provedor confirma o pagamento por webhook assinado.',
+      },
+    ],
   },
   channelsTitle: 'Cinco canais, um funil',
   channels: [
@@ -66,34 +112,15 @@ export const PT_BR: LandingCopy = {
     },
     {
       kind: 'widget',
-      name: 'Widget do site',
-      desc: 'Uma linha de script no seu site, com a mesma base.',
+      name: 'Site',
+      desc: 'Uma linha de script no site, com a mesma base de conhecimento.',
     },
     { kind: 'voz', name: 'Voz', desc: 'Conversa falada no widget, com transcrição.' },
-    {
-      kind: 'telegram',
-      name: 'Telegram',
-      desc: 'Bot oficial do negócio com catálogo e agendamento.',
-    },
+    { kind: 'telegram', name: 'Telegram', desc: 'Bot do negócio com catálogo e agendamento.' },
     {
       kind: 'instagram',
       name: 'Instagram',
       desc: 'DMs respondidas dentro da janela oficial da plataforma.',
-    },
-  ],
-  howTitle: 'Funil, agenda e cobrança no mesmo sistema',
-  steps: [
-    {
-      title: 'Funil',
-      body: 'Cada contato tem uma etapa visível: nova, em conversa, agendada, cliente ou perdida. Quando precisa de gente, o time é chamado.',
-    },
-    {
-      title: 'Agenda',
-      body: 'O horário é oferecido e marcado dentro da conversa, respeitando o seu expediente.',
-    },
-    {
-      title: 'Cobrança',
-      body: 'O comprovante enviado pelo cliente vira valor e pagador extraídos, para o time aprovar.',
     },
   ],
   plansTitle: 'Planos por negócio',
@@ -104,17 +131,25 @@ export const PT_BR: LandingCopy = {
   faqTitle: 'Perguntas frequentes',
   faq: [
     {
-      q: 'O Kavren inventa preço ou desconto?',
-      a: 'Não. Ele responde com base nos documentos cadastrados e cita a fonte. Sem fonte confirmada, passa para o time.',
+      q: 'O Tovena inventa preço ou desconto?',
+      a: 'Não. A resposta vem dos documentos cadastrados e cita a fonte. Sem fonte confirmada, a conversa passa para o time.',
     },
     {
       q: 'Como funciona o pagamento do plano?',
-      a: 'Plano mensal no Pix, ou metade agora e metade em 15 dias; no pacote anual, até 12× sem juros.',
+      a: 'Plano mensal no Pix, ou metade agora e metade em 15 dias; no pacote anual, até 12× sem juros. O plano só muda quando o provedor confirma.',
+    },
+    {
+      q: 'Quando uma conversa vai para uma pessoa?',
+      a: 'Quando o cliente pede atendimento humano, pede desconto fora da tabela ou quando falta fonte para responder. O time assume e devolve ao agente quando quiser.',
+    },
+    {
+      q: 'Os dados podem ser levados embora?',
+      a: 'Sim. Leads, conversas e faturas saem em CSV e a conta inteira sai em um backup JSON, a qualquer momento.',
     },
   ],
   closingTitle: 'O lead de agora não espera quatro horas.',
   closingBody:
-    'Crie sua conta, conecte o primeiro canal e acompanhe cada conversa com a fonte citada.',
+    'Criar a conta leva dois minutos; o primeiro canal e a base de preços entram depois, no próprio painel.',
   closingPrimary: 'Ativar atendimento',
   closingSecondary: 'Entrar',
   footer:

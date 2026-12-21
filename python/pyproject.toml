@@ -1,7 +1,7 @@
 [project]
-name = "pronto-evals"
+name = "tovena-evals"
 version = "1.0.0"
-description = "Kavren offline evals harness and document ingestion utilities"
+description = "Tovena offline evals harness and document ingestion utilities"
 requires-python = ">=3.11"
 dependencies = []
 

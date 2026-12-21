@@ -1,24 +1,35 @@
-import { useEffect, useState, type ReactNode } from 'react';
+import { useCallback, useEffect, useState, type ReactNode } from 'react';
 import { apiFetch } from '../lib/api.js';
-import { t, type Locale } from '../i18n/messages.js';
+import { useToast } from '../components/useToast.js';
+import { useT, type MsgKey } from '../i18n/messages.js';
 import { InvoiceSection } from './billing/InvoiceSection.js';
 import { PlanChange, type CheckoutChoice } from './billing/PlanChange.js';
 import { ReceiptModal } from './billing/ReceiptModal.js';
 import type { BillingData, InvoiceInfo } from './billing/types.js';
 import { UsageCard } from './billing/UsageCard.js';
 
-const RETURN_NOTICE: Record<string, string> = {
-  ok: 'Retorno do pagamento. A fatura passa a paga assim que o provedor confirmar.',
-  pendente: 'Pagamento em análise no provedor. A fatura atualiza quando ele confirmar.',
-  falhou: 'O pagamento não foi concluído. Você pode tentar de novo na fatura.',
-  cancelado: 'Pagamento cancelado. A fatura continua em aberto.',
-};
-
-export function BillingPage({ locale }: { locale: Locale }): ReactNode {
+export function BillingPage(): ReactNode {
+  const t = useT();
+  const { notify, toast } = useToast();
   const [data, setData] = useState<BillingData | null>(null);
   const [receipt, setReceipt] = useState<InvoiceInfo | null>(null);
   const [error, setError] = useState('');
   const returned = new URLSearchParams(window.location.search).get('pagamento') ?? '';
+  const returnKey = `billing.return.${returned}` as MsgKey;
+  const hasReturnNotice = ['ok', 'pendente', 'falhou', 'cancelado'].includes(returned);
+
+  const load = useCallback(
+    () =>
+      apiFetch<BillingData>('/api/billing')
+        .then(setData)
+        .catch((err: unknown) =>
+          setError(err instanceof Error ? err.message : t('billing.loadError')),
+        ),
+    [t],
+  );
+  useEffect(() => {
+    void load();
+  }, []);
 
   async function openCheckout(url: string, body?: CheckoutChoice): Promise<void> {
     setError('');
@@ -29,27 +40,30 @@ export function BillingPage({ locale }: { locale: Locale }): ReactNode {
       });
       if (res.checkoutUrl) window.location.assign(res.checkoutUrl);
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Erro ao abrir o pagamento.');
+      setError(err instanceof Error ? err.message : t('billing.openError'));
     }
   }
 
-  useEffect(() => {
-    apiFetch<BillingData>('/api/billing')
-      .then(setData)
-      .catch((err: unknown) =>
-        setError(err instanceof Error ? err.message : 'Erro ao carregar a cobrança.'),
-      );
-  }, []);
+  async function cancelCharge(id: string): Promise<void> {
+    setError('');
+    try {
+      await apiFetch(`/api/billing/invoices/${id}/cancel`, { method: 'POST', body: '{}' });
+      notify(t('billing.cancelDone'));
+      await load();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : t('billing.cancelFailed'));
+    }
+  }
 
   return (
     <div className="cobranca">
       <div className="cabeca-pagina">
-        <h1>{t(locale, 'billing.title')}</h1>
+        <h1>{t('billing.title')}</h1>
       </div>
 
-      {RETURN_NOTICE[returned] && (
+      {hasReturnNotice && (
         <p className="cob-aviso surgir" role="status">
-          {RETURN_NOTICE[returned]}
+          {t(returnKey)}
         </p>
       )}
       {error && (
@@ -63,18 +77,18 @@ export function BillingPage({ locale }: { locale: Locale }): ReactNode {
           <UsageCard data={data} />
           <PlanChange
             data={data}
-            locale={locale}
             onCheckout={(choice) => openCheckout('/api/billing/checkout', choice)}
           />
           <InvoiceSection
             invoices={data.invoices}
             onPay={(id) => openCheckout(`/api/billing/invoices/${id}/pay`)}
+            onCancel={cancelCharge}
             onReceipt={setReceipt}
           />
         </div>
       ) : (
         !error && (
-          <div className="cobranca-grid" aria-busy="true" aria-label="Carregando cobrança">
+          <div className="cobranca-grid" aria-busy="true" aria-label={t('billing.loading')}>
             <div className="esqueleto cob-resumo cob-esqueleto" />
             <div className="esqueleto cob-esqueleto alto" />
             <div className="esqueleto cob-esqueleto alto" />
@@ -83,6 +97,7 @@ export function BillingPage({ locale }: { locale: Locale }): ReactNode {
       )}
 
       <ReceiptModal invoice={receipt} onClose={() => setReceipt(null)} />
+      {toast}
     </div>
   );
 }

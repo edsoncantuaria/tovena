@@ -1,23 +1,20 @@
 import type { ReactNode } from 'react';
+import { useT } from '../../i18n/messages.js';
 
-const STAGES = [
-  { id: 'nova', label: 'Nova' },
-  { id: 'em-conversa', label: 'Em conversa' },
-  { id: 'agendada', label: 'Agendada' },
-  { id: 'cliente', label: 'Cliente' },
-];
+const STAGES = ['nova', 'em-conversa', 'agendada', 'cliente'] as const;
 
 export function StageBar({ stage }: { stage: string }): ReactNode {
-  const current = STAGES.findIndex((s) => s.id === stage);
+  const t = useT();
+  const current = STAGES.findIndex((s) => s === stage);
   return (
-    <ol className="etapas" aria-label="Etapas do atendimento">
+    <ol className="etapas" aria-label={t('conv.stages')}>
       {STAGES.map((s, index) => (
         <li
-          key={s.id}
+          key={s}
           className={index <= current ? 'feita' : undefined}
           aria-current={index === current ? 'step' : undefined}
         >
-          {s.label}
+          {t(`stage.${s}`)}
         </li>
       ))}
     </ol>

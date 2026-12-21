@@ -4,7 +4,7 @@ import { createDb } from '../db/client.js';
 import type { Env } from '../env.js';
 import { resolveSession, type AuthSession } from './service.js';
 
-export const SESSION_COOKIE = 'kavren_session';
+export const SESSION_COOKIE = 'tovena_session';
 
 export interface AppVariables {
   session: AuthSession;

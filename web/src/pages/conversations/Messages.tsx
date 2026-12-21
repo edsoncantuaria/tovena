@@ -1,9 +1,12 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { InfoIcon } from '../../components/Icons.js';
 import { formatTime } from '../../lib/format.js';
+import { INTL_LOCALE, useLocale, useT } from '../../i18n/messages.js';
 import type { MessageItem } from './types.js';
 
 export function Messages({ messages }: { messages: MessageItem[] }): ReactNode {
+  const t = useT();
+  const locale = useLocale();
   const [openSource, setOpenSource] = useState<string | null>(null);
   const box = useRef<HTMLDivElement>(null);
 
@@ -31,7 +34,7 @@ export function Messages({ messages }: { messages: MessageItem[] }): ReactNode {
                 aria-expanded={openSource === m.id}
                 onClick={() => setOpenSource(openSource === m.id ? null : m.id)}
               >
-                Fonte: {m.sourceAnchor} <InfoIcon />
+                {t('conv.source')}: {m.sourceAnchor} <InfoIcon />
               </button>
             )}
             {openSource === m.id && (
@@ -40,15 +43,15 @@ export function Messages({ messages }: { messages: MessageItem[] }): ReactNode {
               </div>
             )}
             <time dateTime={m.createdAt}>
-              {m.sender === 'human' ? 'Equipe · ' : ''}
-              {formatTime(m.createdAt)}
+              {m.sender === 'human' ? `${t('conv.team')} · ` : ''}
+              {formatTime(m.createdAt, locale)}
               {m.latencyMs
-                ? ` · respondeu em ${(m.latencyMs / 1000).toFixed(1).replace('.', ',')} s`
+                ? ` · ${t('conv.repliedIn', { s: (m.latencyMs / 1000).toLocaleString(INTL_LOCALE[locale], { maximumFractionDigits: 1, minimumFractionDigits: 1 }) })}`
                 : ''}
             </time>
           </div>
         ))}
-        {messages.length === 0 && <p className="conv-vazio">Ainda não há mensagens neste fio.</p>}
+        {messages.length === 0 && <p className="conv-vazio">{t('conv.noMessages')}</p>}
       </div>
     </div>
   );

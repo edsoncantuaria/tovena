@@ -24,7 +24,7 @@ type InvoiceRow = typeof invoices.$inferSelect;
 
 function describeCharge(planId: string, cycle: string, receiptNumber: string): string {
   const plan = getPlanById(planId);
-  return `Kavren ${plan.name} (${cycle === 'annual' ? 'anual' : 'mensal'}) · ${receiptNumber}`;
+  return `Tovena ${plan.name} (${cycle === 'annual' ? 'anual' : 'mensal'}) · ${receiptNumber}`;
 }
 
 function firstChargeCents(invoice: InvoiceRow): number {
@@ -43,7 +43,7 @@ export async function createPlanCheckout(
   const amounts = calculateCheckoutAmounts(req);
   const now = new Date().toISOString();
   const invoiceId = newId('inv');
-  const receiptNumber = `PR-${new Date().getUTCFullYear()}-${randomToken(3).toUpperCase()}`;
+  const receiptNumber = `TV-${new Date().getUTCFullYear()}-${randomToken(3).toUpperCase()}`;
 
   const session = await createCheckoutSession(env, req.provider, {
     invoiceId,
@@ -91,7 +91,7 @@ export async function startInvoicePayment(
     .from(invoices)
     .where(and(eq(invoices.id, invoiceId), eq(invoices.tenantId, tenantId)))
     .get();
-  if (!invoice || invoice.status === 'paid') return null;
+  if (!invoice || invoice.status === 'paid' || invoice.status === 'cancelled') return null;
 
   const chargeCents =
     invoice.status === 'partial' ? invoice.remainingCents : firstChargeCents(invoice);
@@ -221,4 +221,59 @@ export async function listTenantInvoices(db: Database, tenantId: string) {
     .from(invoices)
     .where(eq(invoices.tenantId, tenantId))
     .orderBy(desc(invoices.createdAt));
+}
+
+export class InvoiceStateError extends Error {
+  constructor(readonly code: 'ALREADY_PAID' | 'NO_PAYMENT') {
+    super(code);
+  }
+}
+
+/**
+ * Cancela a cobrança em aberto sem tocar no que já foi pago: fatura sem pagamento vira
+ * `cancelled`; fatura parcial só perde o link do saldo e continua `partial` com o valor pago.
+ */
+export async function cancelOpenInvoice(db: Database, tenantId: string, invoiceId: string) {
+  const invoice = await db
+    .select()
+    .from(invoices)
+    .where(and(eq(invoices.id, invoiceId), eq(invoices.tenantId, tenantId)))
+    .get();
+  if (!invoice) return null;
+  if (invoice.status === 'paid') throw new InvoiceStateError('ALREADY_PAID');
+  await db
+    .update(invoices)
+    .set({
+      chargeCents: 0,
+      checkoutUrl: null,
+      status: invoice.paidCents > 0 ? invoice.status : 'cancelled',
+    })
+    .where(eq(invoices.id, invoice.id));
+  return db.select().from(invoices).where(eq(invoices.id, invoice.id)).get();
+}
+
+export async function getInvoiceReceipt(db: Database, tenantId: string, invoiceId: string) {
+  const invoice = await db
+    .select()
+    .from(invoices)
+    .where(and(eq(invoices.id, invoiceId), eq(invoices.tenantId, tenantId)))
+    .get();
+  if (!invoice) return null;
+  if (invoice.paidCents === 0) throw new InvoiceStateError('NO_PAYMENT');
+  const tenant = await db.select().from(tenants).where(eq(tenants.id, tenantId)).get();
+  return {
+    receiptNumber: invoice.receiptNumber,
+    business: tenant?.name ?? '',
+    planId: invoice.planId,
+    billingCycle: invoice.billingCycle,
+    paymentMethod: invoice.paymentMethod,
+    installments: invoice.installments,
+    amountCents: invoice.amountCents,
+    paidCents: invoice.paidCents,
+    remainingCents: invoice.remainingCents,
+    secondDueAt: invoice.secondDueAt,
+    status: invoice.status,
+    paidAt: invoice.paidAt,
+    issuedAt: invoice.createdAt,
+  };
 }

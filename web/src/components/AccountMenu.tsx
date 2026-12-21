@@ -1,29 +1,32 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { Download, LogOut } from 'lucide-react';
 import type { SessionUser } from '../lib/api.js';
-import type { Locale } from '../i18n/messages.js';
-import { Seletor } from './Controles.js';
-
-interface AccountMenuProps {
-  session: SessionUser;
-  locale: Locale;
-  onLocaleChange: (loc: Locale) => void;
-  onLogout: () => void;
-}
+import { useT } from '../i18n/messages.js';
 
 function initials(name: string): string {
-  const words = name.trim().split(/\s+/);
-  return words
+  return name
+    .trim()
+    .split(/\s+/)
     .slice(0, 2)
     .map((w) => w.charAt(0).toUpperCase())
     .join('');
 }
 
+const EXPORTS = [
+  ['account.exportLeads', '/api/export/leads.csv'],
+  ['account.exportConversations', '/api/export/conversations.csv'],
+  ['account.exportInvoices', '/api/export/invoices.csv'],
+  ['account.backup', '/api/export/backup.json'],
+] as const;
+
 export function AccountMenu({
   session,
-  locale,
-  onLocaleChange,
   onLogout,
-}: AccountMenuProps): ReactNode {
+}: {
+  session: SessionUser;
+  onLogout: () => void;
+}): ReactNode {
+  const t = useT();
   const [open, setOpen] = useState(false);
   const root = useRef<HTMLDivElement>(null);
 
@@ -52,32 +55,26 @@ export function AccountMenu({
         type="button"
         className="conta-botao"
         aria-expanded={open}
-        aria-label={`Conta de ${session.tenantName}`}
+        aria-haspopup="menu"
+        aria-label={t('account.label', { name: session.tenantName })}
         onClick={() => setOpen((v) => !v)}
       >
         <span className="conta-sigla">{initials(session.tenantName)}</span>
         <span className="nome-conta">{session.tenantName}</span>
       </button>
       {open && (
-        <div className="conta-menu">
+        <div className="conta-menu" role="menu" aria-label={t('account.menu')}>
           <strong>{session.tenantName}</strong>
-          {session.isDemo && <span className="chip">dados de demonstração</span>}
-          <label>
-            Idioma
-            <Seletor
-              compact
-              label="Idioma"
-              value={locale}
-              options={[
-                { value: 'pt-BR', label: 'PT' },
-                { value: 'en', label: 'EN' },
-                { value: 'es', label: 'ES' },
-              ]}
-              onChange={(v) => onLocaleChange(v as Locale)}
-            />
-          </label>
-          <button type="button" className="btn btn-fantasma" onClick={onLogout}>
-            Sair
+          {session.isDemo && <span className="chip">{t('account.demoData')}</span>}
+          {EXPORTS.map(([key, href]) => (
+            <a key={href} role="menuitem" className="conta-item" href={href} download>
+              <Download size={15} aria-hidden="true" />
+              {t(key)}
+            </a>
+          ))}
+          <button type="button" role="menuitem" className="conta-item" onClick={onLogout}>
+            <LogOut size={15} aria-hidden="true" />
+            {t('account.logout')}
           </button>
         </div>
       )}

@@ -1,44 +1,21 @@
-import { readdirSync, readFileSync } from 'node:fs';
-import { resolve } from 'node:path';
-import { Miniflare } from 'miniflare';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import { app } from '../src/index.js';
 import type { Env } from '../src/env.js';
 import { hmacSha256Hex } from '../src/lib/crypto.js';
 import { fakeMercadoPago } from './support/fake-mercadopago.js';
 import { defaultLimiter } from '../src/lib/rate-limit.js';
+import { createTestEnv, type TestEnv } from './support/test-env.js';
 
-let mf: Miniflare;
+let testEnv: TestEnv;
 let env: Env;
 
 beforeAll(async () => {
-  mf = new Miniflare({
-    modules: true,
-    script: 'export default { fetch() { return new Response("ok"); } }',
-    d1Databases: { DB: 'test-db' },
-  });
-  const d1 = await mf.getD1Database('DB');
-  for (const file of readdirSync(resolve('migrations')).sort()) {
-    const sql = readFileSync(resolve('migrations', file), 'utf-8');
-    for (const stmt of sql
-      .split(';')
-      .map((s) => s.trim())
-      .filter(Boolean)) {
-      await d1.prepare(stmt).run();
-    }
-  }
-  env = {
-    DB: d1,
-    APP_URL: 'http://127.0.0.1:8791',
-    STRIPE_WEBHOOK_SECRET: 'whsec_test',
-    MERCADOPAGO_WEBHOOK_SECRET: 'mp_secret_test',
-    WAHA_WEBHOOK_SECRET: 'waha_secret_test',
-    TELEGRAM_WEBHOOK_SECRET: 'tg_secret_test',
-  };
+  testEnv = await createTestEnv();
+  env = testEnv.env;
 });
 
 afterAll(async () => {
-  await mf.dispose();
+  await testEnv.dispose();
 });
 
 function extractCookie(res: Response): string {
@@ -46,7 +23,7 @@ function extractCookie(res: Response): string {
   return raw.split(';')[0] ?? '';
 }
 
-describe('Kavren API integration', () => {
+describe('Tovena API integration', () => {
   it('registers owners, enforces tenant isolation, runs agent with citation, billing, and MCP', async () => {
     defaultLimiter.reset();
 

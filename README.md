@@ -1,37 +1,27 @@
 <a id="readme-top"></a>
 
 <div align="center">
-  <img src="web/public/favicon.svg" alt="Kavren logo" width="80" height="80" />
-  <h1>Kavren</h1>
-  <p><strong>Multichannel AI salesperson for clinics, studios, workshops and schools: site widget, WhatsApp, voice, Telegram and Instagram DMs, with funnel, scheduling and billing.</strong></p>
-  <p>Answers leads in seconds citing exact catalog sources, books appointments directly into your schedule, extracts payment receipts for your team to approve, and hands off to your team when needed.</p>
-  <p>
-    <a href="#quickstart">Quickstart</a> ·
-    <a href="#what-it-validates">What it validates</a> ·
-    <a href="#how-to-test">How to test</a> ·
-    <a href="docs/decisions.md">Decisions</a> ·
-    <a href="LICENSE">License</a>
-  </p>
+  <img src="docs/assets/logo.svg" alt="Tovena logo" width="80" height="80" />
+  <h1>Tovena</h1>
+  <p><strong>Multichannel AI salesperson for clinics, studios, workshops and schools: site widget, WhatsApp, voice, Telegram and Instagram DMs, with funnel, agenda and billing.</strong></p>
   <p><strong>English</strong> · <a href="README.pt-BR.md">Português (BR)</a> · <a href="README.es.md">Español</a></p>
 </div>
 
-![Kavren landing page](docs/screenshots/landing.png)
+![Tovena landing page](docs/screenshots/landing.png)
 
-| Sales funnel | Conversations (mobile) |
-|---|---|
-| ![Sales funnel](docs/screenshots/funil.png) | ![Conversations on mobile](docs/screenshots/conversas-mobile.png) |
-
+| Sales funnel | Conversations | Agenda | Conversation on mobile |
+|---|---|---|---|
+| ![Sales funnel](docs/screenshots/funil.png) | ![Conversations](docs/screenshots/conversas.png) | ![Agenda](docs/screenshots/agenda.png) | ![Conversation on mobile](docs/screenshots/conversas-mobile.png) |
 
 > [!IMPORTANT]
-> Demo data (Estúdio Vento) is strictly optional via `npm run seed:demo`. In production, real providers (OpenRouter, SMTP/mailer, WAHA/Meta, Telegram, Instagram, Voice, Stripe, Mercado Pago) are configured via environment variables (see `.env.example`).
+> Demo data (Estúdio Vento) is optional (`npm run seed:demo`) and is refused when `TOVENA_ENV=production`. In production every provider (OpenRouter, SMTP/mailer, WAHA/Meta, Telegram, Instagram, voice, Stripe, Mercado Pago) comes from environment variables (see `.env.example`).
 
 ## What it is
-Kavren is a multi-tenant SaaS sales platform for businesses that run on appointments, built with **Cloudflare Workers**, **D1**, **Hono**, **Drizzle ORM**, **React 19 + Vite (TypeScript)**, and a **Python (`pytest`/`ruff`) evals harness**. Every lead across site widget, WhatsApp (WAHA & Meta Cloud API), Telegram, Instagram DMs, and Voice lands in a single funnel (lean cards, lead detail in a drawer, stage progress line; `Nova → Em conversa → Agendada → Cliente → Perdida`) and unified conversation inbox.
+Tovena is a multi-tenant SaaS for businesses that run on appointments, built with **Cloudflare Workers**, **D1**, **Hono**, **Drizzle ORM**, **React 19 + Vite (TypeScript)** and a **Python (`pytest`/`ruff`) evals harness**. Every conversation — site widget, WhatsApp (WAHA and Meta Cloud API), Telegram, Instagram DMs or voice — becomes a lead in one funnel (`Nova → Em conversa → Agendada → Cliente → Perdida`) with its source channel, a unified conversation view, an agenda, reports, exports and plan billing. The whole interface is available in pt-BR, English and Spanish.
 
 ## What it is not
-- Not an unrestricted chatbot: Kavren refuses to invent prices or discounts and escalates to a human agent when no catalog source matches.
-- Not a full ERP/CRM: focused on fast lead response, qualification, booking, and plan billing.
-- Not a standalone demo: agent tool use, RAG with citations, document extraction, MCP server, and evals are integrated directly into the product lifecycle.
+- Not an unrestricted chatbot: it never invents prices or discounts and hands the conversation to a person when no catalog source matches.
+- Not a full ERP/CRM: it is focused on fast answers, qualification, booking and plan billing.
 
 ## Quickstart
 ```bash
@@ -40,24 +30,37 @@ npm run db:migrate:local
 npm run seed:demo
 npm run dev
 ```
-Open `http://127.0.0.1:8791`. The optional `seed:demo` script (fixture in `tests/support/`, never part of the Worker bundle) prints the local owner credentials for the fictional business *Estúdio Vento*.
+Open `http://127.0.0.1:8791`. `seed:demo` (a fixture in `tests/support/`, never part of the Worker bundle) prints the local owner credentials of the fictional business *Estúdio Vento*.
+
+## Product tour
+- **Funnel** — five stages, search, source-channel combobox with removable chips, lead drawer, "lost" with a recorded reason and one-click resume, report and CSV exports under `…`.
+- **Conversations** — list with channel filter, thread with cited sources, team takeover, receipt extraction, and an on-demand panel with the lead context, its agenda and the agent trajectory.
+- **Agenda** — book, reschedule, cancel (with confirmation) and complete appointments; conflicts are refused; cancelling the last future slot returns the lead to *Em conversa*.
+- **Agent** — knowledge base with price sources, tone, hours, confidence threshold, MCP tokens (create/revoke).
+- **Channels** — switch each channel on/off, widget code.
+- **Billing** — plans, Pix, card 2–12× (annual), half now / half later, cancel an open charge without erasing payments, server-side receipt, invoice CSV.
+- **Account** — full JSON backup of the tenant.
 
 ## What it validates
-| Rule / Input | Server & Client Enforcement | Test Coverage |
+| Rule / Input | Server & client enforcement | Test coverage |
 |---|---|---|
-| Account registration & login (email, 8+ char password, unique email) | Zod `registerSchema`/`loginSchema` + PBKDF2-SHA256 | [tests/api-integration.test.ts](tests/api-integration.test.ts) |
-| Tenant isolation / IDOR prevention | `requireAuth` + `tenant_id` scoping on all queries | [tests/api-integration.test.ts](tests/api-integration.test.ts) |
-| Password recovery sends a real e-mail (SMTP over TCP or HTTP bridge); unconfigured = visible HTTP 503, token never returned | `src/lib/smtp.ts`, `MailerNotConfiguredError` | [tests/smtp.test.ts](tests/smtp.test.ts), [tests/api-integration.test.ts](tests/api-integration.test.ts) |
-| RAG citations & price grounding | `chunkDocument` + `retrieveTopK` + refusal/handoff | [tests/rag-and-extraction.test.ts](tests/rag-and-extraction.test.ts) |
-| Document extraction schema & `needs_review` | Zod `extractedDocumentSchema` + confidence rule | [tests/rag-and-extraction.test.ts](tests/rag-and-extraction.test.ts) |
-| Billing cycles (2–12× annual only, 50/50 partial, Pix) | `calculateCheckoutAmounts` + server enforcement | [tests/billing-and-channels.test.ts](tests/billing-and-channels.test.ts) |
-| Payments only settle via provider confirmation: signed webhook → provider lookup → amount match → idempotent apply | HMAC-SHA256 (Meta/Stripe/Mercado Pago) + `webhook_events` + atomic charge claim | [tests/api-integration.test.ts](tests/api-integration.test.ts) |
-| MCP token auth & tool allowlist | Bearer hash lookup + explicit `ALLOWED_MCP_TOOLS` | [tests/api-integration.test.ts](tests/api-integration.test.ts) |
-| Responsive layout (390/768/1366/1440) & reduced-motion | Playwright E2E assertions | [e2e/kavren.spec.ts](e2e/kavren.spec.ts) |
-| 22 golden agent/RAG/refusal/i18n eval cases | Offline Python runner | [python/tests/test_evals.py](python/tests/test_evals.py) |
+| Registration & login (e-mail, 8+ char password, unique e-mail) | Zod schemas + PBKDF2-SHA256 | [tests/api-integration.test.ts](tests/api-integration.test.ts) |
+| Tenant isolation (leads, appointments, exports, receipts, invoices) | `requireAuth` + `tenant_id` on every query; 404 for foreign resources | [tests/journey.test.ts](tests/journey.test.ts), [tests/exports-and-billing-state.test.ts](tests/exports-and-billing-state.test.ts) |
+| Catalog document → cited in the conversation → lead in the funnel with source channel | RAG + `processInboundMessage` | [tests/journey.test.ts](tests/journey.test.ts) |
+| Appointment conflicts, reschedule, cancel returns lead to *Em conversa* | `src/appointments/service.ts` shared by REST and agent tool | [tests/journey.test.ts](tests/journey.test.ts) |
+| Password recovery: real e-mail or visible 503 | `src/lib/smtp.ts`, `MailerNotConfiguredError` | [tests/smtp.test.ts](tests/smtp.test.ts) |
+| Payments settle only through provider confirmation (signed webhook → provider lookup → amount match → idempotent) | HMAC + `webhook_events` + atomic charge claim | [tests/api-integration.test.ts](tests/api-integration.test.ts) |
+| Cancelling an open charge never erases a payment; receipt only with payment | `cancelOpenInvoice`, `getInvoiceReceipt` | [tests/exports-and-billing-state.test.ts](tests/exports-and-billing-state.test.ts) |
+| Exports are tenant-scoped, CSV formulas neutralised, backup omits secrets | `src/lib/csv.ts`, `src/routes/exports.ts` | [tests/exports-and-billing-state.test.ts](tests/exports-and-billing-state.test.ts) |
+| Demo seed refused in production; session cookie `Secure` on https | `assertDemoSeedAllowed`, `isHttps` | [tests/exports-and-billing-state.test.ts](tests/exports-and-billing-state.test.ts), [tests/journey.test.ts](tests/journey.test.ts) |
+| Funnel report from real data | `buildFunnelReport` | [tests/exports-and-billing-state.test.ts](tests/exports-and-billing-state.test.ts) |
+| RAG citations, document extraction, billing math | `chunkDocument`, `extractDocumentFromText`, `calculateCheckoutAmounts` | [tests/rag-and-extraction.test.ts](tests/rag-and-extraction.test.ts), [tests/billing-and-channels.test.ts](tests/billing-and-channels.test.ts) |
+| MCP token auth & tool allowlist | Bearer hash lookup + `ALLOWED_MCP_TOOLS` | [tests/api-integration.test.ts](tests/api-integration.test.ts) |
+| UI journeys, responsive layout (390/768/1366/1440), reduced motion, EN interface | Playwright | [e2e/tovena.spec.ts](e2e/tovena.spec.ts) |
+| Golden agent/RAG/refusal/i18n eval cases | Offline Python runner | [python/tests/test_evals.py](python/tests/test_evals.py) |
 
 ## How to test
-These are the exact commands executed in CI (`.github/workflows/ci.yml`), requiring zero external API keys or network access:
+The commands CI runs (`.github/workflows/ci.yml`); no external API keys or network needed:
 ```bash
 npm run check
 npm run test
@@ -67,17 +70,15 @@ npm run screenshots
 cd python && uv run ruff check . && uv run pytest -q
 ```
 
-## Configuration & Deploy
-1. Copy `.env.example` to `.dev.vars` (local) or configure secrets with `wrangler secret put <NAME>`.
-2. Create a D1 database (`wrangler d1 create kavren-db`) and update `database_id` in `wrangler.toml`.
-3. Apply migrations (`wrangler d1 migrations apply kavren-db --remote`) and deploy (`npm run build:web && wrangler deploy`).
+## Configure and deploy
+1. Create the D1 database (`wrangler d1 create tovena-db`), put its id in `wrangler.toml` and apply migrations with `wrangler d1 migrations apply tovena-db --remote`.
+2. Set secrets with `wrangler secret put <NAME>` (names in `.env.example`): `SESSION_SECRET`, `OPENROUTER_API_KEY` (model via `OPENROUTER_MODEL`), channel secrets and the e-mail/payment providers below. Set `APP_URL` to the public https origin and `TOVENA_ENV=production`.
+3. **E-mail (password recovery):** `SMTP_HOST`, `SMTP_PORT` (587 STARTTLS, 465 implicit TLS), `SMTP_USER`, `SMTP_PASS`, `SMTP_FROM`; or `MAILER_WEBHOOK_URL` (+ `MAILER_WEBHOOK_SECRET`). Without either, recovery fails visibly (HTTP 503).
+4. **Payments:** `MERCADOPAGO_ACCESS_TOKEN` and/or `STRIPE_SECRET_KEY`. An invoice only becomes paid after the signed webhook arrives and the provider confirms payment and amount. Webhooks: `https://<APP_URL>/api/webhooks/mercadopago` (`MERCADOPAGO_WEBHOOK_SECRET`) and `https://<APP_URL>/api/webhooks/stripe` (`STRIPE_WEBHOOK_SECRET`). Provider not configured → visible HTTP 503.
+5. `npm run build`, then `wrangler deploy`.
+
+## Credits and licences
+Icons: [lucide-react](https://lucide.dev) (ISC). Fonts: Bricolage Grotesque, Hanken Grotesk, Spline Sans Mono through `@fontsource-variable` (SIL OFL 1.1). Flags: flag-icons (MIT).
 
 ## License
 MIT — Edson Cantuaria A. Neto ([edsondev.com.br](https://edsondev.com.br)).
-
-## Configure and deploy
-1. Create the D1 database (`wrangler d1 create kavren-db`) and put its id in `wrangler.toml`; apply migrations with `wrangler d1 migrations apply kavren-db --remote`.
-2. Set secrets with `wrangler secret put <NAME>` (names in `.env.example`): `SESSION_SECRET`, `OPENROUTER_API_KEY` (model via `OPENROUTER_MODEL`), channel secrets, and the payment/e-mail providers below. Set `APP_URL` to the public https origin.
-3. **E-mail (password recovery):** `SMTP_HOST`, `SMTP_PORT` (587 = STARTTLS, 465 = implicit TLS), `SMTP_USER`, `SMTP_PASS`, `SMTP_FROM` send over a real TCP socket (`cloudflare:sockets`); alternatively `MAILER_WEBHOOK_URL` (+ `MAILER_WEBHOOK_SECRET`) for an HTTP mail bridge. Without either, recovery fails visibly (HTTP 503).
-4. **Payments:** set `MERCADOPAGO_ACCESS_TOKEN` and/or `STRIPE_SECRET_KEY`. Checkout is created at the provider; an invoice only becomes paid after the signed webhook arrives and the provider confirms the payment and amount. Point the webhooks to `https://<APP_URL>/api/webhooks/mercadopago` (secret in `MERCADOPAGO_WEBHOOK_SECRET`, HMAC `x-signature`) and `https://<APP_URL>/api/webhooks/stripe` (`STRIPE_WEBHOOK_SECRET`, event `checkout.session.*`). Card installments (2–12×) are annual-only; "half now, half later" opens a second checkout for the balance.
-5. `npm run build` then `wrangler deploy`.

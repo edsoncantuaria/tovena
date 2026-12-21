@@ -2,6 +2,7 @@ import type { Database } from '../db/client.js';
 import type { RetrievedChunk } from '../rag/retrieve.js';
 import { normalizeText } from '../lib/text.js';
 import type { LlmProvider } from './provider.js';
+import { addOneHour } from '../appointments/service.js';
 import { executeAgentTool } from './tools.js';
 import type { AgentCitation, AgentTurnInput, AgentTurnResult, TrajectoryStep } from './types.js';
 
@@ -103,18 +104,20 @@ export async function runAgentTurn(
         durationMs: Date.now() - t1,
       });
 
-      return {
-        reply: localizedBookingConfirmed(input.locale, tomorrow, chosenSlot),
-        confidence: 0.95,
-        citation: null,
-        needsHuman: false,
-        handoffReason: null,
-        suggestedStage: 'agendada',
-        bookedSlot: startsAt,
-        trajectory,
-        latencyMs: Math.max(15, Date.now() - started),
-        modelUsed: llmProvider?.name ?? 'grounded-rules',
-      };
+      if (booked.ok) {
+        return {
+          reply: localizedBookingConfirmed(input.locale, tomorrow, chosenSlot),
+          confidence: 0.95,
+          citation: null,
+          needsHuman: false,
+          handoffReason: null,
+          suggestedStage: 'agendada',
+          bookedSlot: startsAt,
+          trajectory,
+          latencyMs: Math.max(15, Date.now() - started),
+          modelUsed: llmProvider?.name ?? 'grounded-rules',
+        };
+      }
     }
 
     return {
@@ -287,10 +290,4 @@ function localizedBookingConfirmed(locale: string, dateIso: string, slot: string
 function nextBusinessDateIso(): string {
   const d = new Date(Date.now() + 86_400_000);
   return d.toISOString().slice(0, 10);
-}
-
-function addOneHour(slot: string): string {
-  const [hStr, mStr] = slot.split(':');
-  const h = (Number(hStr ?? '9') + 1) % 24;
-  return `${String(h).padStart(2, '0')}:${mStr ?? '00'}`;
 }

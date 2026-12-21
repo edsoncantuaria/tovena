@@ -125,7 +125,7 @@ function wrap76(base64: string): string {
 }
 
 export function buildMimeMessage(from: string, message: EmailMessage, now = new Date()): string {
-  const boundary = `kavren-${crypto.randomUUID()}`;
+  const boundary = `tovena-${crypto.randomUUID()}`;
   const fromAddress = extractAddress(from);
   const domain = fromAddress.split('@')[1] ?? 'localhost';
   const part = (type: string, body: string): string =>

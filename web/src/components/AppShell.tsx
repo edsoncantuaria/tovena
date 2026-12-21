@@ -1,8 +1,12 @@
-import type { ReactNode } from 'react';
+import { useState, type FormEvent, type MouseEvent, type ReactNode } from 'react';
+import { Plus, Search } from 'lucide-react';
 import { AccountMenu } from './AccountMenu.js';
 import { BrandLogo, NavIcon } from './Icons.js';
+import { Seletor } from './Controles.js';
+import { opcoesIdioma } from './idiomas.js';
+import { ShellCtaContext, type ShellCta } from './ShellCta.js';
 import type { SessionUser } from '../lib/api.js';
-import { t, type Locale } from '../i18n/messages.js';
+import { useT, type Locale, type MsgKey } from '../i18n/messages.js';
 
 interface AppShellProps {
   route: string;
@@ -14,13 +18,20 @@ interface AppShellProps {
   children: ReactNode;
 }
 
-const NAV_ITEMS = [
+type Item = { path: string; key: MsgKey };
+
+const OPERATION: Item[] = [
   { path: '/painel', key: 'nav.funnel' },
   { path: '/conversas', key: 'nav.conversations' },
+  { path: '/agenda', key: 'nav.agenda' },
+];
+const SETUP: Item[] = [
   { path: '/agente', key: 'nav.agent' },
   { path: '/canais', key: 'nav.channels' },
   { path: '/cobranca', key: 'nav.billing' },
-] as const;
+];
+const BOTTOM: Item[] = [...OPERATION, SETUP[0] as Item];
+const MORE: Item[] = SETUP.slice(1);
 
 export function AppShell({
   route,
@@ -31,56 +42,102 @@ export function AppShell({
   onLogout,
   children,
 }: AppShellProps): ReactNode {
-  const go = (path: string) => (e: React.MouseEvent) => {
+  const t = useT();
+  const [cta, setCta] = useState<ShellCta | null>(null);
+  const [query, setQuery] = useState('');
+  const [moreOpen, setMoreOpen] = useState(false);
+  const go = (path: string) => (e: MouseEvent) => {
     e.preventDefault();
+    setMoreOpen(false);
     navigate(path);
   };
 
+  function search(e: FormEvent): void {
+    e.preventDefault();
+    const term = query.trim();
+    navigate(term ? `/conversas?q=${encodeURIComponent(term)}` : '/conversas');
+  }
+
+  const link = (item: Item, className: string, icon = false) => (
+    <a
+      key={item.path}
+      className={className}
+      href={item.path}
+      aria-current={route === item.path ? 'page' : undefined}
+      onClick={go(item.path)}
+    >
+      {icon && <NavIcon path={item.path} />}
+      {t(item.key)}
+    </a>
+  );
+
   return (
-    <div className="app">
-      <header className="barra">
-        <div className="barra-dentro">
-          <a className="marca" href="/" onClick={go('/')}>
-            <BrandLogo />
-            Kavren
-          </a>
-          <nav className="palavras" aria-label="Seções do painel">
-            {NAV_ITEMS.map((item) => (
-              <a
-                key={item.path}
-                className="palavra"
-                href={item.path}
-                aria-current={route === item.path ? 'page' : undefined}
-                onClick={go(item.path)}
-              >
-                {t(locale, item.key)}
-              </a>
-            ))}
-          </nav>
-          <AccountMenu
-            session={session}
-            locale={locale}
-            onLocaleChange={onLocaleChange}
-            onLogout={onLogout}
-          />
-        </div>
-      </header>
+    <ShellCtaContext.Provider value={setCta}>
+      <div className="app">
+        <header className="barra">
+          <div className="barra-dentro">
+            <a className="marca" href="/" onClick={go('/')}>
+              <BrandLogo />
+              Tovena
+            </a>
+            <nav className="palavras" aria-label={t('nav.sections')}>
+              <span className="grupo" role="group" aria-label={t('nav.groupOps')}>
+                {OPERATION.map((item) => link(item, 'palavra'))}
+              </span>
+              <span className="grupo" role="group" aria-label={t('nav.groupSetup')}>
+                {SETUP.map((item) => link(item, 'palavra'))}
+              </span>
+            </nav>
+            <form className="busca-global" role="search" onSubmit={search}>
+              <Search size={15} aria-hidden="true" />
+              <input
+                type="search"
+                value={query}
+                onChange={(e) => setQuery(e.target.value)}
+                placeholder={t('search.global')}
+                aria-label={t('search.global')}
+              />
+            </form>
+            {cta && (
+              <button type="button" className="btn btn-cta cta-barra" onClick={cta.onClick}>
+                <Plus size={16} aria-hidden="true" />
+                {cta.label}
+              </button>
+            )}
+            <Seletor
+              compact
+              label={t('lang.label')}
+              value={locale}
+              options={opcoesIdioma(t)}
+              onChange={(v) => onLocaleChange(v as Locale)}
+            />
+            <AccountMenu session={session} onLogout={onLogout} />
+          </div>
+        </header>
 
-      <main>{children}</main>
+        <main>{children}</main>
 
-      <nav className="barra-baixo" aria-label="Navegação móvel">
-        {NAV_ITEMS.map((item) => (
-          <a
-            key={item.path}
-            href={item.path}
-            aria-current={route === item.path ? 'page' : undefined}
-            onClick={go(item.path)}
+        {moreOpen && (
+          <div className="mais-folha" role="menu" aria-label={t('nav.moreTitle')}>
+            {MORE.map((item) => link(item, 'mais-item', true))}
+            <button type="button" className="mais-item" role="menuitem" onClick={onLogout}>
+              {t('account.logout')}
+            </button>
+          </div>
+        )}
+        <nav className="barra-baixo" aria-label={t('nav.mobile')}>
+          {BOTTOM.map((item) => link(item, '', true))}
+          <button
+            type="button"
+            className={MORE.some((m) => m.path === route) ? 'ativo' : undefined}
+            aria-expanded={moreOpen}
+            onClick={() => setMoreOpen((v) => !v)}
           >
-            <NavIcon path={item.path} />
-            {t(locale, item.key)}
-          </a>
-        ))}
-      </nav>
-    </div>
+            <NavIcon path="more" />
+            {t('nav.more')}
+          </button>
+        </nav>
+      </div>
+    </ShellCtaContext.Provider>
   );
 }

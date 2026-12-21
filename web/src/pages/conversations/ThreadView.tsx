@@ -1,9 +1,10 @@
 import { useRef, useState, type FormEvent, type ReactNode } from 'react';
+import { ChevronLeft, PanelRight } from 'lucide-react';
 import { Selo } from '../../components/Selo.js';
 import { ChannelIcon, SendIcon } from '../../components/Icons.js';
 import { channelLabel } from '../../lib/format.js';
-import { t, type Locale } from '../../i18n/messages.js';
-import type { LeadItem } from '../FunnelPage.js';
+import type { LeadItem } from '../../lib/leads.js';
+import { useLocale, useT } from '../../i18n/messages.js';
 import { ExtractForm, ExtractionList } from './Extractions.js';
 import { Messages } from './Messages.js';
 import { StageBar } from './StageBar.js';
@@ -12,10 +13,9 @@ import type { ExtractionItem, MessageItem } from './types.js';
 interface ThreadViewProps {
   lead: LeadItem;
   thread: { messages: MessageItem[]; extractions: ExtractionItem[] } | null;
-  locale: Locale;
-  trajectoryOpen: boolean;
+  panelOpen: boolean;
   onBack: () => void;
-  onToggleTrajectory: () => void;
+  onOpenPanel: (tab: 'lead' | 'trajetoria') => void;
   onToggleTakeover: () => Promise<boolean>;
   onReply: (content: string) => Promise<boolean>;
   onExtract: (rawText: string) => Promise<boolean>;
@@ -23,7 +23,9 @@ interface ThreadViewProps {
 }
 
 export function ThreadView(props: ThreadViewProps): ReactNode {
-  const { lead, thread, locale } = props;
+  const { lead, thread } = props;
+  const t = useT();
+  const locale = useLocale();
   const [reply, setReply] = useState('');
   const [sending, setSending] = useState(false);
   const [extracting, setExtracting] = useState(false);
@@ -42,24 +44,24 @@ export function ThreadView(props: ThreadViewProps): ReactNode {
   }
 
   return (
-    <section className="fio" aria-label={`Conversa com ${lead.name}`}>
+    <section className="fio" aria-label={t('conv.with', { name: lead.name })}>
       <header className="fio-cab">
         <button
           type="button"
           className="btn btn-fantasma fio-voltar"
-          aria-label="Voltar para as conversas"
+          aria-label={t('conv.backToList')}
           onClick={props.onBack}
         >
-          ‹
+          <ChevronLeft size={18} aria-hidden="true" />
         </button>
         <div className="fio-quem">
           <h2>{lead.name}</h2>
           <span className="canal">
             <ChannelIcon kind={lead.channel} />
-            {channelLabel(lead.channel)}
+            {channelLabel(lead.channel, locale)}
           </span>
-          {lead.needsHuman === 1 && <Selo tom="falha">Passou para o time</Selo>}
-          {lead.assignedHuman === 1 && <Selo tom="aguardando">Você assumiu</Selo>}
+          {lead.needsHuman === 1 && <Selo tom="falha">{t('lead.handedOff')}</Selo>}
+          {lead.assignedHuman === 1 && <Selo tom="aguardando">{t('lead.youTook')}</Selo>}
         </div>
         <div className="fio-acoes">
           <button
@@ -68,24 +70,35 @@ export function ThreadView(props: ThreadViewProps): ReactNode {
             aria-expanded={extracting}
             onClick={() => setExtracting((v) => !v)}
           >
-            Extrair<span className="longo"> comprovante</span>
+            {t('conv.extract')}
+            <span className="longo">{t('conv.extractLong')}</span>
           </button>
           <button
             type="button"
             className="btn btn-fantasma"
-            aria-expanded={props.trajectoryOpen}
-            aria-label="Alternar trajetória do agente"
-            onClick={props.onToggleTrajectory}
+            aria-expanded={props.panelOpen}
+            aria-label={t('conv.contextToggle')}
+            onClick={() => props.onOpenPanel('lead')}
           >
-            Trajetória
+            <PanelRight size={16} aria-hidden="true" />
+            <span className="longo">{t('conv.context')}</span>
+          </button>
+          <button
+            type="button"
+            className="btn btn-fantasma"
+            aria-label={t('conv.trajectoryToggle')}
+            onClick={() => props.onOpenPanel('trajetoria')}
+          >
+            <span className="longo">{t('conv.tabTrajectory')}</span>
+            <span className="curto">{t('conv.tabTrajectory')}</span>
           </button>
           <button type="button" className="btn btn-contorno" onClick={() => void takeover()}>
             {lead.assignedHuman === 1 ? (
-              t(locale, 'conv.returnAgent')
+              t('conv.returnAgent')
             ) : (
               <>
-                <span className="longo">{t(locale, 'conv.takeover')}</span>
-                <span className="curto">Assumir</span>
+                <span className="longo">{t('conv.takeover')}</span>
+                <span className="curto">{t('conv.takeoverShort')}</span>
               </>
             )}
           </button>
@@ -99,11 +112,7 @@ export function ThreadView(props: ThreadViewProps): ReactNode {
       )}
       {thread ? (
         <>
-          <ExtractionList
-            extractions={thread.extractions}
-            locale={locale}
-            onApprove={props.onApprove}
-          />
+          <ExtractionList extractions={thread.extractions} onApprove={props.onApprove} />
           <Messages messages={thread.messages} />
         </>
       ) : (
@@ -117,7 +126,7 @@ export function ThreadView(props: ThreadViewProps): ReactNode {
 
       <form className="compositor" onSubmit={(e) => void send(e)}>
         <label className="invisivel" htmlFor="human-reply">
-          Responder ao cliente
+          {t('conv.reply')}
         </label>
         <input
           ref={input}
@@ -127,12 +136,12 @@ export function ThreadView(props: ThreadViewProps): ReactNode {
           autoComplete="off"
           value={reply}
           onChange={(e) => setReply(e.target.value)}
-          placeholder="Responder como equipe…"
+          placeholder={t('conv.replyPh')}
         />
         <button
           type="submit"
           className="btn btn-primario"
-          aria-label="Enviar resposta"
+          aria-label={t('conv.send')}
           disabled={sending || !reply.trim()}
         >
           <SendIcon />

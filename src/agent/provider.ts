@@ -27,7 +27,7 @@ export function createOpenRouterProvider(env: Env): LlmProvider | null {
   const apiKey = env.OPENROUTER_API_KEY;
   const primaryModel = env.OPENROUTER_MODEL || 'deepseek/deepseek-v4.1-flash-1017';
   const fallbackModel = env.OPENROUTER_FALLBACK_MODEL || 'inclusionai/ling-3.0-flash';
-  const appUrl = env.APP_URL || 'https://kavren.edsondev.com.br';
+  const appUrl = env.APP_URL || 'https://tovena.edsondev.com.br';
 
   return {
     name: 'openrouter',
@@ -42,7 +42,7 @@ export function createOpenRouterProvider(env: Env): LlmProvider | null {
             authorization: `Bearer ${apiKey}`,
             'content-type': 'application/json',
             'HTTP-Referer': appUrl,
-            'X-OpenRouter-Title': 'Kavren',
+            'X-OpenRouter-Title': 'Tovena',
           },
           body: JSON.stringify({
             model: primaryModel,

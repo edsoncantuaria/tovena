@@ -28,7 +28,7 @@ export async function issueMcpToken(
   allowedTools: McpToolName[] = [...ALLOWED_MCP_TOOLS],
 ): Promise<{ id: string; rawToken: string; allowedTools: McpToolName[] }> {
   const id = newId('mcp');
-  const rawToken = `kavren_mcp_${randomToken(24)}`;
+  const rawToken = `tovena_mcp_${randomToken(24)}`;
   const tokenHash = await sha256Hex(rawToken);
   await db.insert(mcpTokens).values({
     id,
@@ -118,7 +118,9 @@ export async function handleMcpRpc(
     const rows = await db
       .select()
       .from(appointments)
-      .where(eq(appointments.tenantId, tokenRow.tenantId));
+      .where(
+        and(eq(appointments.tenantId, tokenRow.tenantId), eq(appointments.status, 'confirmed')),
+      );
     return { status: 200, body: { jsonrpc: '2.0', id: req.id, result: { appointments: rows } } };
   }
 

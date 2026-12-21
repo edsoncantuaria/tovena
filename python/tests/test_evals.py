@@ -1,7 +1,7 @@
 from pathlib import Path
 
-from pronto_evals.ingest import chunk_markdown
-from pronto_evals.runner import load_cases, run_suite
+from tovena_evals.ingest import chunk_markdown
+from tovena_evals.runner import load_cases, run_suite
 
 
 def test_golden_eval_suite_has_at_least_20_cases_and_all_pass() -> None:

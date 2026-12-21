@@ -70,6 +70,18 @@ leadsRoutes.post('/', async (c) => {
   return c.json({ lead: created }, 201);
 });
 
+leadsRoutes.get('/:id', async (c) => {
+  const session = c.get('session');
+  const db = createDb(c.env.DB);
+  const lead = await db
+    .select()
+    .from(leads)
+    .where(and(eq(leads.id, c.req.param('id')), eq(leads.tenantId, session.tenantId)))
+    .get();
+  if (!lead) return c.json({ error: 'Lead não encontrado.' }, 404);
+  return c.json({ lead });
+});
+
 leadsRoutes.patch('/:id', async (c) => {
   const session = c.get('session');
   const leadId = c.req.param('id');
@@ -88,7 +100,10 @@ leadsRoutes.patch('/:id', async (c) => {
   if (!existing) return c.json({ error: 'Lead não encontrado.' }, 404);
 
   const updates: Partial<typeof leads.$inferInsert> = {};
-  if (parsed.data.stage !== undefined) updates.stage = parsed.data.stage;
+  if (parsed.data.stage !== undefined) {
+    updates.stage = parsed.data.stage;
+    updates.lostReason = parsed.data.stage === 'perdida' ? (parsed.data.lostReason ?? '') : '';
+  }
   if (parsed.data.needsHuman !== undefined) updates.needsHuman = parsed.data.needsHuman ? 1 : 0;
   if (parsed.data.assignedHuman !== undefined)
     updates.assignedHuman = parsed.data.assignedHuman ? 1 : 0;

@@ -1,8 +1,14 @@
 {
-  "name": "Kavren — vendedor com IA multicanal",
-  "short_name": "Kavren",
-  "background_color": "#ffffff",
-  "theme_color": "#ffffff",
+  "name": "Tovena — vendedor com IA multicanal",
+  "short_name": "Tovena",
   "display": "browser",
-  "icons": [{ "src": "favicon.svg", "sizes": "any", "type": "image/svg+xml" }]
+  "background_color": "#f1edf5",
+  "theme_color": "#241433",
+  "icons": [
+    {
+      "src": "favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ]
 }

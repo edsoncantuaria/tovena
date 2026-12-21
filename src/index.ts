@@ -7,6 +7,9 @@ import { agentRoutes } from './routes/agent.js';
 import { channelRoutes } from './routes/channels.js';
 import { webhookRoutes } from './routes/webhooks.js';
 import { billingRoutes } from './routes/billing.js';
+import { appointmentRoutes } from './routes/appointments.js';
+import { exportRoutes } from './routes/exports.js';
+import { reportRoutes } from './routes/reports.js';
 import { handleMcpRpc, type JsonRpcRequest } from './mcp/server.js';
 import type { AppVariables } from './auth/middleware.js';
 
@@ -19,7 +22,7 @@ app.use('*', async (c, next) => {
   c.header('Referrer-Policy', 'strict-origin-when-cross-origin');
 });
 
-app.get('/health', (c) => c.json({ status: 'ok', service: 'kavren' }));
+app.get('/health', (c) => c.json({ status: 'ok', service: 'tovena' }));
 
 app.route('/api/auth', authRoutes);
 app.route('/api/leads', leadsRoutes);
@@ -27,6 +30,9 @@ app.route('/api/agent', agentRoutes);
 app.route('/api/channels', channelRoutes);
 app.route('/api/webhooks', webhookRoutes);
 app.route('/api/billing', billingRoutes);
+app.route('/api/appointments', appointmentRoutes);
+app.route('/api/export', exportRoutes);
+app.route('/api/reports', reportRoutes);
 
 app.post('/mcp', async (c) => {
   const auth = c.req.header('authorization') ?? '';
@@ -51,10 +57,10 @@ app.post('/mcp', async (c) => {
 
 app.get('/widget/:slug.js', (c) => {
   const slug = (c.req.param('slug') ?? '').replace(/[^a-z0-9-]/gi, '');
-  const appUrl = (c.env.APP_URL ?? 'https://kavren.edsondev.com.br').replace(/\/$/, '');
+  const appUrl = (c.env.APP_URL ?? 'https://tovena.edsondev.com.br').replace(/\/$/, '');
   const script = `(() => {
   const endpoint = "${appUrl}/api/channels/public/widget/${slug}/message";
-  window.KavrenWidget = { slug: "${slug}", endpoint };
+  window.TovenaWidget = { slug: "${slug}", endpoint };
 })();`;
   return c.body(script, 200, { 'content-type': 'application/javascript; charset=utf-8' });
 });
@@ -65,7 +71,7 @@ app.get('*', async (c) => {
   if (c.env.ASSETS) {
     return c.env.ASSETS.fetch(c.req.raw);
   }
-  return c.text('Kavren API', 200);
+  return c.text('Tovena API', 200);
 });
 
 export default app;

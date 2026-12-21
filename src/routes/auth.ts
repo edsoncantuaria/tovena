@@ -76,7 +76,7 @@ authRoutes.post('/logout', async (c) => {
     const db = createDb(c.env.DB);
     await revokeSession(db, token);
   }
-  deleteCookie(c, SESSION_COOKIE, { path: '/' });
+  deleteCookie(c, SESSION_COOKIE, { path: '/', secure: isHttps(c) });
   return c.json({ ok: true });
 });
 
@@ -126,9 +126,15 @@ authRoutes.post('/reset', async (c) => {
   return c.json({ ok: true });
 });
 
+/** Cookie Secure sempre que a conexão (ou o proxy à frente do Worker) é HTTPS. */
+function isHttps(c: Parameters<typeof setCookie>[0]): boolean {
+  return new URL(c.req.url).protocol === 'https:' || c.req.header('x-forwarded-proto') === 'https';
+}
+
 function setSessionCookie(c: Parameters<typeof setCookie>[0], token: string): void {
   setCookie(c, SESSION_COOKIE, token, {
     httpOnly: true,
+    secure: isHttps(c),
     sameSite: 'Lax',
     path: '/',
     maxAge: 14 * 86_400,

@@ -1,14 +1,8 @@
 import { useEffect, useState, type FormEvent, type ReactNode } from 'react';
 import { Selo } from '../../components/Selo.js';
 import { formatBrl } from '../../lib/format.js';
-import { t, type Locale } from '../../i18n/messages.js';
+import { useT } from '../../i18n/messages.js';
 import type { ExtractionItem } from './types.js';
-
-const DOC_LABEL: Record<string, string> = {
-  receipt: 'Comprovante',
-  quote: 'Orçamento',
-  order: 'Pedido',
-};
 
 export function ExtractForm({
   onSubmit,
@@ -17,6 +11,7 @@ export function ExtractForm({
   onSubmit: (rawText: string) => Promise<boolean>;
   onCancel: () => void;
 }): ReactNode {
+  const t = useT();
   const [text, setText] = useState('');
   const [busy, setBusy] = useState(false);
 
@@ -30,25 +25,25 @@ export function ExtractForm({
 
   return (
     <form className="extrai surgir" onSubmit={(e) => void submit(e)}>
-      <label htmlFor="extract-raw">Texto do comprovante ou orçamento enviado pelo lead</label>
+      <label htmlFor="extract-raw">{t('conv.extractLabel')}</label>
       <textarea
         id="extract-raw"
         value={text}
         minLength={5}
         required
         onChange={(e) => setText(e.target.value)}
-        placeholder="Ex.: Comprovante Pix - Pagador: João - Valor: R$ 240,00 - 11/12/2026"
+        placeholder={t('conv.extractPh')}
       />
       <div className="dialog-acoes">
         <button type="button" className="btn btn-fantasma" onClick={onCancel}>
-          Cancelar
+          {t('common.cancel')}
         </button>
         <button
           type="submit"
           className="btn btn-primario"
           disabled={busy || text.trim().length < 5}
         >
-          {busy ? 'Extraindo…' : 'Extrair dados'}
+          {busy ? t('conv.extractBusy') : t('conv.extractSubmit')}
         </button>
       </div>
     </form>
@@ -57,13 +52,12 @@ export function ExtractForm({
 
 export function ExtractionList({
   extractions,
-  locale,
   onApprove,
 }: {
   extractions: ExtractionItem[];
-  locale: Locale;
   onApprove: (id: string) => void;
 }): ReactNode {
+  const t = useT();
   const pendingCount = extractions.filter((ex) => ex.needsReview === 1).length;
   const [open, setOpen] = useState(pendingCount > 0);
 
@@ -84,23 +78,19 @@ export function ExtractionList({
         {pendingCount > 0 ? (
           <Selo tom="aguardando">
             {pendingCount}{' '}
-            {t(
-              locale,
-              pendingCount === 1 ? 'conv.extractionsPending' : 'conv.extractionsPendingPlural',
-            )}
+            {t(pendingCount === 1 ? 'conv.extractionsPending' : 'conv.extractionsPendingPlural')}
           </Selo>
         ) : (
           <span className="extraidos-resumo">
             {extractions.length}{' '}
             {t(
-              locale,
               extractions.length === 1
                 ? 'conv.extractionsReviewed'
                 : 'conv.extractionsReviewedPlural',
             )}
           </span>
         )}
-        <span className="extraidos-toggle">{t(locale, open ? 'conv.hide' : 'conv.show')}</span>
+        <span className="extraidos-toggle">{t(open ? 'conv.hide' : 'conv.show')}</span>
       </button>
       {open &&
         extractions.map((ex) => {
@@ -108,22 +98,25 @@ export function ExtractionList({
             payerOrClient?: string | null;
             amountCents?: number | null;
           };
+          const kind = (['receipt', 'quote', 'order'] as const).find((k) => k === ex.docType);
           return (
             <div key={ex.id} className="extraido surgir">
               <span>
                 <strong>
-                  {DOC_LABEL[ex.docType] ?? 'Documento'}
-                  {parsed.amountCents != null ? ` de ${formatBrl(parsed.amountCents)}` : ''}
+                  {t(kind ? `conv.doc.${kind}` : 'conv.doc.other')}
+                  {parsed.amountCents != null
+                    ? t('conv.docOf', { value: formatBrl(parsed.amountCents) })
+                    : ''}
                 </strong>
-                {parsed.payerOrClient ?? 'Pagador não identificado'} · confiança{' '}
+                {parsed.payerOrClient ?? t('conv.payerUnknown')} · {t('conv.confidence')}{' '}
                 {Math.round(ex.confidence * 100)}%
               </span>
               {ex.needsReview === 1 ? (
                 <button type="button" className="btn btn-contorno" onClick={() => onApprove(ex.id)}>
-                  Revisar e aprovar
+                  {t('conv.reviewApprove')}
                 </button>
               ) : (
-                <Selo tom="ok">Revisado</Selo>
+                <Selo tom="ok">{t('conv.reviewed')}</Selo>
               )}
             </div>
           );

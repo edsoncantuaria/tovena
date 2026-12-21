@@ -1,4 +1,4 @@
-# Contributing to Kavren
+# Contributing to Tovena
 
 ## Prerequisites
 - Node.js 22+

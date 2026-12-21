@@ -39,7 +39,7 @@ wheels = [
 ]
 
 [[package]]
-name = "pronto-evals"
+name = "tovena-evals"
 version = "1.0.0"
 source = { virtual = "." }
 

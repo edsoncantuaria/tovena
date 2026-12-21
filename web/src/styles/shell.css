@@ -1,0 +1,267 @@
+/* Mesa de atendimento: barra superior ameixa com destinos em grupo, busca global,
+   CTA contextual, idioma por bandeira e conta. No celular vira barra inferior + Mais. */
+.app {
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+}
+.app > main {
+  flex: 1;
+  width: 100%;
+  max-width: 1440px;
+  margin: 0 auto;
+  padding: var(--e4) var(--e4) var(--e6);
+  min-width: 0;
+}
+.app .barra {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  background: var(--ameixa);
+  color: var(--sobre-ameixa);
+  border-bottom: 1px solid var(--ameixa-linha);
+}
+.app .barra-dentro {
+  max-width: 1440px;
+  height: 56px;
+  margin: 0 auto;
+  padding: 0 var(--e4);
+  display: flex;
+  align-items: center;
+  gap: var(--e3);
+}
+.app .marca {
+  color: var(--sobre-ameixa);
+  font-family: var(--f-titulo);
+  font-size: 1.125rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  min-height: 44px;
+}
+.app .palavras {
+  display: flex;
+  align-items: center;
+  gap: var(--e3);
+  margin: 0 auto 0 var(--e2);
+}
+.app .grupo {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+.app .grupo + .grupo {
+  padding-left: var(--e3);
+  border-left: 1px solid var(--ameixa-linha);
+}
+.app .palavra {
+  min-height: 36px;
+  padding: 0 12px 0 22px;
+  border-radius: 6px;
+  color: var(--sobre-ameixa-2);
+  font-size: var(--pequeno);
+  font-weight: 500;
+}
+.app .palavra:hover {
+  color: var(--sobre-ameixa);
+  background: rgba(244, 238, 250, 0.08);
+}
+/* ponto de presença: quem está aqui acende o lima */
+.app .palavra::after {
+  left: 9px;
+  right: auto;
+  bottom: auto;
+  top: 50%;
+  width: 6px;
+  height: 6px;
+  margin-top: -3px;
+  border-radius: 50%;
+  background: var(--lima);
+  transform: scale(0);
+  transform-origin: center;
+}
+.app .palavra:hover::after {
+  transform: scale(0.5);
+}
+.app .palavra[aria-current='page'] {
+  color: #ffffff;
+  background: rgba(244, 238, 250, 0.1);
+}
+.app .palavra[aria-current='page']::after {
+  transform: scale(1);
+}
+.busca-global {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 210px;
+  min-height: 36px;
+  padding: 0 10px;
+  border: 1px solid var(--ameixa-linha);
+  border-radius: var(--r-botao);
+  background: rgba(244, 238, 250, 0.07);
+  color: var(--sobre-ameixa-2);
+}
+.busca-global:focus-within {
+  border-color: var(--sobre-ameixa-2);
+  background: rgba(244, 238, 250, 0.12);
+}
+.busca-global input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  background: none;
+  color: var(--sobre-ameixa);
+  font: 400 var(--pequeno) var(--f-ui);
+  outline: none;
+}
+.busca-global input::placeholder {
+  color: var(--sobre-ameixa-2);
+}
+.btn-cta {
+  min-height: 36px;
+  background: var(--acao);
+  border-color: rgba(255, 255, 255, 0.28);
+  color: #ffffff;
+  font-weight: 600;
+}
+.btn-cta:hover:not(:disabled) {
+  background: var(--acao-hover);
+}
+.app .barra .seletor-botao {
+  min-height: 36px;
+  width: auto;
+  padding: 6px 28px 6px 10px;
+  background: transparent;
+  border-color: var(--ameixa-linha);
+  color: var(--sobre-ameixa);
+}
+.app .barra .seletor-seta {
+  color: var(--sobre-ameixa-2);
+}
+.app .conta-botao {
+  color: var(--sobre-ameixa);
+}
+.app .conta-sigla {
+  background: var(--sobre-ameixa);
+  color: var(--ameixa);
+  font-weight: 700;
+}
+.conta-menu {
+  box-shadow: 0 12px 32px rgba(36, 20, 51, 0.28);
+}
+.conta-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 36px;
+  padding: 0 8px;
+  border: 0;
+  border-radius: 6px;
+  background: none;
+  color: var(--tinta);
+  font: 500 var(--pequeno) var(--f-ui);
+  text-decoration: none;
+  cursor: pointer;
+  text-align: left;
+}
+.conta-item:hover {
+  background: var(--recua);
+}
+
+.mais-folha {
+  position: fixed;
+  right: var(--e3);
+  bottom: calc(76px + env(safe-area-inset-bottom));
+  z-index: 60;
+  display: grid;
+  min-width: 200px;
+  padding: var(--e2);
+  background: var(--superficie);
+  border: 1px solid var(--traco);
+  border-radius: var(--r-painel);
+  box-shadow: 0 12px 32px rgba(36, 20, 51, 0.28);
+  animation: surge var(--dur-fast) var(--ease-out);
+}
+.mais-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 6px;
+  background: none;
+  color: var(--tinta);
+  font: 500 var(--corpo) var(--f-ui);
+  text-decoration: none;
+  cursor: pointer;
+  text-align: left;
+}
+.mais-item[aria-current='page'] {
+  background: var(--recua);
+}
+
+@media (max-width: 960px) {
+  .app .barra-dentro {
+    padding: 0 var(--e3);
+    height: 54px;
+    gap: var(--e2);
+  }
+  .app .palavras,
+  .busca-global,
+  .app .nome-conta {
+    display: none;
+  }
+  .app .marca {
+    margin-right: auto;
+  }
+  .app > main {
+    padding: var(--e3) var(--e3) calc(var(--e7) + 68px + env(safe-area-inset-bottom));
+  }
+  /* o CTA da tela sobe como pílula fixa acima da barra inferior */
+  .app .cta-barra {
+    position: fixed;
+    right: var(--e3);
+    bottom: calc(76px + env(safe-area-inset-bottom));
+    z-index: 55;
+    min-height: 44px;
+    padding: 0 18px;
+    border-radius: 999px;
+    box-shadow: 0 8px 20px rgba(36, 20, 51, 0.35);
+  }
+  .barra-baixo {
+    display: flex;
+    background: var(--ameixa);
+    border-top: 1px solid var(--ameixa-linha);
+  }
+  .barra-baixo a,
+  .barra-baixo button {
+    flex: 1;
+    min-height: 52px;
+    display: grid;
+    justify-items: center;
+    align-content: center;
+    gap: 2px;
+    position: relative;
+    border: 0;
+    background: none;
+    font: 600 0.6875rem var(--f-ui);
+    color: var(--sobre-ameixa-2);
+    text-decoration: none;
+    cursor: pointer;
+  }
+  .barra-baixo a[aria-current='page'],
+  .barra-baixo button.ativo {
+    color: #ffffff;
+  }
+  .barra-baixo a[aria-current='page']::before,
+  .barra-baixo button.ativo::before {
+    content: '';
+    position: absolute;
+    top: -4px;
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--lima);
+  }
+}
