@@ -1,5 +1,6 @@
-/* Mesa de atendimento: barra superior ameixa com destinos em grupo, busca global,
-   CTA contextual, idioma por bandeira e conta. No celular vira barra inferior + Mais. */
+/* Mesa de atendimento: barra clara lilás com destinos segmentados ao centro
+   (operação | configuração), busca global colapsada, CTA contextual, idioma por
+   bandeira e conta. No celular vira barra inferior ameixa + Mais. */
 .app {
   min-height: 100dvh;
   display: flex;
@@ -17,9 +18,9 @@
   position: sticky;
   top: 0;
   z-index: 40;
-  background: var(--ameixa);
-  color: var(--sobre-ameixa);
-  border-bottom: 1px solid var(--ameixa-linha);
+  background: var(--recua);
+  color: var(--tinta);
+  border-bottom: 1px solid var(--traco);
 }
 .app .barra-dentro {
   max-width: 1440px;
@@ -31,7 +32,7 @@
   gap: var(--e3);
 }
 .app .marca {
-  color: var(--sobre-ameixa);
+  color: var(--ameixa);
   font-family: var(--f-titulo);
   font-size: 1.125rem;
   font-weight: 700;
@@ -41,8 +42,12 @@
 .app .palavras {
   display: flex;
   align-items: center;
-  gap: var(--e3);
-  margin: 0 auto 0 var(--e2);
+  gap: var(--e2);
+  margin: 0 auto;
+  padding: 4px;
+  background: var(--claro);
+  border: 1px solid var(--traco);
+  border-radius: 10px;
 }
 .app .grupo {
   display: flex;
@@ -50,20 +55,20 @@
   gap: 2px;
 }
 .app .grupo + .grupo {
-  padding-left: var(--e3);
-  border-left: 1px solid var(--ameixa-linha);
+  padding-left: var(--e2);
+  border-left: 1px solid var(--traco);
 }
 .app .palavra {
   min-height: 36px;
   padding: 0 12px 0 22px;
   border-radius: 6px;
-  color: var(--sobre-ameixa-2);
+  color: var(--tinta-2);
   font-size: var(--pequeno);
   font-weight: 500;
 }
 .app .palavra:hover {
-  color: var(--sobre-ameixa);
-  background: rgba(244, 238, 250, 0.08);
+  color: var(--ameixa);
+  background: var(--recua);
 }
 /* ponto de presença: quem está aqui acende o lima */
 .app .palavra::after {
@@ -84,7 +89,7 @@
 }
 .app .palavra[aria-current='page'] {
   color: #ffffff;
-  background: rgba(244, 238, 250, 0.1);
+  background: var(--ameixa);
 }
 .app .palavra[aria-current='page']::after {
   transform: scale(1);
@@ -102,15 +107,15 @@
   place-items: center;
   width: 36px;
   height: 36px;
-  border: 1px solid var(--ameixa-linha);
+  border: 1px solid var(--traco);
   border-radius: var(--r-botao);
-  background: rgba(244, 238, 250, 0.07);
-  color: var(--sobre-ameixa-2);
+  background: var(--claro);
+  color: var(--tinta-2);
   cursor: pointer;
 }
 .busca-abre:hover {
-  color: var(--sobre-ameixa);
-  background: rgba(244, 238, 250, 0.12);
+  color: var(--ameixa);
+  background: var(--campo);
 }
 .busca-global[data-aberta='sim'] .busca-abre {
   visibility: hidden;
@@ -127,10 +132,10 @@
   width: 260px;
   height: 36px;
   padding: 0 10px;
-  border: 1px solid var(--sobre-ameixa-2);
+  border: 1px solid var(--traco-forte);
   border-radius: var(--r-botao);
-  background: linear-gradient(rgba(244, 238, 250, 0.12), rgba(244, 238, 250, 0.12)), var(--ameixa);
-  color: var(--sobre-ameixa-2);
+  background: var(--claro);
+  color: var(--tinta-2);
 }
 .busca-global[data-aberta='sim'] .busca-campo {
   display: flex;
@@ -140,19 +145,19 @@
   animation: busca-assenta 200ms var(--ease-out);
 }
 .busca-campo:focus-within {
-  box-shadow: 0 0 0 2px rgba(244, 238, 250, 0.45);
+  box-shadow: 0 0 0 2px rgba(109, 40, 217, 0.35);
 }
 .busca-campo input {
   flex: 1;
   min-width: 0;
   border: 0;
   background: none;
-  color: var(--sobre-ameixa);
+  color: var(--tinta);
   font: 400 var(--pequeno) var(--f-ui);
   outline: none;
 }
 .busca-campo input::placeholder {
-  color: var(--sobre-ameixa-2);
+  color: var(--tinta-2);
 }
 .busca-campo input::-webkit-search-cancel-button,
 .busca-campo input::-webkit-search-decoration {
@@ -184,19 +189,19 @@
   min-height: 36px;
   width: auto;
   padding: 6px 28px 6px 10px;
-  background: transparent;
-  border-color: var(--ameixa-linha);
-  color: var(--sobre-ameixa);
+  background: var(--claro);
+  border-color: var(--traco);
+  color: var(--tinta);
 }
 .app .barra .seletor-seta {
-  color: var(--sobre-ameixa-2);
+  color: var(--tinta-2);
 }
 .app .conta-botao {
-  color: var(--sobre-ameixa);
+  color: var(--tinta);
 }
 .app .conta-sigla {
-  background: var(--sobre-ameixa);
-  color: var(--ameixa);
+  background: var(--ameixa);
+  color: var(--sobre-ameixa);
   font-weight: 700;
 }
 .conta-menu {
