@@ -82,3 +82,15 @@ Icons: [lucide-react](https://lucide.dev) (ISC). Fonts: Bricolage Grotesque, Han
 
 ## License
 MIT — Edson Cantuaria A. Neto ([edsondev.com.br](https://edsondev.com.br)).
+
+## Ecosystem
+
+Complete on its own. Declared integration, where a real flow exists: this
+seller is a channel surface of the conversation hub (Ostiva) — a qualified
+conversation becomes a lead/deal there (`lead.criado`,
+`conversa.transferida`) without leaving the single workspace view; charge
+events go through the signed webhook bus (Nuncia). WhatsApp is the primary
+channel, with Instagram, Messenger, Telegram and web chat as additional
+channels. Today the product is connectable through its HTTP API and channel
+webhooks; the sibling connector is not implemented yet and no screen depends
+on it.
