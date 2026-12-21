@@ -132,12 +132,12 @@ MIT — Edson Cantuaria A. Neto ([edsondev.com.br](https://edsondev.com.br)).
 
 ## Ecosystem
 
-Complete on its own. Declared integration, where a real flow exists: this
-seller is a channel surface of the conversation hub (Ostiva) — a qualified
-conversation becomes a lead/deal there (`lead.criado`,
-`conversa.transferida`) without leaving the single workspace view; charge
-events go through the signed webhook bus (Nuncia). WhatsApp is the primary
-channel, with Instagram, Messenger, Telegram and web chat as additional
-channels. Today the product is connectable through its HTTP API and channel
-webhooks; the sibling connector is not implemented yet and no screen depends
-on it.
+Complete on its own, and better coupled where a real flow exists: the
+implemented pilot consumes `lead.ganho` from the conversation hub (Ostiva,
+directly or through the signed webhook bus) and creates the lead plus a
+follow-up in the schedule, returning signed `followup.criado` status; the
+Ostiva shell reads, completes, and reschedules those follow-ups through the
+scoped module API above, without a separate login. No screen depends on the
+integration: without any ecosystem configuration the product runs standalone.
+WhatsApp is the primary channel, with Instagram, Messenger, Telegram and web
+chat as additional channels.
