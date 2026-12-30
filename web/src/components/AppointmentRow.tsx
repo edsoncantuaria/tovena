@@ -1,10 +1,11 @@
 import { useState, type ReactNode } from 'react';
 import { Ellipsis } from 'lucide-react';
 import { Modal } from './Modal.js';
+import { Menu } from './Menu.js';
 import { Selo } from './Selo.js';
 import { AppointmentModal, type LeadOption } from './AppointmentModal.js';
 import { ChannelIcon } from './Icons.js';
-import type { Notify } from './LeadPanel.js';
+import type { Notify } from './Avisos.js';
 import { closeAppointment, type AppointmentItem } from '../lib/appointments.js';
 import { formatSlot } from '../lib/format.js';
 import { patchLead } from '../lib/leads.js';
@@ -29,7 +30,6 @@ export function AppointmentRow({
 }: Props): ReactNode {
   const t = useT();
   const locale = useLocale();
-  const [menu, setMenu] = useState(false);
   const [moving, setMoving] = useState(false);
   const [cancelling, setCancelling] = useState(false);
   const when = formatSlot(item.startsAt, locale);
@@ -71,61 +71,41 @@ export function AppointmentRow({
         </Selo>
       )}
       {confirmed && (
-        <span className="menu-wrap">
-          <button
-            type="button"
-            className="btn btn-fantasma menu-btn"
-            aria-haspopup="menu"
-            aria-expanded={menu}
-            aria-label={`${t('agenda.actions')}: ${item.title}`}
-            onClick={() => setMenu((v) => !v)}
-            onBlur={(e) => {
-              if (!e.currentTarget.parentElement?.contains(e.relatedTarget as Node)) setMenu(false);
-            }}
-          >
-            <Ellipsis size={18} aria-hidden="true" />
-          </button>
-          {menu && (
-            <span className="menu-pop" role="menu">
-              {onOpenThread && (
-                <button type="button" role="menuitem" onClick={onOpenThread}>
-                  {t('agenda.openThread')}
+        <Menu
+          rotulo={`${t('agenda.actions')}: ${item.title}`}
+          classeBotao="btn btn-fantasma menu-btn"
+          botao={<Ellipsis size={18} aria-hidden="true" />}
+        >
+          {(fechar) => {
+            const agir = (acao: () => void) => () => {
+              fechar();
+              acao();
+            };
+            return (
+              <>
+                {onOpenThread && (
+                  <button type="button" role="menuitem" onClick={agir(onOpenThread)}>
+                    {t('agenda.openThread')}
+                  </button>
+                )}
+                <button type="button" role="menuitem" onClick={agir(() => setMoving(true))}>
+                  {t('agenda.reschedule')}
                 </button>
-              )}
-              <button
-                type="button"
-                role="menuitem"
-                onClick={() => {
-                  setMenu(false);
-                  setMoving(true);
-                }}
-              >
-                {t('agenda.reschedule')}
-              </button>
-              <button
-                type="button"
-                role="menuitem"
-                onClick={() => {
-                  setMenu(false);
-                  void run('complete');
-                }}
-              >
-                {t('agenda.complete')}
-              </button>
-              <button
-                type="button"
-                role="menuitem"
-                className="danger"
-                onClick={() => {
-                  setMenu(false);
-                  setCancelling(true);
-                }}
-              >
-                {t('agenda.cancel')}
-              </button>
-            </span>
-          )}
-        </span>
+                <button type="button" role="menuitem" onClick={agir(() => void run('complete'))}>
+                  {t('agenda.complete')}
+                </button>
+                <button
+                  type="button"
+                  role="menuitem"
+                  className="danger"
+                  onClick={agir(() => setCancelling(true))}
+                >
+                  {t('agenda.cancel')}
+                </button>
+              </>
+            );
+          }}
+        </Menu>
       )}
       <AppointmentModal
         open={moving}

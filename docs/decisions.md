@@ -4,7 +4,7 @@
 
 | Reference | What we mirrored | Where | Divergence |
 |---|---|---|---|
-| `sineta` (Workers + Hono + D1 + Drizzle) | D1 migrations, Hono modular routes, Drizzle SQLite schema, WAHA + Meta provider verification, Playwright multi-width E2E | `src/`, `migrations/`, `e2e/`, `wrangler.toml` | Frontend built as React 19 + Vite SPA (`web/`) with the product's own plum-field visual system |
+| `sineta` (Workers + Hono + D1 + Drizzle) | D1 migrations, Hono modular routes, Drizzle SQLite schema, WAHA + Meta provider verification, Playwright multi-width E2E | `src/`, `migrations/`, `e2e/`, `wrangler.toml` | Frontend built as React 19 + Vite SPA (`web/`) with the product's own visual system (decision 4) |
 | `openai/openai-agents-python` & `openai/evals` | Typed tool schemas, execution trajectory logging, versioned JSONL golden eval cases | `src/agent/`, `evals/cases/golden.jsonl`, `python/` | Agent runtime runs natively in Workers TypeScript; offline evals & chunking run in Python with `pytest` |
 | `modelcontextprotocol/typescript-sdk` | JSON-RPC 2.0 `tools/list` and `tools/call` contract with explicit allowlist | `src/mcp/server.ts` | Implemented directly on Hono HTTP transport for zero-cold-start Workers compatibility |
 | `fastapi/fastapi` | `pyproject.toml`, `ruff`, `pytest`, clean `src/` + `tests/` Python layout | `python/` | Lightweight standard-library runner so CI needs zero external API keys |
@@ -13,7 +13,7 @@
 1. **Grounded pricing or handoff:** The agent never invents prices or discounts. Every price answer cites `document · #anchor`; missing catalog facts trigger `transfer_to_human`.
 2. **Billing cycles:** Monthly plans support Pix and 50/50 split (second half in 15 days). Card installments (2–12×) are restricted to annual packages to prevent overlapping monthly installment debt.
 3. **Production-first providers:** OpenRouter, email delivery, WhatsApp (WAHA/Meta), Telegram, Instagram, Voice, Stripe, and Mercado Pago are configured via environment variables. Test doubles are used strictly in automated tests and CI.
-4. **Visual identity (Tovena, 2026-12):** plum ink field (`#241433`) on the top bar, hero and closing band; deep violet (`#6D28D9`) as the single action colour; lilac-grey body (`#F1EDF5`); lime (`#B7E04A`) only as a presence dot (never text on white). Bricolage Grotesque for headlines, Hanken Grotesk for the interface (max weight 600, tabular numbers), Spline Sans Mono for time, money and codes — all self-hosted through `@fontsource-variable`. Icons come from `lucide-react` (ISC); the mark is lucide `AudioLines`.
+4. **Visual identity (Tovena, 2026-12):** cool neutral background (`#F6F7F9`), white surfaces with 1px hairlines, a single indigo action colour (`#3B4BC8`), channel colours only as small dots, 3–4px corners and pills only for filter/status chips. Plus Jakarta Sans for titles and interface, JetBrains Mono (tabular numbers) for labels, time, money and codes, both self-hosted through `@fontsource-variable`. Icons come from `lucide-react` (ISC); the mark is a square speech balloon with three queue lines. Motion uses only `transform`/`opacity` and is disabled under `prefers-reduced-motion`.
 
 ## 2026-12-11 — Production provider paths
 

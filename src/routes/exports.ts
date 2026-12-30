@@ -14,6 +14,7 @@ import {
 import type { Env } from '../env.js';
 import { requireAuth, type AppVariables } from '../auth/middleware.js';
 import { toCsv } from '../lib/csv.js';
+import { listAppointments } from '../appointments/service.js';
 
 export const exportRoutes = new Hono<{ Bindings: Env; Variables: AppVariables }>();
 
@@ -82,6 +83,18 @@ exportRoutes.get('/conversations.csv', async (c) => {
       ]),
   );
   return download(c, 'conversas.csv', 'text/csv', csv);
+});
+
+exportRoutes.get('/appointments.csv', async (c) => {
+  const db = createDb(c.env.DB);
+  const rows = await listAppointments(db, c.get('session').tenantId, {
+    status: c.req.query('status') || undefined,
+  });
+  const csv = toCsv(
+    ['inicio', 'fim', 'titulo', 'lead', 'canal', 'status'],
+    rows.map((a) => [a.startsAt, a.endsAt, a.title, a.leadName, a.leadChannel, a.status]),
+  );
+  return download(c, 'agenda.csv', 'text/csv', csv);
 });
 
 exportRoutes.get('/invoices.csv', async (c) => {

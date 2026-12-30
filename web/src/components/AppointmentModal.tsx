@@ -1,6 +1,8 @@
 import { useEffect, useState, type FormEvent, type ReactNode } from 'react';
+import { Plus } from 'lucide-react';
 import { Modal } from './Modal.js';
 import { DataCampo, Seletor, isoDay } from './Controles.js';
+import { LeadModal } from './LeadModal.js';
 import {
   bookAppointment,
   fetchSlots,
@@ -40,12 +42,15 @@ export function AppointmentModal(props: Props): ReactNode {
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
   const moving = Boolean(props.editing);
+  const [creating, setCreating] = useState(false);
+  const [created, setCreated] = useState<LeadOption[]>([]);
+  const leads = [...created.filter((c) => !props.leads.some((l) => l.id === c.id)), ...props.leads];
 
   useEffect(() => {
     if (!props.open) return;
     const fixed = props.editing?.leadId ?? props.leadId ?? props.leads[0]?.id ?? '';
     setLeadId(fixed);
-    const name = props.leads.find((l) => l.id === fixed)?.name ?? '';
+    const name = leads.find((l) => l.id === fixed)?.name ?? '';
     setTitle(props.editing?.title ?? t('agenda.defaultTitle', { lead: name }));
     setDate(props.editing ? props.editing.startsAt.slice(0, 10) : today);
     setSlot('');
@@ -76,7 +81,7 @@ export function AppointmentModal(props: Props): ReactNode {
 
   async function submit(e: FormEvent): Promise<void> {
     e.preventDefault();
-    if (!slot || !leadId) return;
+    if (!slot || !leadId || busy) return;
     setBusy(true);
     setError('');
     try {
@@ -103,8 +108,13 @@ export function AppointmentModal(props: Props): ReactNode {
       title={moving ? t('agenda.modalMove') : t('agenda.modalNew')}
       onClose={props.onClose}
     >
-      {props.leads.length === 0 && !moving ? (
-        <p>{t('agenda.noLeads')}</p>
+      {leads.length === 0 && !moving ? (
+        <div className="vazio-guiado">
+          <p>{t('agenda.noLeads')}</p>
+          <button type="button" className="btn btn-primario" onClick={() => setCreating(true)}>
+            <Plus size={16} aria-hidden="true" /> {t('funnel.newLead')}
+          </button>
+        </div>
       ) : (
         <form onSubmit={(e) => void submit(e)} noValidate>
           {!props.leadId && !moving && (
@@ -114,8 +124,9 @@ export function AppointmentModal(props: Props): ReactNode {
                 id="apt-lead"
                 label={t('agenda.leadPick')}
                 value={leadId}
-                options={props.leads.map((l) => ({ value: l.id, label: l.name }))}
+                options={leads.map((l) => ({ value: l.id, label: l.name }))}
                 onChange={setLeadId}
+                acao={{ rotulo: t('funnel.newLead'), onClick: () => setCreating(true) }}
               />
             </div>
           )}
@@ -173,6 +184,16 @@ export function AppointmentModal(props: Props): ReactNode {
           </div>
         </form>
       )}
+      <LeadModal
+        open={creating}
+        onClose={() => setCreating(false)}
+        onSaved={(lead) => {
+          setCreating(false);
+          setCreated((prev) => [{ id: lead.id, name: lead.name }, ...prev]);
+          setLeadId(lead.id);
+          setTitle(t('agenda.defaultTitle', { lead: lead.name }));
+        }}
+      />
     </Modal>
   );
 }

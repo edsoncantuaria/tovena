@@ -43,10 +43,10 @@ test.describe('Tovena end-to-end flows and responsive layout', () => {
     await expect(thread.locator('.msg-agente')).toHaveCount(repliesBefore);
     await expect(thread).not.toContainText(/horários livres/i);
 
-    await page.getByRole('button', { name: 'Idioma' }).click();
+    await page.getByRole('banner').getByRole('button', { name: 'Idioma' }).click();
     await page.getByRole('option', { name: 'English' }).click();
     await expect(thread).toContainText('Illustrative conversation. Not a real customer exchange.');
-    await page.getByRole('button', { name: 'Language' }).click();
+    await page.getByRole('banner').getByRole('button', { name: 'Language' }).click();
     await page.getByRole('option', { name: 'Español' }).click();
     await expect(thread).toContainText('Conversación ilustrativa. No es una atención real.');
   });
@@ -254,10 +254,10 @@ test.describe('Tovena end-to-end flows and responsive layout', () => {
     await expect(firstCard.locator('.cartao-meta .canal')).toBeVisible();
     await expect(firstCard.locator('.cartao-meta .cartao-valor')).toContainText(/R\$/);
     await firstCard.locator('.menu-btn').click();
-    await expect(firstCard.getByRole('menu')).toBeVisible();
-    await expect(firstCard.getByRole('menuitem', { name: 'Abrir conversa' })).toBeVisible();
+    await expect(page.getByRole('menu')).toBeVisible();
+    await expect(page.getByRole('menuitem', { name: 'Abrir conversa' })).toBeVisible();
     await page.keyboard.press('Escape');
-    await expect(firstCard.getByRole('menu')).toHaveCount(0);
+    await expect(page.getByRole('menu')).toHaveCount(0);
 
     // AgentPage: Save triggers transient toast instead of inline badge
     await page.getByRole('link', { name: 'Agente' }).first().click();
@@ -378,7 +378,7 @@ test.describe('Tovena end-to-end flows and responsive layout', () => {
     await expect(card).toBeVisible();
 
     await card.locator('.menu-btn').click();
-    await card.getByRole('menuitem', { name: 'Avançar etapa' }).click();
+    await page.getByRole('menuitem', { name: 'Avançar etapa' }).click();
     await expect(
       page.locator('.coluna[data-stage="em-conversa"] .cartao-lead', { hasText: 'Ícaro' }),
     ).toBeVisible();
@@ -454,7 +454,7 @@ test.describe('Tovena end-to-end flows and responsive layout', () => {
     expect(csv.headers()['content-disposition']).toContain('.csv');
     expect(await csv.text()).toContain('Beatriz');
 
-    await page.getByRole('button', { name: 'Idioma' }).click();
+    await page.getByRole('banner').getByRole('button', { name: 'Idioma' }).click();
     await page.getByRole('option', { name: 'English' }).click();
     await expect(page.getByRole('heading', { name: 'Schedule' })).toBeVisible();
     for (const [path, heading] of [
@@ -545,10 +545,12 @@ test.describe('Tovena end-to-end flows and responsive layout', () => {
 
     // Evento aparece no log de Integrações
     await page.reload();
+    await page.getByRole('tab', { name: 'Eventos recebidos' }).click();
     await expect(page.locator('.eco-evento-linha').first()).toContainText('lead.ganho');
     await expect(page.locator('.eco-evento-linha').first()).toContainText('corr_e2e_ostiva_001');
 
     // Gera chave de módulo na UI, exibe uma vez no modal e consulta API de módulo sem sessão
+    await page.getByRole('tab', { name: 'Chave de módulo para a casca Ostiva' }).click();
     await page.getByRole('button', { name: 'Gerar chave de módulo' }).click();
     const onceKey = (await page.getByTestId('module-key-once').innerText()).trim();
     expect(onceKey).toMatch(/^tov_mod_/);
@@ -585,4 +587,54 @@ test.describe('Tovena end-to-end flows and responsive layout', () => {
     await page.getByRole('link', { name: 'Agenda' }).first().click();
     await expect(page.locator('.agenda-linha', { hasText: 'Renata Campos Ostiva' })).toBeVisible();
   });
+
+  for (const viewport of [
+    { width: 1440, height: 900 },
+    { width: 390, height: 844 },
+  ]) {
+    test(`one scroll per area at ${viewport.width}x${viewport.height}`, async ({ page }) => {
+      await page.setViewportSize(viewport);
+      await page.goto('/entrar');
+      await page.fill('#auth-email', 'demo@tovena.test');
+      await page.fill('#auth-password', 'demo-tovena-2026');
+      await page.getByRole('button', { name: 'Entrar' }).click();
+      await expect(page).toHaveURL(/\/painel/);
+
+      for (const path of [
+        '/painel',
+        '/conversas',
+        '/agenda',
+        '/agente',
+        '/canais',
+        '/integracoes',
+        '/cobranca',
+      ]) {
+        await page.goto(path);
+        await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+        const overflow = await page.evaluate(
+          () => document.documentElement.scrollWidth > window.innerWidth + 1,
+        );
+        expect(overflow, `horizontal overflow on ${path}`).toBe(false);
+      }
+
+      // modal aberto: fundo travado, só o corpo do diálogo rola, seletor dentro da tela
+      await page.goto('/painel');
+      await page.getByRole('button', { name: 'Novo lead' }).first().click();
+      await expect(page.locator('html')).toHaveClass(/trava-rolagem/);
+      await page.locator('#novo-lead-canal').click();
+      const list = page.getByRole('listbox');
+      await expect(list).toBeInViewport({ ratio: 1 });
+      const bottomBar = await page.locator('.barra-baixo').boundingBox();
+      const listBox = await list.boundingBox();
+      if (bottomBar && listBox) {
+        expect(listBox.y + listBox.height).toBeLessThanOrEqual(bottomBar.y + 1);
+      }
+      await page.keyboard.press('Escape');
+      await expect(list).toHaveCount(0);
+      await expect(page.getByRole('alertdialog')).toBeVisible();
+      await page.keyboard.press('Escape');
+      await expect(page.getByRole('alertdialog')).toHaveCount(0);
+      await expect(page.locator('html')).not.toHaveClass(/trava-rolagem/);
+    });
+  }
 });

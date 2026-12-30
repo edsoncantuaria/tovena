@@ -1,6 +1,5 @@
 import type { ReactNode } from 'react';
 import {
-  AudioLines,
   Camera,
   CalendarDays,
   Globe,
@@ -15,26 +14,16 @@ import {
   Wallet,
   Workflow,
   Radio,
-  Ellipsis,
   type LucideIcon,
 } from 'lucide-react';
 
-/** Marca: AudioLines (lucide, ISC) em quadrado ameixa com ponto lima de presença. */
+/** Marca: balão de conversa reto com três linhas de fila, branco sobre quadrado índigo. */
 export function BrandLogo({ size = 28 }: { size?: number }): ReactNode {
   return (
-    <svg viewBox="0 0 32 32" width={size} height={size} aria-hidden="true">
-      <rect width="32" height="32" rx="8" fill="#241433" />
-      <g
-        transform="translate(6 6) scale(0.8333)"
-        fill="none"
-        stroke="#ffffff"
-        strokeWidth="2.2"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      >
-        <path d="M2 10v3M6 6v11M10 3v18M14 8v7M18 5v13M22 10v3" />
-      </g>
-      <circle cx="26" cy="6" r="3" fill="#b7e04a" />
+    <svg className="selo-marca" viewBox="0 0 32 32" width={size} height={size} aria-hidden="true">
+      <rect width="32" height="32" rx="4" fill="#3B4BC8" />
+      <path d="M7 8h18v13H15l-5 4v-4H7z" fill="#FFFFFF" />
+      <path d="M11 12h10M11 15h10M11 18h6" fill="none" stroke="#3B4BC8" strokeWidth="1.6" />
     </svg>
   );
 }
@@ -62,10 +51,6 @@ export function InfoIcon(): ReactNode {
 export function SendIcon(): ReactNode {
   return <Send size={16} strokeWidth={2} aria-hidden="true" />;
 }
-export function MoreIcon(): ReactNode {
-  return <Ellipsis size={18} strokeWidth={2} aria-hidden="true" />;
-}
-export { AudioLines };
 
 const NAV_ICON: Record<string, LucideIcon> = {
   '/painel': Workflow,

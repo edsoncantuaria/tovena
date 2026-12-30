@@ -1,6 +1,8 @@
-import { useEffect, useState, type ReactNode } from 'react';
+import { useCallback, useEffect, useState, type ReactNode } from 'react';
 import { AppShell } from './components/AppShell.js';
-import { apiFetch, type SessionUser } from './lib/api.js';
+import { AvisosProvider } from './components/Avisos.js';
+import { EstadoErro } from './components/Estados.js';
+import { apiFetch, SESSION_EXPIRED_EVENT, type SessionUser } from './lib/api.js';
 import { LOCALES, LocaleProvider, t, type Locale } from './i18n/messages.js';
 import { LandingPage } from './pages/LandingPage.js';
 import { AuthPage } from './pages/AuthPage.js';
@@ -36,6 +38,7 @@ export function App(): ReactNode {
   const [route, setRoute] = useState<string>(() => window.location.pathname || '/');
   const [session, setSession] = useState<SessionUser | null>(null);
   const [loading, setLoading] = useState(true);
+  const [offline, setOffline] = useState('');
   const [locale, setLocale] = useState<Locale>(initialLocale);
 
   useEffect(() => {
@@ -49,11 +52,28 @@ export function App(): ReactNode {
     window.localStorage.setItem(LOCALE_KEY, locale);
   }, [locale]);
 
+  const loadSession = useCallback(async (): Promise<void> => {
+    setLoading(true);
+    setOffline('');
+    try {
+      const res = await apiFetch<{ session: SessionUser | null }>('/api/auth/me');
+      setSession(res.session);
+    } catch (err) {
+      // falha de rede não é saída de sessão: mostra o erro e deixa tentar de novo
+      setOffline(err instanceof Error ? err.message : String(err));
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
   useEffect(() => {
-    void apiFetch<{ session: SessionUser | null }>('/api/auth/me')
-      .then((res) => setSession(res.session))
-      .catch(() => setSession(null))
-      .finally(() => setLoading(false));
+    void loadSession();
+  }, [loadSession]);
+
+  useEffect(() => {
+    const expired = () => setSession(null);
+    window.addEventListener(SESSION_EXPIRED_EVENT, expired);
+    return () => window.removeEventListener(SESSION_EXPIRED_EVENT, expired);
   }, []);
 
   function navigate(path: string): void {
@@ -96,6 +116,13 @@ export function App(): ReactNode {
     if (route === '/redefinir') return auth('reset');
 
     if (PROTECTED_ROUTES.includes(route)) {
+      if (offline && !session) {
+        return (
+          <div className="carregando-app">
+            <EstadoErro texto={offline} onTentar={() => void loadSession()} />
+          </div>
+        );
+      }
       if (!session) return auth('login');
       return (
         <AppShell
@@ -130,5 +157,9 @@ export function App(): ReactNode {
     );
   }
 
-  return <LocaleProvider locale={locale}>{screen()}</LocaleProvider>;
+  return (
+    <LocaleProvider locale={locale}>
+      <AvisosProvider>{screen()}</AvisosProvider>
+    </LocaleProvider>
+  );
 }

@@ -1,4 +1,4 @@
-import { Hono } from 'hono';
+import { Hono, type Context } from 'hono';
 import { deleteCookie, getCookie, setCookie } from 'hono/cookie';
 import { createDb } from '../db/client.js';
 import type { Env } from '../env.js';
@@ -13,16 +13,13 @@ import {
 import { SESSION_COOKIE, type AppVariables } from '../auth/middleware.js';
 import { createMailer, MailerNotConfiguredError } from '../lib/mailer.js';
 import { defaultLimiter, RATE_LIMITS } from '../lib/rate-limit.js';
+import { clientIp } from '../lib/client-ip.js';
 import { forgotSchema, loginSchema, registerSchema, resetSchema } from '../lib/validation.js';
 
 export const authRoutes = new Hono<{ Bindings: Env; Variables: AppVariables }>();
 
-function clientKey(
-  c: { req: { header: (name: string) => string | undefined } },
-  scope: string,
-): string {
-  const ip = c.req.header('cf-connecting-ip') ?? c.req.header('x-forwarded-for') ?? 'local';
-  return `${scope}:${ip}`;
+function clientKey(c: Context<{ Bindings: Env; Variables: AppVariables }>, scope: string): string {
+  return `${scope}:${clientIp(c.req.url, (name) => c.req.header(name))}`;
 }
 
 authRoutes.post('/register', async (c) => {

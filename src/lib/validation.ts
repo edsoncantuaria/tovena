@@ -1,4 +1,6 @@
 import { z } from 'zod';
+import { isValidLocalDateTime, isValidOpeningHours } from './datetime.js';
+import { isAcceptableContact } from './phone.js';
 
 export const LEAD_STAGES = ['nova', 'em-conversa', 'agendada', 'cliente', 'perdida'] as const;
 export type LeadStage = (typeof LEAD_STAGES)[number];
@@ -30,9 +32,16 @@ export const resetSchema = z.object({
   password: z.string().min(8, 'A senha precisa ter pelo menos 8 caracteres.').max(128),
 });
 
+const leadName = z.string().trim().min(2, 'Informe o nome do lead.').max(120);
+const leadContact = z
+  .string()
+  .trim()
+  .max(120)
+  .refine(isAcceptableContact, 'Telefone inválido. Use DDD + número.');
+
 export const createLeadSchema = z.object({
-  name: z.string().trim().min(2, 'Informe o nome do lead.').max(120),
-  contact: z.string().trim().max(120).optional().default(''),
+  name: leadName,
+  contact: leadContact.optional().default(''),
   channel: z.enum(CHANNEL_KINDS).default('widget'),
   summary: z.string().trim().max(400).optional().default(''),
   estimatedValueCents: z.number().int().min(0).max(100_000_000).optional().default(0),
@@ -49,6 +58,9 @@ export const createLeadSchema = z.object({
 });
 
 export const updateLeadSchema = z.object({
+  name: leadName.optional(),
+  // validado na rota apenas quando muda, para não bloquear cadastros antigos
+  contact: z.string().trim().max(120).optional(),
   stage: z.enum(LEAD_STAGES).optional(),
   lostReason: z.string().trim().max(200).optional(),
   needsHuman: z.boolean().optional(),
@@ -73,7 +85,8 @@ export const agentConfigSchema = z.object({
   openingHours: z
     .string()
     .trim()
-    .regex(/^\d{2}:\d{2}-\d{2}:\d{2}$/, 'Use o formato HH:MM-HH:MM.'),
+    .regex(/^\d{2}:\d{2}-\d{2}:\d{2}$/, 'Use o formato HH:MM-HH:MM.')
+    .refine(isValidOpeningHours, 'Horário inválido: o fim precisa ser depois do início.'),
   followupHours: z.number().int().min(1).max(72),
   minConfidence: z.number().int().min(50).max(99),
   collectAfterHours: z.boolean(),
@@ -94,8 +107,7 @@ export const checkoutSchema = z.object({
   provider: z.enum(['stripe', 'mercadopago']).default('mercadopago'),
 });
 
-const LOCAL_DATETIME = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(:\d{2})?$/;
-const localDateTime = z.string().regex(LOCAL_DATETIME, 'Data e hora inválidas.');
+const localDateTime = z.string().refine(isValidLocalDateTime, 'Data e hora inválidas.');
 
 export const createAppointmentSchema = z.object({
   leadId: z.string().min(1, 'Escolha o lead.'),

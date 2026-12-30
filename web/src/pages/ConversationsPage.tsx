@@ -1,7 +1,9 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import { X } from 'lucide-react';
+import { Abas } from '../components/Abas.js';
+import { EstadoErro } from '../components/Estados.js';
 import { LeadPanel } from '../components/LeadPanel.js';
-import { useToast } from '../components/useToast.js';
+import { useAviso } from '../components/Avisos.js';
 import { useLocale, useT } from '../i18n/messages.js';
 import { LeadList } from './conversations/LeadList.js';
 import { ThreadView } from './conversations/ThreadView.js';
@@ -15,7 +17,7 @@ type Tab = 'lead' | 'trajetoria';
 export function ConversationsPage({ navigate }: { navigate: (path: string) => void }): ReactNode {
   const t = useT();
   const conv = useConversations(useLocale());
-  const { notify, toast } = useToast();
+  const notify = useAviso();
   const [panel, setPanel] = useState<Tab | null>(null);
   // No celular, lista e fio são vistas separadas; o "voltar" do navegador retorna à lista.
   const [inThread, setInThread] = useState(() => params().has('lead'));
@@ -50,11 +52,7 @@ export function ConversationsPage({ navigate }: { navigate: (path: string) => vo
       <div className="cabeca-pagina">
         <h1>{t('conv.title')}</h1>
       </div>
-      {conv.error && (
-        <p className="erro-campo" role="alert">
-          {conv.error}
-        </p>
-      )}
+      {conv.error && <EstadoErro texto={conv.error} onTentar={conv.retry} />}
 
       <div className={`conversa-grid ${panel ? '' : 'trajetoria-fechada'}`}>
         <LeadList
@@ -104,18 +102,17 @@ export function ConversationsPage({ navigate }: { navigate: (path: string) => vo
         )}
         {panel && lead && (
           <aside className="trajetoria contexto">
-            <div className="contexto-abas" role="tablist" aria-label={t('conv.panelTabs')}>
-              {(['lead', 'trajetoria'] as const).map((tab) => (
-                <button
-                  key={tab}
-                  type="button"
-                  role="tab"
-                  aria-selected={panel === tab}
-                  onClick={() => setPanel(tab)}
-                >
-                  {tab === 'lead' ? t('conv.tabLead') : t('conv.tabTrajectory')}
-                </button>
-              ))}
+            <div className="contexto-abas">
+              <Abas
+                nome="contexto"
+                rotulo={t('conv.panelTabs')}
+                ativa={panel}
+                onMudar={setPanel}
+                abas={[
+                  { id: 'lead', rotulo: t('conv.tabLead') },
+                  { id: 'trajetoria', rotulo: t('conv.tabTrajectory') },
+                ]}
+              />
               <button
                 type="button"
                 className="btn btn-fantasma trajetoria-fecha"
@@ -123,18 +120,22 @@ export function ConversationsPage({ navigate }: { navigate: (path: string) => vo
                 onClick={() => setPanel(null)}
               >
                 <X size={16} aria-hidden="true" />
-                <span className="invisivel">{t('common.close')}</span>
               </button>
             </div>
-            {panel === 'lead' ? (
-              <LeadPanel lead={lead} onChange={conv.replaceLead} notify={notify} />
-            ) : (
-              <TrajectoryPanel messages={conv.thread?.messages ?? []} />
-            )}
+            <div
+              id={`contexto-painel-${panel}`}
+              role="tabpanel"
+              aria-labelledby={`contexto-aba-${panel}`}
+            >
+              {panel === 'lead' ? (
+                <LeadPanel lead={lead} onChange={conv.replaceLead} notify={notify} />
+              ) : (
+                <TrajectoryPanel messages={conv.thread?.messages ?? []} />
+              )}
+            </div>
           </aside>
         )}
       </div>
-      {toast}
     </div>
   );
 }

@@ -1,6 +1,8 @@
-import { useCallback, useEffect, useState, type ReactNode } from 'react';
+import { useState, type ReactNode } from 'react';
 import { apiFetch } from '../lib/api.js';
-import { useToast } from '../components/useToast.js';
+import { EstadoErro } from '../components/Estados.js';
+import { useRecurso } from '../lib/recurso.js';
+import { useAviso } from '../components/Avisos.js';
 import { useT, type MsgKey } from '../i18n/messages.js';
 import { InvoiceSection } from './billing/InvoiceSection.js';
 import { PlanChange, type CheckoutChoice } from './billing/PlanChange.js';
@@ -10,26 +12,15 @@ import { UsageCard } from './billing/UsageCard.js';
 
 export function BillingPage(): ReactNode {
   const t = useT();
-  const { notify, toast } = useToast();
-  const [data, setData] = useState<BillingData | null>(null);
+  const notify = useAviso();
   const [receipt, setReceipt] = useState<InvoiceInfo | null>(null);
   const [error, setError] = useState('');
   const returned = new URLSearchParams(window.location.search).get('pagamento') ?? '';
   const returnKey = `billing.return.${returned}` as MsgKey;
   const hasReturnNotice = ['ok', 'pendente', 'falhou', 'cancelado'].includes(returned);
 
-  const load = useCallback(
-    () =>
-      apiFetch<BillingData>('/api/billing')
-        .then(setData)
-        .catch((err: unknown) =>
-          setError(err instanceof Error ? err.message : t('billing.loadError')),
-        ),
-    [t],
-  );
-  useEffect(() => {
-    void load();
-  }, []);
+  const recurso = useRecurso((signal) => apiFetch<BillingData>('/api/billing', { signal }), []);
+  const data = recurso.dados;
 
   async function openCheckout(url: string, body?: CheckoutChoice): Promise<void> {
     setError('');
@@ -49,7 +40,7 @@ export function BillingPage(): ReactNode {
     try {
       await apiFetch(`/api/billing/invoices/${id}/cancel`, { method: 'POST', body: '{}' });
       notify(t('billing.cancelDone'));
-      await load();
+      await recurso.recarregar();
     } catch (err) {
       setError(err instanceof Error ? err.message : t('billing.cancelFailed'));
     }
@@ -72,6 +63,10 @@ export function BillingPage(): ReactNode {
         </p>
       )}
 
+      {recurso.erro && (
+        <EstadoErro texto={recurso.erro} onTentar={() => void recurso.recarregar()} />
+      )}
+
       {data ? (
         <div className="cobranca-grid">
           <UsageCard data={data} />
@@ -87,7 +82,7 @@ export function BillingPage(): ReactNode {
           />
         </div>
       ) : (
-        !error && (
+        !recurso.erro && (
           <div className="cobranca-grid" aria-busy="true" aria-label={t('billing.loading')}>
             <div className="esqueleto cob-resumo cob-esqueleto" />
             <div className="esqueleto cob-esqueleto alto" />
@@ -97,7 +92,6 @@ export function BillingPage(): ReactNode {
       )}
 
       <ReceiptModal invoice={receipt} onClose={() => setReceipt(null)} />
-      {toast}
     </div>
   );
 }

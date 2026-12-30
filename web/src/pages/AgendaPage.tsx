@@ -1,13 +1,15 @@
-import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react';
-import { CalendarPlus } from 'lucide-react';
+import { useState, type ReactNode } from 'react';
+import { CalendarPlus, Download, Printer } from 'lucide-react';
 import { AppointmentModal } from '../components/AppointmentModal.js';
 import { AppointmentRow } from '../components/AppointmentRow.js';
 import { Seletor } from '../components/Controles.js';
 import { SearchIcon } from '../components/Icons.js';
 import { useShellCta } from '../components/ShellCta.js';
-import { useToast } from '../components/useToast.js';
+import { useAviso } from '../components/Avisos.js';
+import { Carregando, EstadoErro } from '../components/Estados.js';
+import { useRecurso } from '../lib/recurso.js';
 import { apiFetch } from '../lib/api.js';
-import { listAppointments, type AppointmentItem } from '../lib/appointments.js';
+import { listAppointments } from '../lib/appointments.js';
 import { formatSlot } from '../lib/format.js';
 import type { LeadItem } from '../lib/leads.js';
 import { useLocale, useT } from '../i18n/messages.js';
@@ -17,36 +19,27 @@ const STATUSES = ['confirmed', 'done', 'cancelled'] as const;
 export function AgendaPage({ navigate }: { navigate: (path: string) => void }): ReactNode {
   const t = useT();
   const locale = useLocale();
-  const { notify, toast } = useToast();
+  const notify = useAviso();
   const [status, setStatus] = useState<(typeof STATUSES)[number]>('confirmed');
   const [query, setQuery] = useState('');
-  const [items, setItems] = useState<AppointmentItem[] | null>(null);
-  const [leads, setLeads] = useState<LeadItem[]>([]);
   const [booking, setBooking] = useState(false);
-
-  const load = useCallback(
-    () =>
-      listAppointments(`?status=${status}`)
-        .then(setItems)
-        .catch(() => setItems([])),
-    [status],
+  const recurso = useRecurso((signal) => listAppointments(`?status=${status}`, signal), [status]);
+  const leadsRecurso = useRecurso(
+    (signal) => apiFetch<{ leads: LeadItem[] }>('/api/leads', { signal }),
+    [],
   );
-  useEffect(() => {
-    void load();
-  }, [load]);
-  useEffect(() => {
-    void apiFetch<{ leads: LeadItem[] }>('/api/leads').then((r) => setLeads(r.leads));
-  }, []);
+  const leads = leadsRecurso.dados?.leads ?? [];
+  const items = recurso.dados;
+  const load = () => {
+    void recurso.recarregar();
+    void leadsRecurso.recarregar();
+  };
 
   useShellCta({ label: t('nav.cta.newAppointment'), onClick: () => setBooking(true) });
 
   const term = query.trim().toLowerCase();
-  const visible = useMemo(
-    () =>
-      (items ?? []).filter(
-        (a) => a.title.toLowerCase().includes(term) || a.leadName.toLowerCase().includes(term),
-      ),
-    [items, term],
+  const visible = (items ?? []).filter(
+    (a) => a.title.toLowerCase().includes(term) || a.leadName.toLowerCase().includes(term),
   );
   const leadOptions = leads.map((l) => ({ id: l.id, name: l.name }));
 
@@ -56,6 +49,18 @@ export function AgendaPage({ navigate }: { navigate: (path: string) => void }): 
         <div>
           <h1>{t('agenda.title')}</h1>
           <p className="sub">{t('agenda.sub')}</p>
+        </div>
+        <div className="cabeca-acoes">
+          <a
+            className="btn btn-contorno"
+            href={`/api/export/appointments.csv?status=${status}`}
+            download
+          >
+            <Download size={15} aria-hidden="true" /> CSV
+          </a>
+          <button type="button" className="btn btn-contorno" onClick={() => window.print()}>
+            <Printer size={15} aria-hidden="true" /> {t('common.print')}
+          </button>
         </div>
       </div>
 
@@ -74,26 +79,27 @@ export function AgendaPage({ navigate }: { navigate: (path: string) => void }): 
           label={t('agenda.statusLabel')}
           value={status}
           options={STATUSES.map((s) => ({ value: s, label: t(`agenda.status.${s}`) }))}
-          onChange={(v) => {
-            setItems(null);
-            setStatus(v as (typeof STATUSES)[number]);
-          }}
+          onChange={(v) => setStatus(v as (typeof STATUSES)[number])}
         />
       </div>
 
       <section className="secao-config">
-        {items === null && <div className="esqueleto cob-esqueleto" aria-busy="true" />}
-        {visible.map((item) => (
-          <AppointmentRow
-            key={item.id}
-            item={item}
-            leads={leadOptions}
-            notify={notify}
-            onChanged={() => void load()}
-            onOpenThread={() => navigate(`/conversas?lead=${item.leadId}`)}
-          />
-        ))}
-        {items !== null && visible.length === 0 && (
+        {recurso.erro && (
+          <EstadoErro texto={recurso.erro} onTentar={() => void recurso.recarregar()} />
+        )}
+        {recurso.carregando && <Carregando />}
+        {!recurso.carregando &&
+          visible.map((item) => (
+            <AppointmentRow
+              key={item.id}
+              item={item}
+              leads={leadOptions}
+              notify={notify}
+              onChanged={load}
+              onOpenThread={() => navigate(`/conversas?lead=${item.leadId}`)}
+            />
+          ))}
+        {!recurso.carregando && !recurso.erro && visible.length === 0 && (
           <div className="vazio-guiado">
             <strong>{t('agenda.emptyTitle')}</strong>
             <p>{t('agenda.emptyBody')}</p>
@@ -111,10 +117,9 @@ export function AgendaPage({ navigate }: { navigate: (path: string) => void }): 
         onDone={(apt) => {
           setBooking(false);
           notify(t('agenda.booked', { when: formatSlot(apt.startsAt, locale) }));
-          void load();
+          load();
         }}
       />
-      {toast}
     </div>
   );
 }

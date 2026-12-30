@@ -1,10 +1,12 @@
-import { useEffect, useState, type ReactNode } from 'react';
+import { useState, type ReactNode } from 'react';
 import { Selo } from '../components/Selo.js';
 import { ChannelIcon, SearchIcon } from '../components/Icons.js';
 import { Modal } from '../components/Modal.js';
 import { PopoverInfo } from '../components/PopoverInfo.js';
-import { Toast } from '../components/Toast.js';
-import { useToast } from '../components/useToast.js';
+import { Carregando, EstadoErro } from '../components/Estados.js';
+import { useRecurso } from '../lib/recurso.js';
+import { useOcupado } from '../lib/useOcupado.js';
+import { useAviso } from '../components/Avisos.js';
 import { apiFetch } from '../lib/api.js';
 import { channelLabel } from '../lib/format.js';
 import { useLocale, useT } from '../i18n/messages.js';
@@ -21,43 +23,37 @@ interface ChannelItem {
 export function ChannelsPage({ navigate }: { navigate: (path: string) => void }): ReactNode {
   const t = useT();
   const locale = useLocale();
-  const { notify, toast } = useToast();
-  const [channels, setChannels] = useState<ChannelItem[]>([]);
-  const [activeCount, setActiveCount] = useState(0);
-  const [maxChannels, setMaxChannels] = useState(4);
-  const [snippet, setSnippet] = useState('');
+  const notify = useAviso();
+  const [ocupado, executar] = useOcupado();
   const [search, setSearch] = useState('');
   const [copied, setCopied] = useState(false);
   const [confirmOff, setConfirmOff] = useState<ChannelItem | null>(null);
-  const [errorToast, setErrorToast] = useState<{ message: string; kind: string } | null>(null);
 
-  async function loadChannels(): Promise<void> {
-    const res = await apiFetch<{
-      channels: ChannelItem[];
-      activeCount: number;
-      maxChannels: number;
-      widgetSnippet: string;
-    }>('/api/channels');
-    setChannels(res.channels);
-    setActiveCount(res.activeCount);
-    setMaxChannels(res.maxChannels);
-    setSnippet(res.widgetSnippet);
-  }
-  useEffect(() => {
-    void loadChannels();
-  }, []);
+  const recurso = useRecurso(
+    (signal) =>
+      apiFetch<{
+        channels: ChannelItem[];
+        activeCount: number;
+        maxChannels: number;
+        widgetSnippet: string;
+      }>('/api/channels', { signal }),
+    [],
+  );
+  const channels = recurso.dados?.channels ?? [];
+  const activeCount = recurso.dados?.activeCount ?? 0;
+  const maxChannels = recurso.dados?.maxChannels ?? 4;
+  const snippet = recurso.dados?.widgetSnippet ?? '';
 
   async function updateChannel(
     kind: string,
     action: 'connect' | 'disconnect' | 'reconnect',
   ): Promise<void> {
-    setErrorToast(null);
     try {
       await apiFetch(`/api/channels/${kind}`, {
         method: 'PATCH',
         body: JSON.stringify({ action }),
       });
-      await loadChannels();
+      await recurso.recarregar();
       const name = channelLabel(kind, locale);
       if (action === 'disconnect') notify(t('channels.offDone', { name }));
       else
@@ -65,11 +61,17 @@ export function ChannelsPage({ navigate }: { navigate: (path: string) => void })
           navigate('/conversas'),
         );
     } catch (err) {
-      setErrorToast({
-        message: err instanceof Error ? err.message : t('channels.updateFailed'),
-        kind,
-      });
+      notify(
+        err instanceof Error ? err.message : t('channels.updateFailed'),
+        t('channels.retryReconnect'),
+        () => change(kind, 'reconnect'),
+        'erro',
+      );
     }
+  }
+
+  function change(kind: string, action: 'connect' | 'disconnect' | 'reconnect'): void {
+    executar(kind, () => updateChannel(kind, action));
   }
 
   async function copySnippet(): Promise<void> {
@@ -124,11 +126,15 @@ export function ChannelsPage({ navigate }: { navigate: (path: string) => void })
         </span>
 
         <div>
+          {recurso.erro && (
+            <EstadoErro texto={recurso.erro} onTentar={() => void recurso.recarregar()} />
+          )}
+          {recurso.carregando && !recurso.dados && <Carregando linhas={5} />}
           {visible.map((ch) => (
             <div key={ch.id} className="lista-linha lista-linha-topo" data-canal={ch.kind}>
               <span className="canal canal-nome">
                 <ChannelIcon kind={ch.kind} />
-                {ch.kind}
+                {channelLabel(ch.kind, locale)}
               </span>
 
               <span className="cresce">
@@ -181,7 +187,8 @@ export function ChannelsPage({ navigate }: { navigate: (path: string) => void })
                   <button
                     type="button"
                     className="btn btn-contorno"
-                    onClick={() => void updateChannel(ch.kind, 'connect')}
+                    disabled={ocupado === ch.kind}
+                    onClick={() => change(ch.kind, 'connect')}
                   >
                     {t('channels.turnOn')}
                   </button>
@@ -190,7 +197,8 @@ export function ChannelsPage({ navigate }: { navigate: (path: string) => void })
                   <button
                     type="button"
                     className="btn btn-contorno"
-                    onClick={() => void updateChannel(ch.kind, 'reconnect')}
+                    disabled={ocupado === ch.kind}
+                    onClick={() => change(ch.kind, 'reconnect')}
                   >
                     {t('channels.retryReconnect')}
                   </button>
@@ -220,7 +228,9 @@ export function ChannelsPage({ navigate }: { navigate: (path: string) => void })
               )}
             </div>
           ))}
-          {visible.length === 0 && <p className="conv-vazio">{t('channels.notFound')}</p>}
+          {recurso.dados && visible.length === 0 && (
+            <p className="conv-vazio">{t('channels.notFound')}</p>
+          )}
         </div>
       </section>
 
@@ -241,7 +251,7 @@ export function ChannelsPage({ navigate }: { navigate: (path: string) => void })
             className="btn btn-perigo"
             onClick={() => {
               if (confirmOff) {
-                void updateChannel(confirmOff.kind, 'disconnect');
+                change(confirmOff.kind, 'disconnect');
                 setConfirmOff(null);
               }
             }}
@@ -250,16 +260,6 @@ export function ChannelsPage({ navigate }: { navigate: (path: string) => void })
           </button>
         </div>
       </Modal>
-      {errorToast && (
-        <Toast
-          tone="error"
-          text={errorToast.message}
-          actionLabel={t('channels.retryReconnect')}
-          onAction={() => void updateChannel(errorToast.kind, 'reconnect')}
-          onClose={() => setErrorToast(null)}
-        />
-      )}
-      {toast}
     </div>
   );
 }

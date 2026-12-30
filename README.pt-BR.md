@@ -125,7 +125,7 @@ cd python && uv run ruff check . && uv run pytest -q
 5. `npm run build` e depois `wrangler deploy`.
 
 ## Créditos e licenças
-Ícones: [lucide-react](https://lucide.dev) (ISC). Fontes: Bricolage Grotesque, Hanken Grotesk e Spline Sans Mono via `@fontsource-variable` (SIL OFL 1.1). Bandeiras: flag-icons (MIT).
+Ícones: [lucide-react](https://lucide.dev) (ISC). Fontes: Plus Jakarta Sans e JetBrains Mono via `@fontsource-variable` (SIL OFL 1.1). Bandeiras: flag-icons (MIT).
 
 ## Licença
 MIT — Edson Cantuaria A. Neto ([edsondev.com.br](https://edsondev.com.br)).

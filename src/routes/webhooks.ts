@@ -15,11 +15,12 @@ import {
 import { fetchMercadoPagoOutcome, fetchStripeOutcome } from '../billing/providers.js';
 import { applyPaymentOutcome, recordWebhookIdempotent } from '../billing/service.js';
 import { defaultLimiter, RATE_LIMITS } from '../lib/rate-limit.js';
+import { clientIp } from '../lib/client-ip.js';
 
 export const webhookRoutes = new Hono<{ Bindings: Env }>();
 
 webhookRoutes.use('*', async (c, next) => {
-  const ip = c.req.header('cf-connecting-ip') ?? c.req.header('x-forwarded-for') ?? 'local';
+  const ip = clientIp(c.req.url, (name) => c.req.header(name));
   const limit = defaultLimiter.check(`webhook:${ip}`, RATE_LIMITS.webhook);
   if (!limit.allowed) return c.json({ error: 'Rate limit exceeded.' }, 429);
   await next();

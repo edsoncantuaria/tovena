@@ -125,7 +125,7 @@ cd python && uv run ruff check . && uv run pytest -q
 5. `npm run build`, then `wrangler deploy`.
 
 ## Credits and licences
-Icons: [lucide-react](https://lucide.dev) (ISC). Fonts: Bricolage Grotesque, Hanken Grotesk, Spline Sans Mono through `@fontsource-variable` (SIL OFL 1.1). Flags: flag-icons (MIT).
+Icons: [lucide-react](https://lucide.dev) (ISC). Fonts: Plus Jakarta Sans, JetBrains Mono through `@fontsource-variable` (SIL OFL 1.1). Flags: flag-icons (MIT).
 
 ## License
 MIT — Edson Cantuaria A. Neto ([edsondev.com.br](https://edsondev.com.br)).

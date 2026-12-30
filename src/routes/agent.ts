@@ -6,7 +6,7 @@ import { knowledgeDocs, mcpTokens, tenants } from '../db/schema.js';
 import type { Env } from '../env.js';
 import { requireAuth, type AppVariables } from '../auth/middleware.js';
 import { agentConfigSchema, knowledgeDocSchema } from '../lib/validation.js';
-import { deleteTenantDocument, ingestDocument } from '../rag/ingest.js';
+import { deleteTenantDocument, ingestDocument, updateTenantDocument } from '../rag/ingest.js';
 import { ALLOWED_MCP_TOOLS, issueMcpToken, type McpToolName } from '../mcp/server.js';
 
 export const agentRoutes = new Hono<{ Bindings: Env; Variables: AppVariables }>();
@@ -93,6 +93,21 @@ agentRoutes.post('/knowledge', async (c) => {
   const result = await ingestDocument(db, session.tenantId, parsed.data);
   const doc = await db.select().from(knowledgeDocs).where(eq(knowledgeDocs.id, result.docId)).get();
   return c.json({ document: doc, chunkCount: result.chunkCount }, 201);
+});
+
+agentRoutes.put('/knowledge/:docId', async (c) => {
+  const session = c.get('session');
+  const docId = c.req.param('docId');
+  const body = await c.req.json().catch(() => null);
+  const parsed = knowledgeDocSchema.safeParse(body);
+  if (!parsed.success) {
+    return c.json({ error: parsed.error.issues[0]?.message ?? 'Documento inválido.' }, 400);
+  }
+  const db = createDb(c.env.DB);
+  const ok = await updateTenantDocument(db, session.tenantId, docId, parsed.data);
+  if (!ok) return c.json({ error: 'Documento não encontrado.' }, 404);
+  const doc = await db.select().from(knowledgeDocs).where(eq(knowledgeDocs.id, docId)).get();
+  return c.json({ document: doc });
 });
 
 agentRoutes.delete('/knowledge/:docId', async (c) => {

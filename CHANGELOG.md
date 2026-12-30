@@ -4,10 +4,21 @@ All notable changes to Tovena are documented in this file.
 
 ## [Unreleased]
 ### Changed
+- Visual refresh: cool neutral background, white hairline panels, one indigo action colour and 3–4px corners; Plus Jakarta Sans + JetBrains Mono. New mark (speech balloon with three queue lines), favicon, manifest and share image. Replaces the identity described in the renaming entry below.
+- Landing hero is now a two-column headline plus a single service queue with one line per channel; floating top bar with a mobile menu.
+- Sign-in screens are a single centred card; dropdowns, menus, dialogs, drawers, toasts and tabs share one motion system that respects `prefers-reduced-motion`.
+- Agent and Integrations pages are split into tabs; the phone "More" menu is a bottom sheet.
+### Added
+- Edit a lead and a knowledge document, create a lead from the booking form, export appointments as CSV and print the agenda and receipts.
+- Loading and error states with retry; a network failure no longer signs the user out; stale responses are discarded.
+### Fixed
+- Phone and opening-hours masks, rejection of impossible dates, and client IP resolution for rate limiting (`CF-Connecting-IP` first).
+
+### Changed
 - Product renamed from Kavren to Tovena (name rejected: technology/AI homonyms and a registered `.com.br`). Interface, landing, metadata, e-mails, receipts (`TV-` prefix), MCP token prefix (`tovena_mcp_`), widget global (`window.TovenaWidget`), session cookie (`tovena_session`), Worker and D1 names (`tovena`, `tovena-db`) and the Python evals package (`tovena_evals`).
-- New identity: plum ink field, violet action, lilac-grey body, a single lime presence dot; Bricolage Grotesque + Hanken Grotesk + Spline Sans Mono; `lucide-react` icons (morphicons removed).
+- New identity (since replaced by the visual refresh above); `lucide-react` icons (morphicons removed).
 - App shell is now a top "service desk" bar with grouped destinations, global conversation search, contextual primary action, flag language switch and account menu; phone gets a bottom bar plus "More".
-- Landing rewritten: split headline around a five-channel fan, typed proof conversation with cited source, funnel in five numbered columns.
+- Landing rewritten: typed proof conversation with cited source, funnel in five numbered columns.
 - Whole interface (not only the landing) is available in pt-BR, EN and ES.
 ### Added
 - Agenda: list, book, reschedule, cancel and complete appointments (UI + API) with conflict detection shared with the agent tool.

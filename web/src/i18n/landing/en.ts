@@ -17,6 +17,8 @@ export const EN: LandingCopy = {
     segmentsLabel: 'Built for',
     segments: ['Clinics', 'Studios', 'Workshops', 'Schools'],
     fanLabel: 'Example conversation fragments, one per channel',
+    inbox: 'Inbox',
+    inboxCount: (n) => `${n} conversations`,
     fanExample: 'Illustrative examples',
     fan: [
       {
@@ -82,6 +84,7 @@ export const EN: LandingCopy = {
     stages: ['New', 'In conversation', 'Booked', 'Customer'],
   },
   funnel: {
+    eyebrow: 'How it works',
     title: 'Every conversation has a place in the funnel',
     intro:
       'New contact, conversation, booked slot, customer or lost: the stage is visible and moves with the conversation.',
@@ -108,6 +111,9 @@ export const EN: LandingCopy = {
       },
     ],
   },
+  planHighlight: 'Most chosen',
+  menuOpen: 'Open menu',
+  menuClose: 'Close menu',
   channelsTitle: 'Five channels, one funnel',
   channels: [
     {

@@ -5,7 +5,10 @@ export function prefersReducedMotion(): boolean {
 }
 
 /** Marca o elemento quando entra na tela; com movimento reduzido já nasce visível. */
-export function useInView<T extends Element>(once = true): [RefObject<T | null>, boolean] {
+export function useInView<T extends Element>(
+  once = true,
+  threshold = 0.25,
+): [RefObject<T | null>, boolean] {
   const ref = useRef<T>(null);
   const [seen, setSeen] = useState(() => prefersReducedMotion());
   useEffect(() => {
@@ -19,10 +22,10 @@ export function useInView<T extends Element>(once = true): [RefObject<T | null>,
           if (once) observer.disconnect();
         } else if (!once) setSeen(false);
       },
-      { threshold: 0.25 },
+      { threshold },
     );
     observer.observe(el);
     return () => observer.disconnect();
-  }, [once, seen]);
+  }, [once, seen, threshold]);
   return [ref, seen];
 }

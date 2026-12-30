@@ -34,6 +34,8 @@ export function useConversations(locale: Locale) {
     [locale],
   );
 
+  const [attempt, setAttempt] = useState(0);
+
   useEffect(() => {
     void run(async () => {
       const res = await apiFetch<{ leads: LeadItem[] }>('/api/leads');
@@ -41,19 +43,26 @@ export function useConversations(locale: Locale) {
       setLeads(res.leads);
       setSelectedId(res.leads.find((l) => l.id === wanted)?.id ?? res.leads[0]?.id ?? '');
     });
-  }, [run]);
+  }, [run, attempt]);
 
   useEffect(() => {
     if (!selectedId) return;
     let stale = false;
+    const controller = new AbortController();
     void run(async () => {
-      const res = await apiFetch<ThreadData>(`/api/leads/${selectedId}/messages`);
-      if (!stale) setThread({ ...res, leadId: selectedId });
+      const res = await apiFetch<ThreadData>(`/api/leads/${selectedId}/messages`, {
+        signal: controller.signal,
+      }).catch((err: unknown) => {
+        if (stale) return null;
+        throw err;
+      });
+      if (!stale && res) setThread({ ...res, leadId: selectedId });
     });
     return () => {
       stale = true;
+      controller.abort();
     };
-  }, [selectedId, run]);
+  }, [selectedId, run, attempt]);
 
   function patchLead(id: string, patch: Partial<LeadItem>): void {
     setLeads((prev) => prev?.map((l) => (l.id === id ? { ...l, ...patch } : l)) ?? prev);
@@ -112,6 +121,7 @@ export function useConversations(locale: Locale) {
     setSelectedId,
     thread: thread?.leadId === selectedId ? thread : null,
     error,
+    retry: () => setAttempt((n) => n + 1),
     replaceLead,
     toggleTakeover,
     sendReply,

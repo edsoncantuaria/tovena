@@ -17,6 +17,8 @@ export const PT_BR: LandingCopy = {
     segmentsLabel: 'Para quem',
     segments: ['Clínicas', 'Estúdios', 'Oficinas', 'Escolas'],
     fanLabel: 'Fragmentos de conversa de exemplo, um por canal',
+    inbox: 'Caixa de entrada',
+    inboxCount: (n) => `${n} conversas`,
     fanExample: 'Exemplos ilustrativos',
     fan: [
       { kind: 'widget', name: 'Site', fragment: 'Tem horário na quinta de manhã?', time: '09:41' },
@@ -77,6 +79,7 @@ export const PT_BR: LandingCopy = {
     stages: ['Nova', 'Em conversa', 'Agendada', 'Cliente'],
   },
   funnel: {
+    eyebrow: 'Como funciona',
     title: 'Cada conversa tem lugar no funil',
     intro:
       'Contato novo, conversa, horário marcado, cliente ou perdida: a etapa é visível e muda com a conversa.',
@@ -103,6 +106,9 @@ export const PT_BR: LandingCopy = {
       },
     ],
   },
+  planHighlight: 'Mais escolhido',
+  menuOpen: 'Abrir menu',
+  menuClose: 'Fechar menu',
   channelsTitle: 'Cinco canais, um funil',
   channels: [
     {

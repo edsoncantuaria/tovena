@@ -1,54 +1,41 @@
-/* Identidade Tovena: tinta ameixa no topo, violeta de ação, campo lilás acinzentado e um único
-   ponto lima para presença/canal ativo (nunca texto sobre branco). */
+/* Identidade Tovena: campo claro neutro frio, superfícies brancas, fios de 1px e índigo contido
+   em ação, item ativo e foco. */
 :root {
-  --ameixa: #241433;
-  --ameixa-2: #321c47;
-  --ameixa-linha: rgba(244, 238, 250, 0.14);
-  --sobre-ameixa: #f4eefa;
-  --sobre-ameixa-2: rgba(244, 238, 250, 0.74);
-  --lima: #b7e04a;
-
-  --campo: #f1edf5;
-  --campo-fundo: #e8e1ef;
-  --claro: #ffffff;
-  --claro-2: #5e5068;
-  --linha-campo: #ddd3e8;
-
+  --fundo: #f6f7f9;
   --superficie: #ffffff;
-  --recua: #f6f2f9;
-  --tinta: #1e1426;
-  --tinta-2: #5e5068;
-  --traco: #ddd3e8;
-  --traco-forte: #c9bbd8;
-
-  --acento: #6d28d9;
-  --acao: #6d28d9;
-  --acao-hover: #5b21b6;
+  --superficie-sutil: #f0f1f5;
+  --fio: rgb(18 20 28 / 0.1);
+  --fio-forte: rgb(18 20 28 / 0.18);
+  --tinta: #12141c;
+  --tinta-2: #565b6b;
+  /* só ícone e marcador decorativo, nunca texto informativo */
+  --tinta-3: #8a8f9e;
+  --acento: #3b4bc8;
+  --acento-forte: #2e3ba6;
+  --acento-suave: #e8eaf9;
+  --sobre-acento: #ffffff;
   --ok: #1f7a3d;
+  --ok-fundo: #e7f4ec;
   --aguardando: #8a5100;
+  --aguardando-fundo: #fbf1e2;
   --falha: #b42318;
-
-  --texto: var(--tinta);
-  --texto-2: var(--tinta-2);
+  --falha-fundo: #fbeae8;
 
   --canal-whatsapp: #1f7a3d;
   --canal-instagram: #9b2c7a;
   --canal-telegram: #1d6fa5;
-  --canal-widget: #6d28d9;
+  --canal-widget: #3b4bc8;
   --canal-voz: #8a5100;
 
-  --f-titulo: 'Bricolage Grotesque Variable', 'Hanken Grotesk Variable', system-ui, sans-serif;
-  --f-ui: 'Hanken Grotesk Variable', system-ui, -apple-system, 'Segoe UI', sans-serif;
-  --f-mono: 'Spline Sans Mono Variable', ui-monospace, 'SFMono-Regular', Menlo, monospace;
+  --f-ui: 'Plus Jakarta Sans Variable', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --f-mono: 'JetBrains Mono Variable', ui-monospace, 'SFMono-Regular', Menlo, monospace;
 
   --micro: 0.75rem;
   --pequeno: 0.8125rem;
   --corpo: 0.875rem;
   --sub: 0.9375rem;
-  --h3: 0.9375rem;
-  --h2: 1.125rem;
+  --h3: 1.125rem;
   --h1: 1.375rem;
-  --display: clamp(2.5rem, 6.4vw, 5.25rem);
 
   --e1: 4px;
   --e2: 8px;
@@ -56,21 +43,21 @@
   --e4: 24px;
   --e5: 32px;
   --e6: 48px;
-  --e7: 64px;
-  --e8: 96px;
+  --e7: 80px;
+  --e8: 120px;
 
-  --r-painel: 8px;
-  --r-botao: 8px;
-  --r-chip: 6px;
-  --sombra: 0 1px 2px rgba(36, 20, 51, 0.08);
-
-  --dur-fast: 140ms;
-  --dur-base: 240ms;
-  --dur-assinatura: 420ms;
-  --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --r-botao: 3px;
+  --r-painel: 4px;
+  --r-campo: 3px;
+  --r-pill: 999px;
+  --sombra-1: 0 1px 2px rgb(18 20 28 / 0.05);
+  --sombra-flutuante: 0 18px 40px -24px rgb(18 20 28 / 0.28);
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-* {
+*,
+*::before,
+*::after {
   box-sizing: border-box;
 }
 [hidden] {
@@ -78,29 +65,33 @@
 }
 html {
   scroll-behavior: smooth;
+  scrollbar-gutter: stable;
+}
+html.trava-rolagem {
+  overflow: hidden;
 }
 body {
   margin: 0;
-  background: var(--campo);
-  color: var(--texto);
+  background: var(--fundo);
+  color: var(--tinta);
   font-family: var(--f-ui);
   font-size: var(--corpo);
-  line-height: 1.45;
+  line-height: 1.5;
   -webkit-font-smoothing: antialiased;
+}
+* {
+  scrollbar-width: thin;
+  scrollbar-color: rgb(18 20 28 / 0.25) transparent;
 }
 h1,
 h2,
 h3,
 h4 {
-  text-wrap: balance;
   margin: 0;
-  line-height: 1.15;
+  line-height: 1.2;
   font-weight: 600;
-}
-h1,
-h2 {
-  font-family: var(--f-titulo);
   letter-spacing: -0.015em;
+  text-wrap: balance;
 }
 p {
   text-wrap: pretty;
@@ -113,14 +104,12 @@ svg {
   display: block;
 }
 ::selection {
-  background: #e1d2f7;
+  background: var(--acento-suave);
   color: var(--tinta);
 }
-/* anel duplo: visível tanto sobre o campo quanto sobre uma superfície clara */
 :focus-visible {
   outline: 2px solid var(--acento);
-  outline-offset: 1px;
-  border-radius: 4px;
+  outline-offset: 2px;
 }
 .invisivel {
   position: absolute;
@@ -132,51 +121,22 @@ svg {
   white-space: nowrap;
 }
 .tab,
-.chip,
 .price,
 time {
+  font-family: var(--f-mono);
   font-variant-numeric: tabular-nums;
 }
 .mono,
-.hora-bloco,
-.agenda-hora,
-.price,
 .recibo dd,
 .snippet code {
   font-family: var(--f-mono);
 }
-
-/* superfícies claras trocam a cor do texto para tudo que estiver dentro */
-.painel,
-.item-conversa,
-.modal-card,
-.popover-box,
-.conta-menu,
-.lista-linha,
-.opcao,
-.fatura,
-.trajetoria,
-.extrai,
-.extraido,
-.fonte-trecho {
-  --texto: var(--tinta);
-  --texto-2: var(--tinta-2);
-  color: var(--tinta);
-}
-
-@media (prefers-reduced-motion: reduce) {
-  html {
-    scroll-behavior: auto;
-  }
-  *,
-  *::before,
-  *::after {
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
-  }
-  .surge {
-    opacity: 1 !important;
-    transform: none !important;
-  }
+.rotulo-mono {
+  margin: 0;
+  font-family: var(--f-mono);
+  font-size: 0.6875rem;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--tinta-2);
 }

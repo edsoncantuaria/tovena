@@ -17,6 +17,8 @@ export const ES: LandingCopy = {
     segmentsLabel: 'Para quién',
     segments: ['Clínicas', 'Estudios', 'Talleres', 'Escuelas'],
     fanLabel: 'Fragmentos de conversación de ejemplo, uno por canal',
+    inbox: 'Bandeja de entrada',
+    inboxCount: (n) => `${n} conversaciones`,
     fanExample: 'Ejemplos ilustrativos',
     fan: [
       {
@@ -77,6 +79,7 @@ export const ES: LandingCopy = {
     stages: ['Nueva', 'En conversación', 'Agendada', 'Cliente'],
   },
   funnel: {
+    eyebrow: 'Cómo funciona',
     title: 'Cada conversación tiene lugar en el embudo',
     intro:
       'Contacto nuevo, conversación, horario agendado, cliente o perdida: la etapa es visible y cambia con la conversación.',
@@ -103,6 +106,9 @@ export const ES: LandingCopy = {
       },
     ],
   },
+  planHighlight: 'Más elegido',
+  menuOpen: 'Abrir menú',
+  menuClose: 'Cerrar menú',
   channelsTitle: 'Cinco canales, un embudo',
   channels: [
     {

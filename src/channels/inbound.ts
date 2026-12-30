@@ -7,6 +7,7 @@ import { runAgentTurn } from '../agent/loop.js';
 import type { LlmProvider } from '../agent/provider.js';
 import type { AgentTurnResult } from '../agent/types.js';
 import { getPlanById } from '../billing/plans.js';
+import { phoneKey } from '../lib/phone.js';
 
 export interface InboundMessagePayload {
   tenantId: string;
@@ -24,6 +25,23 @@ export interface InboundMessageOutcome {
   limitReached: boolean;
 }
 
+/**
+ * O widget e a voz são públicos: quem escreve não prova identidade, então só
+ * continuam conversas nascidas ali (nunca o lead de outro canal que use o mesmo contato).
+ */
+function isSameSender(
+  lead: { contact: string; channel: string },
+  { channel, senderContact }: InboundMessagePayload,
+): boolean {
+  if (!senderContact) return false;
+  if (channel === 'widget' || channel === 'voz') {
+    return lead.contact === senderContact && (lead.channel === 'widget' || lead.channel === 'voz');
+  }
+  if (lead.contact === senderContact) return true;
+  const key = phoneKey(senderContact);
+  return channel === 'whatsapp' && key !== '' && phoneKey(lead.contact) === key;
+}
+
 export async function processInboundMessage(
   db: Database,
   payload: InboundMessagePayload,
@@ -36,9 +54,7 @@ export async function processInboundMessage(
   const plan = getPlanById(tenant.planId);
   const existingLeads = await db.select().from(leads).where(eq(leads.tenantId, tenant.id));
 
-  let lead = existingLeads.find(
-    (l) => payload.senderContact && l.contact === payload.senderContact,
-  );
+  let lead = existingLeads.find((l) => isSameSender(l, payload));
 
   if (!lead) {
     if (existingLeads.length >= plan.maxConversationsPerMonth) {

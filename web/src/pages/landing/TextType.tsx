@@ -2,7 +2,7 @@ import { useEffect, useState, type ReactNode } from 'react';
 import { prefersReducedMotion } from './motion.js';
 
 /**
- * Texto que digita com cadência (ritmo próprio por pontuação) e cursor lima.
+ * Texto que digita com cadência (ritmo próprio por pontuação) e cursor.
  * O texto completo fica no DOM para leitores de tela e testes; a parte digitada é só visual.
  */
 export function TextType({
@@ -44,7 +44,7 @@ export function TextType({
   return (
     <span className="digita">
       <span aria-hidden="true">{text.slice(0, count)}</span>
-      {typing && <span className="cursor-lima" aria-hidden="true" />}
+      {typing && <span className="cursor-digita" aria-hidden="true" />}
       <span className="invisivel">{text}</span>
     </span>
   );

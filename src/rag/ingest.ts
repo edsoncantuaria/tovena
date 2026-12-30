@@ -25,6 +25,17 @@ export async function ingestDocument(
     createdAt: now,
   });
 
+  const chunkCount = await indexChunks(db, tenantId, docId, input, now);
+  return { docId, chunkCount };
+}
+
+async function indexChunks(
+  db: Database,
+  tenantId: string,
+  docId: string,
+  input: { title: string; content: string },
+  now: string,
+): Promise<number> {
   const chunks = chunkDocument(input.title, input.content);
   for (const chunk of chunks) {
     await db.insert(knowledgeChunks).values({
@@ -37,8 +48,35 @@ export async function ingestDocument(
       createdAt: now,
     });
   }
+  return chunks.length;
+}
 
-  return { docId, chunkCount: chunks.length };
+/** Atualiza o documento e refaz o índice; devolve false se não for do negócio. */
+export async function updateTenantDocument(
+  db: Database,
+  tenantId: string,
+  docId: string,
+  input: { title: string; kind: string; content: string; isPriceSource: boolean },
+): Promise<boolean> {
+  const own = and(eq(knowledgeDocs.id, docId), eq(knowledgeDocs.tenantId, tenantId));
+  const existing = await db.select({ id: knowledgeDocs.id }).from(knowledgeDocs).where(own).get();
+  if (!existing) return false;
+  const now = new Date().toISOString();
+  await db
+    .update(knowledgeDocs)
+    .set({
+      title: input.title,
+      kind: input.kind,
+      content: input.content,
+      isPriceSource: input.isPriceSource ? 1 : 0,
+      updatedAt: now,
+    })
+    .where(own);
+  await db
+    .delete(knowledgeChunks)
+    .where(and(eq(knowledgeChunks.docId, docId), eq(knowledgeChunks.tenantId, tenantId)));
+  await indexChunks(db, tenantId, docId, input, now);
+  return true;
 }
 
 export async function searchTenantKnowledge(

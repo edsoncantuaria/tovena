@@ -102,6 +102,11 @@ export function ReceiptModal({
         <button type="button" className="btn btn-contorno" onClick={onClose}>
           {t('common.close')}
         </button>
+        {receipt && (
+          <button type="button" className="btn btn-primario" onClick={() => window.print()}>
+            {t('common.print')}
+          </button>
+        )}
       </div>
     </Modal>
   );

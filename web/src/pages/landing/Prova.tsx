@@ -5,6 +5,7 @@ import type { LandingCopy } from '../../i18n/landing.js';
 import { INTL_LOCALE, useLocale } from '../../i18n/messages.js';
 import { TextType } from './TextType.js';
 import { useInView } from './motion.js';
+import { Surge } from './Surge.js';
 import { useDemoChat, type DemoEntry, type DemoSource } from './useDemoChat.js';
 
 function latencyLabel(ms: number, locale: string, copy: LandingCopy['demo']): string {
@@ -178,79 +179,81 @@ export function Prova({ copy }: { copy: LandingCopy['demo'] }): ReactNode {
   }
 
   return (
-    <section className="lp-prova" id="prova" ref={ref}>
-      <div className="lp-prova-texto">
-        <h2>{copy.title}</h2>
-        <p>{copy.intro}</p>
-        <ul className="lp-sugestoes" aria-label={copy.suggestionsLabel}>
-          {copy.suggestions.map((s) => (
-            <li key={s}>
-              <button
-                type="button"
-                className="chip-botao"
-                disabled={sending}
-                onClick={() => void send(s)}
-              >
-                {s}
-              </button>
-            </li>
-          ))}
-        </ul>
-      </div>
+    <section className="lp-secao lp-prova" id="prova" ref={ref}>
+      <div className="lp-conteudo lp-prova-grade">
+        <Surge className="lp-prova-texto">
+          <h2>{copy.title}</h2>
+          <p>{copy.intro}</p>
+          <ul className="lp-sugestoes" aria-label={copy.suggestionsLabel}>
+            {copy.suggestions.map((s) => (
+              <li key={s}>
+                <button
+                  type="button"
+                  className="chip-botao"
+                  disabled={sending}
+                  onClick={() => void send(s)}
+                >
+                  {s}
+                </button>
+              </li>
+            ))}
+          </ul>
+        </Surge>
 
-      <div className="dia">
-        <header className="dia-cab">
-          <span className="canal">
-            <ChannelIcon kind="widget" />
-            {copy.business}
-          </span>
-          <span className="dia-estado">{copy.status}</span>
-          <span className="chip">{copy.exampleBadge}</span>
-        </header>
-        <p className="dia-nota">{copy.exampleNote}</p>
+        <Surge className="dia" ordem={1}>
+          <header className="dia-cab">
+            <span className="canal">
+              <ChannelIcon kind="widget" />
+              {copy.business}
+            </span>
+            <span className="dia-estado">{copy.status}</span>
+            <span className="chip">{copy.exampleBadge}</span>
+          </header>
+          <p className="dia-nota">{copy.exampleNote}</p>
 
-        <div className="dia-fio" aria-live="polite">
-          <article className="msg msg-lead">
-            <div>{copy.question}</div>
-          </article>
-          <Resposta
-            text={copy.answer}
-            source={{ title: copy.sourceTitle, excerpt: copy.sourceExcerpt }}
-            meta={copy.repliedIn('1,1 s')}
-            copy={copy}
-            active={visible}
-            onDone={() => window.setTimeout(() => setBooked(true), 500)}
-          />
-          {liveHeader && <p className="dia-nota dia-nota-viva">{copy.liveNote}</p>}
-          {entries.map((entry) => (
-            <EntradaAoVivo key={entry.id} entry={entry} locale={intl} copy={copy} />
-          ))}
-        </div>
+          <div className="dia-fio" aria-live="polite">
+            <article className="msg msg-lead">
+              <div>{copy.question}</div>
+            </article>
+            <Resposta
+              text={copy.answer}
+              source={{ title: copy.sourceTitle, excerpt: copy.sourceExcerpt }}
+              meta={copy.repliedIn('1,1 s')}
+              copy={copy}
+              active={visible}
+              onDone={() => window.setTimeout(() => setBooked(true), 500)}
+            />
+            {liveHeader && <p className="dia-nota dia-nota-viva">{copy.liveNote}</p>}
+            {entries.map((entry) => (
+              <EntradaAoVivo key={entry.id} entry={entry} locale={intl} copy={copy} />
+            ))}
+          </div>
 
-        <Trilho copy={copy} booked={booked} />
+          <Trilho copy={copy} booked={booked} />
 
-        <form className="compositor" onSubmit={(e) => void submit(e)}>
-          <label className="invisivel" htmlFor="demo-pergunta">
-            {copy.inputLabel}
-          </label>
-          <input
-            id="demo-pergunta"
-            type="text"
-            maxLength={300}
-            autoComplete="off"
-            value={question}
-            onChange={(e) => setQuestion(e.target.value)}
-            placeholder={copy.placeholder}
-          />
-          <button
-            type="submit"
-            className="btn btn-primario"
-            aria-label={copy.send}
-            disabled={sending || !question.trim()}
-          >
-            <SendIcon />
-          </button>
-        </form>
+          <form className="compositor" onSubmit={(e) => void submit(e)}>
+            <label className="invisivel" htmlFor="demo-pergunta">
+              {copy.inputLabel}
+            </label>
+            <input
+              id="demo-pergunta"
+              type="text"
+              maxLength={300}
+              autoComplete="off"
+              value={question}
+              onChange={(e) => setQuestion(e.target.value)}
+              placeholder={copy.placeholder}
+            />
+            <button
+              type="submit"
+              className="btn btn-primario"
+              aria-label={copy.send}
+              disabled={sending || !question.trim()}
+            >
+              <SendIcon />
+            </button>
+          </form>
+        </Surge>
       </div>
     </section>
   );

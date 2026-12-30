@@ -1,7 +1,7 @@
 import { useState, type FormEvent, type ReactNode } from 'react';
 import { ArrowLeft } from 'lucide-react';
 import { Selo } from '../components/Selo.js';
-import { BrandLogo, ChannelIcon } from '../components/Icons.js';
+import { BrandLogo } from '../components/Icons.js';
 import { Seletor } from '../components/Controles.js';
 import { opcoesIdioma } from '../components/idiomas.js';
 import { apiFetch, type SessionUser } from '../lib/api.js';
@@ -14,7 +14,7 @@ interface AuthPageProps {
   onLocaleChange: (loc: Locale) => void;
 }
 
-const CHANNEL_ORDER = ['widget', 'whatsapp', 'voz', 'telegram', 'instagram'] as const;
+type Campo = 'business' | 'email' | 'password' | 'form';
 
 export function AuthPage({
   mode,
@@ -27,7 +27,7 @@ export function AuthPage({
   const [businessName, setBusinessName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
-  const [error, setError] = useState('');
+  const [error, setError] = useState<{ campo: Campo; texto: string } | null>(null);
   const [success, setSuccess] = useState('');
   const [busy, setBusy] = useState(false);
 
@@ -37,17 +37,26 @@ export function AuthPage({
     navigate(path);
   };
 
+  const erro = (campo: Campo): ReactNode =>
+    error?.campo === campo && (
+      <span className="erro-texto" role="alert">
+        {error.texto}
+      </span>
+    );
+
   async function handleSubmit(e: FormEvent): Promise<void> {
     e.preventDefault();
-    setError('');
+    if (busy) return;
+    setError(null);
     setSuccess('');
+    const fail = (campo: Campo, texto: string) => setError({ campo, texto });
 
     if (mode === 'register' && businessName.trim().length < 2)
-      return setError(t('auth.errBusiness'));
+      return fail('business', t('auth.errBusiness'));
     if ((mode === 'login' || mode === 'register' || mode === 'forgot') && !email.includes('@'))
-      return setError(t('auth.errEmail'));
+      return fail('email', t('auth.errEmail'));
     if ((mode === 'register' || mode === 'reset') && password.length < 8)
-      return setError(t('auth.errPassword'));
+      return fail('password', t('auth.errPassword'));
 
     setBusy(true);
     try {
@@ -73,7 +82,7 @@ export function AuthPage({
       });
       setSuccess(t('auth.okReset'));
     } catch (err) {
-      setError(err instanceof Error ? err.message : t('auth.errGeneric'));
+      fail('form', err instanceof Error ? err.message : t('auth.errGeneric'));
     } finally {
       setBusy(false);
     }
@@ -81,20 +90,6 @@ export function AuthPage({
 
   return (
     <div className="auth-palco">
-      <aside className="auth-lado" aria-hidden="true">
-        <a className="marca" href="/" onClick={go('/')} tabIndex={-1}>
-          <BrandLogo size={32} />
-          Tovena
-        </a>
-        <ul className="auth-fragmentos">
-          {CHANNEL_ORDER.slice(0, 3).map((kind, i) => (
-            <li key={kind} className={`fragmento f${i}`}>
-              <ChannelIcon kind={kind} />
-              <span>{t(`auth.panel${i + 1}` as 'auth.panel1')}</span>
-            </li>
-          ))}
-        </ul>
-      </aside>
       <div className="auth-forma">
         <div className="auth-topo">
           <a className="link auth-voltar" href="/" onClick={go('/')}>
@@ -108,6 +103,10 @@ export function AuthPage({
             onChange={(v) => onLocaleChange(v as Locale)}
           />
         </div>
+        <a className="marca" href="/" onClick={go('/')}>
+          <BrandLogo size={32} />
+          Tovena
+        </a>
         <div className="painel auth-card">
           <h1>{t(`auth.title.${mode}` as 'auth.title.login')}</h1>
           <p className="auth-sub">{t(`auth.sub.${mode}` as 'auth.sub.login')}</p>
@@ -134,8 +133,9 @@ export function AuthPage({
                     onChange={(e) => setBusinessName(e.target.value)}
                     placeholder={t('auth.businessPh')}
                     required
-                    aria-invalid={Boolean(error && businessName.trim().length < 2)}
+                    aria-invalid={error?.campo === 'business'}
                   />
+                  {erro('business')}
                 </div>
               )}
               {mode !== 'reset' && (
@@ -149,8 +149,9 @@ export function AuthPage({
                     onChange={(e) => setEmail(e.target.value)}
                     placeholder={t('auth.emailPh')}
                     required
-                    aria-invalid={Boolean(error && !email.includes('@'))}
+                    aria-invalid={error?.campo === 'email'}
                   />
+                  {erro('email')}
                 </div>
               )}
               {mode !== 'forgot' && (
@@ -168,12 +169,14 @@ export function AuthPage({
                       mode === 'login' ? t('auth.passwordPhLogin') : t('auth.passwordPhNew')
                     }
                     required
+                    aria-invalid={error?.campo === 'password'}
                   />
+                  {erro('password')}
                 </div>
               )}
-              {error && (
+              {error?.campo === 'form' && (
                 <div className="erro-campo" role="alert">
-                  {error}
+                  {error.texto}
                 </div>
               )}
               <button type="submit" className="btn btn-primario btn-largo" disabled={busy}>

@@ -16,6 +16,8 @@ export interface LandingCopy {
     segments: string[];
     fanLabel: string;
     fanExample: string;
+    inbox: string;
+    inboxCount: (count: number) => string;
     fan: Array<{ kind: string; name: string; fragment: string; time: string }>;
   };
   demo: {
@@ -46,12 +48,16 @@ export interface LandingCopy {
     stages: [string, string, string, string];
   };
   funnel: {
+    eyebrow: string;
     title: string;
     intro: string;
     stages: Array<{ name: string; line: string }>;
     sampleLeads: string[];
     rows: Array<{ title: string; body: string }>;
   };
+  planHighlight: string;
+  menuOpen: string;
+  menuClose: string;
   channelsTitle: string;
   channels: Array<{ kind: string; name: string; desc: string }>;
   plansTitle: string;

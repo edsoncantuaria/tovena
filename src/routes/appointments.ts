@@ -12,6 +12,7 @@ import {
   rescheduleAppointment,
 } from '../appointments/service.js';
 import { createAppointmentSchema, rescheduleAppointmentSchema } from '../lib/validation.js';
+import { isValidDate } from '../lib/datetime.js';
 
 export const appointmentRoutes = new Hono<{ Bindings: Env; Variables: AppVariables }>();
 
@@ -45,10 +46,7 @@ appointmentRoutes.get('/', async (c) => {
 });
 
 appointmentRoutes.get('/availability', async (c) => {
-  const parsed = z
-    .string()
-    .regex(/^\d{4}-\d{2}-\d{2}$/)
-    .safeParse(c.req.query('date'));
+  const parsed = z.string().refine(isValidDate).safeParse(c.req.query('date'));
   if (!parsed.success) return c.json({ error: 'Informe a data.' }, 400);
   const db = createDb(c.env.DB);
   const slots = await availableSlots(db, c.get('session').tenantId, parsed.data);

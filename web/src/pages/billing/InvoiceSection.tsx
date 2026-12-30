@@ -55,6 +55,7 @@ export function InvoiceSection({
   }
 
   async function pay(id: string): Promise<void> {
+    if (paying) return;
     setPaying(id);
     await onPay(id);
     setPaying(null);

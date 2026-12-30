@@ -3,18 +3,43 @@
   "slug": "tovena",
   "antes": "Kavren (reprovado: homônimos de tecnologia/IA e kavren.com.br registrado)",
   "descricao": "Vendedor com IA multicanal para quem vive de hora marcada: site, WhatsApp, voz, Telegram e Instagram, resposta com fonte do catálogo, agendamento sem conflito, comprovante para conferência e passagem para humano.",
-  "paleta": ["#241433 ameixa-campo", "#321C47 ameixa-2", "#6D28D9 violeta-acao", "#F1EDF5 campo-lilas", "#FFFFFF superficie", "#DDD3E8 traco", "#1E1426 tinta", "#5E5068 tinta-2", "#B7E04A lima-presenca (so ponto/canal ativo)", "#1F7A3D ok", "#8A5100 aguardando", "#B42318 falha"],
-  "fontes": ["Bricolage Grotesque (titulos)", "Hanken Grotesk (interface, peso max 600)", "Spline Sans Mono (horario, valor, codigo)"],
-  "icone": "AudioLines (lucide-react, ISC) branco em quadrado ameixa de canto 8 com ponto lima de presenca",
+  "paleta": [
+    "#F6F7F9 fundo-aplicacao",
+    "#FFFFFF superficie",
+    "#F0F1F5 superficie-sutil",
+    "rgb(18 20 28 / 0.10) fio",
+    "#12141C tinta",
+    "#565B6B tinta-2",
+    "#3B4BC8 indigo-cobalto (acao e ativo)",
+    "#2E3BA6 indigo-forte",
+    "#E8EAF9 indigo-suave",
+    "#1F7A3D ok",
+    "#8A5100 aguardando",
+    "#B42318 falha"
+  ],
+  "fontes": [
+    "Plus Jakarta Sans Variable (titulos e interface, 600/700)",
+    "JetBrains Mono Variable (rotulos, horarios, valores, codigo)"
+  ],
+  "icone": "Balao de conversa reto com tres linhas de fila, branco em quadrado indigo de canto 4",
   "fingerprint": {
-    "layout": "Manchete Bricolage partida em duas linhas (esquerda/direita) ao redor de um leque de cinco cartoes de canal; prova interativa em duas colunas; funil em cinco colunas numeradas",
-    "tipografia": "Bricolage Grotesque 800 nos titulos + Hanken Grotesk na interface + Spline Sans Mono em horario/valor",
-    "cor_campo": "ameixa #241433 no topo/fecho e lilas acinzentado #F1EDF5 no corpo; acao violeta #6D28D9; lima #B7E04A so como ponto de presenca",
-    "forma": "cartoes inclinados de raio 12 em leque, raio 8 no app, regras finas e tipografia como estrutura; cantos de foco em lima",
-    "navegacao": "Mesa de atendimento: barra superior ameixa com destinos em dois grupos, busca global de conversa, CTA contextual, bandeiras e conta; Conversas com lista + filtro por canal em combobox + contexto do lead sob demanda; celular com barra inferior + Mais",
-    "movimento": "Leque que abre/assenta com a rolagem e ao ponteiro; resposta digitando com cadencia (TextType proprio); palavra de canal em foco (TrueFocus proprio); ficha assentando em Agendada. So transform/opacity; reduced-motion vira estatico"
+    "layout": "Fila unica de atendimento: hero em duas colunas com manchete a esquerda e, a direita, a caixa de entrada reunida (uma linha por canal, separada por fios, com horario em mono); prova interativa em duas colunas; funil em trilho de cinco etapas numeradas",
+    "tipografia": "Plus Jakarta Sans Variable 700 com tracking negativo nos titulos e na interface + JetBrains Mono Variable em rotulo, horario e valor",
+    "cor_campo": "claro neutro frio #F6F7F9 do topo ao rodape, superficies brancas, indigo cobalto #3B4BC8 contido em acao, ativo e foco",
+    "forma": "raios 3-4, fios de 1px, listas editoriais, sombra curta; selo de balao com fila",
+    "navegacao": "Mesa de atendimento: barra superior clara com destinos em dois grupos e sublinhado indigo no ativo, busca global de conversa, CTA contextual, bandeiras e conta; celular com barra inferior + Mais",
+    "movimento": "Linhas da fila chegando em sequencia, linha do canal em foco acompanhando a palavra do hero, resposta digitando com cadencia; so transform/opacity; reduced-motion vira estatico"
   },
-  "fingerprint_conferencia": "Comparavel mais proximo: Bazex (ameixa #2A1530 + lima, conversa). Difere em layout, tipografia, forma, navegacao e movimento (5 de 6); cor/campo e o mesmo territorio ameixa+lima (risco registrado em TOVENA-NOTAS.md).",
-  "anti_padrao": ["grid+glow+aurora generico", "cards SaaS claros repetidos", "hero centralizado com gradiente roxo-azul e glassmorphism", "CTA preto", "Inter"],
-  "referencias": ["Refero Styles Applied Labs (fragmentos de conversa)", "React Bits TextType + TrueFocus (codigo proprio)", "Scrolltide Visor (leque, parcial)", "Landingfolio SaaS/chat com IA (parcial)", "Navbar Gallery Applore (filtro em flyout)", "CTA Gallery hero/outcome (parcial)"]
+  "fingerprint_conferencia": "Registrado antes do redesenho. Mevra: difere em layout, cor/campo, forma, navegacao e movimento (5/6; mesma tipografia). Bancada/Iltro (cobalto contido): difere em layout, tipografia, forma, navegacao e movimento (5/6). Verla e Morvia (indigo): difere em 6/6 (indigo delas e campo escuro). Lelko: 5/6 (tipografia conta diferente, navegacao sidebar x barra). Plus Jakarta/JetBrains coincidem com o acabamento de referencia pedido e com outros sistemas repaginados.",
+  "anti_padrao": [
+    "grid+glow+aurora generico",
+    "cards SaaS claros repetidos",
+    "hero centralizado com gradiente roxo-azul e glassmorphism",
+    "campos pesados de cor no topo e no fecho",
+    "sidebar"
+  ],
+  "referencias": [
+    "edsondev.com.br (acabamento, tipografia, fios e ritmo)",
+    "React Bits TextType + TrueFocus (codigo proprio)"
+  ]
 }

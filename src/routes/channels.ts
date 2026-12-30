@@ -10,6 +10,7 @@ import { createOpenRouterProvider } from '../agent/provider.js';
 import { processInboundMessage } from '../channels/inbound.js';
 import { issueVoiceSessionToken } from '../channels/voice.js';
 import { defaultLimiter, RATE_LIMITS } from '../lib/rate-limit.js';
+import { clientIp } from '../lib/client-ip.js';
 
 export const channelRoutes = new Hono<{ Bindings: Env; Variables: AppVariables }>();
 
@@ -87,7 +88,7 @@ const widgetMsgSchema = z.object({
 });
 
 channelRoutes.post('/public/widget/:slug/message', async (c) => {
-  const ip = c.req.header('cf-connecting-ip') ?? c.req.header('x-forwarded-for') ?? 'local';
+  const ip = clientIp(c.req.url, (name) => c.req.header(name));
   const limit = defaultLimiter.check(`widget:${ip}`, RATE_LIMITS.widget);
   if (!limit.allowed) {
     return c.json({ error: 'Muitas mensagens em sequência. Aguarde alguns segundos.' }, 429);

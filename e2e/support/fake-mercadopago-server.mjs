@@ -29,7 +29,9 @@ createServer((req, res) => {
 
   if (url.pathname.startsWith('/pay/')) {
     res.writeHead(200, { 'content-type': 'text/html; charset=utf-8' });
-    return res.end('<title>Checkout do provedor</title><h1>Checkout do provedor (dublê de testes)</h1>');
+    return res.end(
+      '<title>Checkout do provedor</title><h1>Checkout do provedor (dublê de testes)</h1>',
+    );
   }
 
   const payment = /^\/v1\/payments\/(.+)$/.exec(url.pathname);

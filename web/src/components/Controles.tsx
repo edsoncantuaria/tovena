@@ -1,5 +1,7 @@
 import { useEffect, useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
-import { Check, ChevronDown } from 'lucide-react';
+import { Check, ChevronDown, ChevronLeft, ChevronRight, Plus } from 'lucide-react';
+import { Flutuante } from './Flutuante.js';
+import { useCamada, useCliqueFora } from '../lib/camadas.js';
 import { INTL_LOCALE, useLocale, useT } from '../i18n/messages.js';
 
 /** Seta de estado (fechado/aberto): gira só por transform, respeitando reduced-motion. */
@@ -30,21 +32,25 @@ export function Seletor(props: {
   options: OpcaoSeletor[];
   onChange: (value: string) => void;
   compact?: boolean;
+  /** Texto exibido quando ainda não há nada para escolher. */
+  vazio?: string;
+  /** Atalho de cadastro no fim da lista (ex.: "+ Novo lead"). */
+  acao?: { rotulo: string; onClick: () => void };
 }): ReactNode {
   const [open, setOpen] = useState(false);
   const [active, setActive] = useState(0);
-  const boxRef = useRef<HTMLSpanElement>(null);
   const btnRef = useRef<HTMLButtonElement>(null);
+  const listRef = useRef<HTMLDivElement>(null);
   const selected = props.options.find((o) => o.value === props.value) ?? props.options[0];
+  const total = props.options.length + (props.acao ? 1 : 0);
+  const close = (): void => setOpen(false);
+
+  useCamada({ aberta: open, fechar: close, ref: listRef });
+  useCliqueFora(open, close, [btnRef, listRef], props.id);
 
   useEffect(() => {
-    if (!open) return;
-    const onDoc = (e: MouseEvent): void => {
-      if (boxRef.current && !boxRef.current.contains(e.target as Node)) setOpen(false);
-    };
-    document.addEventListener('mousedown', onDoc);
-    return () => document.removeEventListener('mousedown', onDoc);
-  }, [open]);
+    if (open) listRef.current?.querySelector('.ativa')?.scrollIntoView({ block: 'nearest' });
+  }, [open, active]);
 
   function openList(): void {
     setActive(
@@ -57,50 +63,39 @@ export function Seletor(props: {
   }
   function choose(i: number): void {
     const opt = props.options[i];
-    if (opt) props.onChange(opt.value);
     setOpen(false);
     btnRef.current?.focus();
+    if (opt) props.onChange(opt.value);
+    else if (i === props.options.length) props.acao?.onClick();
   }
   function onKey(e: KeyboardEvent): void {
-    if (
-      !open &&
-      (e.key === 'ArrowDown' || e.key === 'ArrowUp' || e.key === 'Enter' || e.key === ' ')
-    ) {
-      e.preventDefault();
-      openList();
+    if (!open) {
+      if (['ArrowDown', 'ArrowUp', 'Enter', ' '].includes(e.key)) {
+        e.preventDefault();
+        openList();
+      }
       return;
     }
-    if (!open) return;
-    if (e.key === 'Escape') {
+    if (e.key === 'Tab') return close();
+    const destino = {
+      ArrowDown: Math.min(total - 1, active + 1),
+      ArrowUp: Math.max(0, active - 1),
+      Home: 0,
+      End: total - 1,
+    }[e.key];
+    if (destino !== undefined) {
       e.preventDefault();
-      setOpen(false);
-      btnRef.current?.focus();
-    }
-    if (e.key === 'ArrowDown') {
-      e.preventDefault();
-      setActive((a) => Math.min(props.options.length - 1, a + 1));
-    }
-    if (e.key === 'ArrowUp') {
-      e.preventDefault();
-      setActive((a) => Math.max(0, a - 1));
-    }
-    if (e.key === 'Home') {
-      e.preventDefault();
-      setActive(0);
-    }
-    if (e.key === 'End') {
-      e.preventDefault();
-      setActive(props.options.length - 1);
-    }
-    if (e.key === 'Enter' || e.key === ' ') {
+      setActive(destino);
+    } else if (e.key === 'Enter' || e.key === ' ') {
       e.preventDefault();
       choose(active);
     }
-    if (e.key === 'Tab') setOpen(false);
   }
 
+  const rotulo = selected?.label ?? props.vazio ?? '';
+
   return (
-    <span className={props.compact ? 'seletor seletor-compacto' : 'seletor'} ref={boxRef}>
+    <span className={props.compact ? 'seletor seletor-compacto' : 'seletor'}>
       <button
         type="button"
         id={props.id}
@@ -108,26 +103,36 @@ export function Seletor(props: {
         className="seletor-botao"
         aria-haspopup="listbox"
         aria-expanded={open}
-        aria-label={`${props.label}: ${selected?.label ?? ''}`}
-        onClick={() => (open ? setOpen(false) : openList())}
+        aria-label={`${props.label}: ${rotulo}`}
+        onClick={() => (open ? close() : openList())}
         onKeyDown={onKey}
       >
         <span className="seletor-valor">
           {selected?.bandeira ? (
             <img className="seletor-bandeira" src={selected.bandeira} alt="" aria-hidden="true" />
           ) : (
-            selected?.label
+            rotulo
           )}
         </span>
         <SetaEstado aberto={open} className="seletor-seta" />
       </button>
       {open && (
-        <span className="seletor-lista" role="listbox" aria-label={props.label}>
+        <Flutuante
+          ancora={btnRef}
+          caixa={listRef}
+          className="seletor-lista"
+          role="listbox"
+          rotulo={props.label}
+        >
+          {props.options.length === 0 && props.vazio && (
+            <span className="seletor-vazio">{props.vazio}</span>
+          )}
           {props.options.map((o, i) => (
             <button
               key={o.value}
               type="button"
               role="option"
+              tabIndex={-1}
               aria-selected={o.value === props.value}
               className={i === active ? 'seletor-opcao ativa' : 'seletor-opcao'}
               aria-label={o.bandeira ? o.label : undefined}
@@ -144,7 +149,26 @@ export function Seletor(props: {
               {o.value === props.value && <Check size={14} aria-hidden="true" />}
             </button>
           ))}
-        </span>
+          {props.acao && (
+            <button
+              type="button"
+              role="option"
+              tabIndex={-1}
+              aria-selected={false}
+              className={
+                active === props.options.length
+                  ? 'seletor-opcao seletor-acao ativa'
+                  : 'seletor-opcao seletor-acao'
+              }
+              onMouseEnter={() => setActive(props.options.length)}
+              onClick={() => choose(props.options.length)}
+            >
+              <span className="seletor-opcao-rotulo">
+                <Plus size={14} aria-hidden="true" /> {props.acao.rotulo}
+              </span>
+            </button>
+          )}
+        </Flutuante>
       )}
     </span>
   );
@@ -160,6 +184,7 @@ export function Numero(props: {
   onChange: (value: number) => void;
 }): ReactNode {
   const t = useT();
+  const [draft, setDraft] = useState<string | null>(null);
   const clamp = (n: number): number => Math.min(props.max, Math.max(props.min, n));
   return (
     <span className="numero">
@@ -176,10 +201,16 @@ export function Numero(props: {
         inputMode="numeric"
         pattern="[0-9]*"
         className="tab"
-        value={props.value}
+        value={draft ?? props.value}
         onChange={(e) => {
-          const n = Number(e.target.value.replace(/[^0-9]/g, ''));
-          if (Number.isFinite(n)) props.onChange(clamp(n || props.min));
+          const texto = e.target.value.replace(/[^0-9]/g, '').slice(0, 6);
+          setDraft(texto);
+          const n = Number(texto);
+          if (texto && n >= props.min && n <= props.max) props.onChange(n);
+        }}
+        onBlur={() => {
+          if (draft) props.onChange(clamp(Number(draft)));
+          setDraft(null);
         }}
       />
       <button
@@ -289,22 +320,23 @@ export function DataCampo(props: {
   const [open, setOpen] = useState(false);
   const initial = props.value ? new Date(`${props.value}T12:00:00`) : new Date();
   const [month, setMonth] = useState(new Date(initial.getFullYear(), initial.getMonth(), 1));
-  const boxRef = useRef<HTMLSpanElement>(null);
+  const t = useT();
+  const btnRef = useRef<HTMLButtonElement>(null);
+  const boxRef = useRef<HTMLDivElement>(null);
+  const close = (): void => {
+    setOpen(false);
+    btnRef.current?.focus();
+  };
+
+  useCamada({ aberta: open, fechar: close, ref: boxRef, prende: true });
+  useCliqueFora(open, () => setOpen(false), [btnRef, boxRef], props.id);
 
   useEffect(() => {
     if (!open) return;
-    const onDoc = (e: MouseEvent): void => {
-      if (boxRef.current && !boxRef.current.contains(e.target as Node)) setOpen(false);
-    };
-    const onKey = (e: globalThis.KeyboardEvent): void => {
-      if (e.key === 'Escape') setOpen(false);
-    };
-    document.addEventListener('mousedown', onDoc);
-    document.addEventListener('keydown', onKey);
-    return () => {
-      document.removeEventListener('mousedown', onDoc);
-      document.removeEventListener('keydown', onKey);
-    };
+    const dia =
+      boxRef.current?.querySelector<HTMLElement>('.calendario-dia[aria-pressed="true"]') ??
+      boxRef.current?.querySelector<HTMLElement>('.calendario-dia:not(:disabled)');
+    dia?.focus();
   }, [open]);
 
   const first = new Date(month.getFullYear(), month.getMonth(), 1);
@@ -327,9 +359,10 @@ export function DataCampo(props: {
     setMonth(new Date(month.getFullYear(), month.getMonth() + delta, 1));
 
   return (
-    <span className="seletor data-campo" ref={boxRef}>
+    <span className="seletor data-campo">
       <button
         type="button"
+        ref={btnRef}
         id={props.id}
         className="seletor-botao"
         aria-haspopup="dialog"
@@ -341,15 +374,21 @@ export function DataCampo(props: {
         <SetaEstado aberto={open} className="seletor-seta" />
       </button>
       {open && (
-        <span className="seletor-lista calendario" role="dialog" aria-label={props.label}>
+        <Flutuante
+          ancora={btnRef}
+          caixa={boxRef}
+          className="calendario"
+          role="dialog"
+          rotulo={props.label}
+        >
           <span className="calendario-cab">
             <button
               type="button"
               className="btn btn-fantasma"
-              aria-label="‹"
+              aria-label={t('common.prevMonth')}
               onClick={() => shift(-1)}
             >
-              ‹
+              <ChevronLeft size={16} aria-hidden="true" />
             </button>
             <strong>
               {new Intl.DateTimeFormat(intl, { month: 'long', year: 'numeric' }).format(month)}
@@ -357,10 +396,10 @@ export function DataCampo(props: {
             <button
               type="button"
               className="btn btn-fantasma"
-              aria-label="›"
+              aria-label={t('common.nextMonth')}
               onClick={() => shift(1)}
             >
-              ›
+              <ChevronRight size={16} aria-hidden="true" />
             </button>
           </span>
           <span className="calendario-grade" role="grid">
@@ -382,7 +421,7 @@ export function DataCampo(props: {
                   )}
                   onClick={() => {
                     props.onChange(iso);
-                    setOpen(false);
+                    close();
                   }}
                 >
                   {Number(iso.slice(8))}
@@ -392,7 +431,7 @@ export function DataCampo(props: {
               ),
             )}
           </span>
-        </span>
+        </Flutuante>
       )}
     </span>
   );

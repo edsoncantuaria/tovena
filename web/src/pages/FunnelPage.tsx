@@ -1,29 +1,40 @@
-import { useEffect, useState, type FormEvent, type ReactNode } from 'react';
+import { useState, type ReactNode } from 'react';
 import { Download, Ellipsis, Plus, X } from 'lucide-react';
-import { AvatarLead, FotoCampo, Seletor } from '../components/Controles.js';
-import { ChannelIcon, SearchIcon } from '../components/Icons.js';
+import { AppointmentModal } from '../components/AppointmentModal.js';
+import { useAviso } from '../components/Avisos.js';
+import { Seletor } from '../components/Controles.js';
+import { Carregando, EstadoErro } from '../components/Estados.js';
+import { Gaveta } from '../components/Gaveta.js';
+import { SearchIcon } from '../components/Icons.js';
+import { LeadModal } from '../components/LeadModal.js';
 import { LeadPanel } from '../components/LeadPanel.js';
 import { LostReasonModal } from '../components/LostReasonModal.js';
-import { Modal } from '../components/Modal.js';
+import { Menu } from '../components/Menu.js';
 import { PrimeirosPassos } from '../components/PrimeirosPassos.js';
 import { ReportModal } from '../components/ReportModal.js';
 import { useShellCta } from '../components/ShellCta.js';
 import { StageScroller } from '../components/StageScroller.js';
-import { AppointmentModal } from '../components/AppointmentModal.js';
-import { useToast } from '../components/useToast.js';
 import { apiFetch } from '../lib/api.js';
 import { channelLabel, formatBrl } from '../lib/format.js';
 import { CHANNELS, nextStep, patchLead, STAGES, type LeadItem, type Stage } from '../lib/leads.js';
+import { useRecurso } from '../lib/recurso.js';
+import { useOcupado } from '../lib/useOcupado.js';
 import { useLocale, useT } from '../i18n/messages.js';
+import { LeadCard } from './funnel/LeadCard.js';
 
 export type { LeadItem } from '../lib/leads.js';
 
 export function FunnelPage({ navigate }: { navigate: (path: string) => void }): ReactNode {
   const t = useT();
   const locale = useLocale();
-  const { notify, toast } = useToast();
-  const [leads, setLeads] = useState<LeadItem[]>([]);
-  const [loaded, setLoaded] = useState(false);
+  const notify = useAviso();
+  const recurso = useRecurso(
+    (signal) => apiFetch<{ leads: LeadItem[] }>('/api/leads', { signal }),
+    [],
+  );
+  const leads = recurso.dados?.leads ?? [];
+  const loaded = recurso.dados !== null;
+  const [, executar] = useOcupado();
   const [query, setQuery] = useState('');
   const [channel, setChannel] = useState('');
   const [onlyHuman, setOnlyHuman] = useState(false);
@@ -34,44 +45,8 @@ export function FunnelPage({ navigate }: { navigate: (path: string) => void }): 
   const [lostLead, setLostLead] = useState<LeadItem | null>(null);
   const [scheduleLead, setScheduleLead] = useState<LeadItem | null>(null);
   const [detailId, setDetailId] = useState<string | null>(null);
-  const [menuLeadId, setMenuLeadId] = useState<string | null>(null);
-  const [toolsOpen, setToolsOpen] = useState(false);
-
-  const [newName, setNewName] = useState('');
-  const [newChannel, setNewChannel] = useState('whatsapp');
-  const [newSummary, setNewSummary] = useState('');
-  const [newValue, setNewValue] = useState('420');
-  const [newPhoto, setNewPhoto] = useState('');
-  const [formError, setFormError] = useState('');
 
   useShellCta({ label: t('funnel.newLead'), onClick: () => setShowNewModal(true) });
-
-  async function loadLeads(): Promise<void> {
-    const res = await apiFetch<{ leads: LeadItem[] }>('/api/leads');
-    setLeads(res.leads);
-    setLoaded(true);
-  }
-  useEffect(() => {
-    void loadLeads();
-  }, []);
-
-  useEffect(() => {
-    if (!menuLeadId && !toolsOpen) return;
-    const close = () => {
-      setMenuLeadId(null);
-      setToolsOpen(false);
-    };
-    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && close();
-    const onClick = (e: MouseEvent) => {
-      if (!(e.target instanceof Element) || !e.target.closest('.menu-wrap')) close();
-    };
-    window.addEventListener('keydown', onKey);
-    window.addEventListener('mousedown', onClick);
-    return () => {
-      window.removeEventListener('keydown', onKey);
-      window.removeEventListener('mousedown', onClick);
-    };
-  }, [menuLeadId, toolsOpen]);
 
   const humanCount = leads.filter((l) => l.needsHuman === 1).length;
   const term = query.trim().toLowerCase();
@@ -86,7 +61,7 @@ export function FunnelPage({ navigate }: { navigate: (path: string) => void }): 
   );
   const detail = leads.find((l) => l.id === detailId) ?? null;
   const replaceLead = (lead: LeadItem) =>
-    setLeads((prev) => prev.map((l) => (l.id === lead.id ? lead : l)));
+    recurso.alterar((d) => ({ leads: d.leads.map((l) => (l.id === lead.id ? lead : l)) }));
 
   async function moveLead(lead: LeadItem, stage: Stage, reason?: string): Promise<void> {
     try {
@@ -104,48 +79,32 @@ export function FunnelPage({ navigate }: { navigate: (path: string) => void }): 
         () => void patchLead(lead.id, { stage: lead.stage }).then(replaceLead),
       );
     } catch (err) {
-      notify(err instanceof Error ? err.message : t('lead.moveFailed'));
+      notify(
+        err instanceof Error ? err.message : t('lead.moveFailed'),
+        undefined,
+        undefined,
+        'erro',
+      );
     }
   }
+
+  const move = (lead: LeadItem, stage: Stage, reason?: string) =>
+    executar(lead.id, () => moveLead(lead, stage, reason));
 
   function advance(lead: LeadItem): void {
     const step = nextStep(lead.stage);
-    if (step?.kind === 'stage') void moveLead(lead, step.stage);
+    if (step?.kind === 'stage') move(lead, step.stage);
     if (step?.kind === 'schedule') setScheduleLead(lead);
   }
 
-  async function handleCreateLead(e: FormEvent): Promise<void> {
-    e.preventDefault();
-    setFormError('');
-    if (newName.trim().length < 2) {
-      setFormError(t('funnel.errName'));
-      return;
-    }
-    const cents = Math.max(0, Math.round(Number(newValue.replace(',', '.')) * 100) || 0);
-    try {
-      const res = await apiFetch<{ lead: LeadItem }>('/api/leads', {
-        method: 'POST',
-        body: JSON.stringify({
-          name: newName.trim(),
-          channel: newChannel,
-          summary: newSummary.trim(),
-          estimatedValueCents: cents,
-          photoUrl: newPhoto,
-        }),
-      });
-      setLeads((prev) => [res.lead, ...prev]);
-      setRecentLeadId(res.lead.id);
-      setNewName('');
-      setNewSummary('');
-      setNewPhoto('');
-      setShowNewModal(false);
-      setMobileStage('nova');
-      notify(`${t('funnel.created')}: ${res.lead.name}`, t('funnel.openThread'), () =>
-        navigate(`/conversas?lead=${res.lead.id}`),
-      );
-    } catch (err) {
-      setFormError(err instanceof Error ? err.message : t('common.serverError'));
-    }
+  function created(lead: LeadItem): void {
+    recurso.alterar((d) => ({ leads: [lead, ...d.leads] }));
+    setShowNewModal(false);
+    setRecentLeadId(lead.id);
+    setMobileStage('nova');
+    notify(`${t('funnel.created')}: ${lead.name}`, t('funnel.openThread'), () =>
+      navigate(`/conversas?lead=${lead.id}`),
+    );
   }
 
   const chips: Array<{ id: string; label: string; clear: () => void }> = [
@@ -166,24 +125,18 @@ export function FunnelPage({ navigate }: { navigate: (path: string) => void }): 
     <div>
       <div className="cabeca-pagina">
         <h1>{t('funnel.title')}</h1>
-        <span className="menu-wrap">
-          <button
-            type="button"
-            className="btn btn-fantasma menu-btn"
-            aria-haspopup="menu"
-            aria-expanded={toolsOpen}
-            aria-label={t('funnel.toolsMenu')}
-            onClick={() => setToolsOpen((v) => !v)}
-          >
-            <Ellipsis size={18} aria-hidden="true" />
-          </button>
-          {toolsOpen && (
-            <span className="menu-pop menu-pop-direita" role="menu">
+        <Menu
+          rotulo={t('funnel.toolsMenu')}
+          classeBotao="btn btn-contorno menu-btn"
+          botao={<Ellipsis size={18} aria-hidden="true" />}
+        >
+          {(fechar) => (
+            <>
               <button
                 type="button"
                 role="menuitem"
                 onClick={() => {
-                  setToolsOpen(false);
+                  fechar();
                   setShowReport(true);
                 }}
               >
@@ -195,9 +148,9 @@ export function FunnelPage({ navigate }: { navigate: (path: string) => void }): 
               <a role="menuitem" href="/api/export/conversations.csv" download>
                 <Download size={14} aria-hidden="true" /> {t('funnel.exportConversations')}
               </a>
-            </span>
+            </>
           )}
-        </span>
+        </Menu>
       </div>
 
       <div className="funil-topo">
@@ -266,6 +219,11 @@ export function FunnelPage({ navigate }: { navigate: (path: string) => void }): 
         </ul>
       )}
 
+      {recurso.erro && (
+        <EstadoErro texto={recurso.erro} onTentar={() => void recurso.recarregar()} />
+      )}
+      {recurso.carregando && !loaded && <Carregando />}
+
       <StageScroller label={t('funnel.stages')}>
         {STAGES.map((st) => {
           const items = filtered.filter((l) => l.stage === st);
@@ -300,107 +258,18 @@ export function FunnelPage({ navigate }: { navigate: (path: string) => void }): 
                 <span className="chip tab">{items.length}</span>
               </header>
               <div className="corpo-coluna">
-                {items.map((lead) => {
-                  const step = nextStep(lead.stage);
-                  return (
-                    <article
-                      key={lead.id}
-                      className={`painel painel-interativo cartao-lead ${recentLeadId === lead.id ? 'realce' : ''}`}
-                      data-canal={lead.channel}
-                    >
-                      <div className="cartao-topo">
-                        <button
-                          type="button"
-                          className="nome nome-com-foto cartao-abre"
-                          onClick={() => setDetailId(lead.id)}
-                        >
-                          <AvatarLead nome={lead.name} foto={lead.photoUrl} />
-                          <span className="cartao-titulo">
-                            <span className="cartao-nome">{lead.name}</span>
-                            {lead.needsHuman === 1 && (
-                              <span className="ponto-humano" aria-hidden="true" />
-                            )}
-                          </span>
-                        </button>
-                        <span className="menu-wrap">
-                          <button
-                            type="button"
-                            className="btn btn-fantasma menu-btn"
-                            aria-haspopup="menu"
-                            aria-expanded={menuLeadId === lead.id}
-                            aria-label={`${t('funnel.actions')} ${lead.name}`}
-                            onClick={() => setMenuLeadId(menuLeadId === lead.id ? null : lead.id)}
-                          >
-                            <Ellipsis size={18} aria-hidden="true" />
-                          </button>
-                          {menuLeadId === lead.id && (
-                            <span className="menu-pop" role="menu">
-                              <button
-                                type="button"
-                                role="menuitem"
-                                onClick={() => {
-                                  setMenuLeadId(null);
-                                  navigate(`/conversas?lead=${lead.id}`);
-                                }}
-                              >
-                                {t('funnel.openThread')}
-                              </button>
-                              {step && (
-                                <button
-                                  type="button"
-                                  role="menuitem"
-                                  onClick={() => {
-                                    setMenuLeadId(null);
-                                    advance(lead);
-                                  }}
-                                >
-                                  {step.kind === 'schedule'
-                                    ? t('lead.schedule')
-                                    : step.stage === 'cliente'
-                                      ? t('funnel.won')
-                                      : t('funnel.advance')}
-                                </button>
-                              )}
-                              {lead.stage === 'perdida' ? (
-                                <button
-                                  type="button"
-                                  role="menuitem"
-                                  onClick={() => {
-                                    setMenuLeadId(null);
-                                    void moveLead(lead, 'em-conversa');
-                                  }}
-                                >
-                                  {t('funnel.resume')}
-                                </button>
-                              ) : (
-                                <button
-                                  type="button"
-                                  role="menuitem"
-                                  className="danger"
-                                  onClick={() => {
-                                    setMenuLeadId(null);
-                                    setLostLead(lead);
-                                  }}
-                                >
-                                  {t('funnel.lost')}
-                                </button>
-                              )}
-                            </span>
-                          )}
-                        </span>
-                      </div>
-                      <div className="cartao-meta">
-                        <span className="canal">
-                          <ChannelIcon kind={lead.channel} />
-                          <span>{channelLabel(lead.channel, locale)}</span>
-                        </span>
-                        <span className="cartao-valor tab">
-                          {formatBrl(lead.estimatedValueCents)}
-                        </span>
-                      </div>
-                    </article>
-                  );
-                })}
+                {items.map((lead) => (
+                  <LeadCard
+                    key={lead.id}
+                    lead={lead}
+                    recent={recentLeadId === lead.id}
+                    onOpen={() => setDetailId(lead.id)}
+                    onThread={() => navigate(`/conversas?lead=${lead.id}`)}
+                    onAdvance={() => advance(lead)}
+                    onResume={() => move(lead, 'em-conversa')}
+                    onLost={() => setLostLead(lead)}
+                  />
+                ))}
               </div>
             </section>
           );
@@ -445,110 +314,25 @@ export function FunnelPage({ navigate }: { navigate: (path: string) => void }): 
         </div>
       )}
 
-      <Modal
-        open={showNewModal}
-        title={t('funnel.modalNew')}
-        onClose={() => setShowNewModal(false)}
-      >
-        <form onSubmit={(e) => void handleCreateLead(e)} noValidate>
-          <div className="campo">
-            <label htmlFor="novo-lead-nome">{t('funnel.fieldName')}</label>
-            <input
-              id="novo-lead-nome"
-              type="text"
-              value={newName}
-              onChange={(e) => setNewName(e.target.value)}
-              placeholder={t('funnel.fieldNamePh')}
-              required
-            />
-          </div>
-          <div className="campo">
-            <label>{t('funnel.fieldPhoto')}</label>
-            <FotoCampo
-              label={t('funnel.fieldPhotoLabel')}
-              value={newPhoto}
-              nome={newName}
-              onChange={setNewPhoto}
-            />
-          </div>
-          <div className="campo">
-            <label htmlFor="novo-lead-canal">{t('funnel.fieldChannel')}</label>
-            <Seletor
-              id="novo-lead-canal"
-              label={t('funnel.fieldChannel')}
-              value={newChannel}
-              options={[
-                { value: 'whatsapp', label: t('channel.whatsapp') },
-                { value: 'widget', label: t('channel.widgetFull') },
-                { value: 'instagram', label: t('channel.instagram') },
-                { value: 'telegram', label: t('channel.telegram') },
-                { value: 'voz', label: t('channel.vozFull') },
-              ]}
-              onChange={setNewChannel}
-            />
-          </div>
-          <div className="campo">
-            <label htmlFor="novo-lead-valor">{t('funnel.fieldValue')}</label>
-            <input
-              id="novo-lead-valor"
-              type="text"
-              inputMode="decimal"
-              value={newValue}
-              onChange={(e) => setNewValue(e.target.value)}
-            />
-          </div>
-          <div className="campo">
-            <label htmlFor="novo-lead-resumo">{t('funnel.fieldSummary')}</label>
-            <input
-              id="novo-lead-resumo"
-              type="text"
-              value={newSummary}
-              onChange={(e) => setNewSummary(e.target.value)}
-              placeholder={t('funnel.fieldSummaryPh')}
-            />
-          </div>
-          {formError && (
-            <div className="erro-campo" role="alert">
-              {formError}
-            </div>
-          )}
-          <div className="dialog-acoes">
-            <button
-              type="button"
-              className="btn btn-fantasma"
-              onClick={() => setShowNewModal(false)}
-            >
-              {t('common.cancel')}
-            </button>
-            <button type="submit" className="btn btn-primario">
-              {t('funnel.submitNew')}
-            </button>
-          </div>
-        </form>
-      </Modal>
+      <LeadModal open={showNewModal} onClose={() => setShowNewModal(false)} onSaved={created} />
 
       {detail && (
-        <div
-          className="drawer-backdrop"
-          onClick={(e) => e.target === e.currentTarget && setDetailId(null)}
-        >
-          <aside className="drawer" role="dialog" aria-modal="true" aria-label={detail.name}>
-            <LeadPanel
-              lead={detail}
-              onChange={replaceLead}
-              notify={notify}
-              onClose={() => setDetailId(null)}
-              onOpenThread={() => navigate(`/conversas?lead=${detail.id}`)}
-            />
-          </aside>
-        </div>
+        <Gaveta title={detail.name} onClose={() => setDetailId(null)}>
+          <LeadPanel
+            lead={detail}
+            onChange={replaceLead}
+            notify={notify}
+            onClose={() => setDetailId(null)}
+            onOpenThread={() => navigate(`/conversas?lead=${detail.id}`)}
+          />
+        </Gaveta>
       )}
 
       <LostReasonModal
         leadName={lostLead?.name ?? null}
         onCancel={() => setLostLead(null)}
         onConfirm={(reason) => {
-          if (lostLead) void moveLead(lostLead, 'perdida', reason);
+          if (lostLead) move(lostLead, 'perdida', reason);
           setLostLead(null);
         }}
       />
@@ -564,11 +348,10 @@ export function FunnelPage({ navigate }: { navigate: (path: string) => void }): 
             t('funnel.openThread'),
             () => navigate(`/conversas?lead=${apt.leadId}`),
           );
-          void loadLeads();
+          void recurso.recarregar();
         }}
       />
       <ReportModal open={showReport} onClose={() => setShowReport(false)} />
-      {toast}
     </div>
   );
 }

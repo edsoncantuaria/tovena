@@ -39,9 +39,6 @@ export const auth = defineMessages({
     'auth.enter': 'Entrar',
     'auth.remembered': 'Lembrou a senha?',
     'auth.back': 'Voltar ao início',
-    'auth.panel1': 'Cada conversa chega com canal de origem e etapa no funil.',
-    'auth.panel2': 'Preço só sai com fonte citada; sem fonte, passa para a equipe.',
-    'auth.panel3': 'Horário marcado sem conflito, com cobrança confirmada pelo provedor.',
   },
   en: {
     'auth.title.login': 'Sign in to the dashboard',
@@ -80,9 +77,6 @@ export const auth = defineMessages({
     'auth.enter': 'Sign in',
     'auth.remembered': 'Remembered the password?',
     'auth.back': 'Back to the start',
-    'auth.panel1': 'Every conversation arrives with its source channel and funnel stage.',
-    'auth.panel2': 'A price only goes out with a cited source; without one, it goes to the team.',
-    'auth.panel3': 'Appointments booked without conflicts, with billing confirmed by the provider.',
   },
   es: {
     'auth.title.login': 'Entrar al panel',
@@ -122,8 +116,5 @@ export const auth = defineMessages({
     'auth.enter': 'Entrar',
     'auth.remembered': '¿Recordó la contraseña?',
     'auth.back': 'Volver al inicio',
-    'auth.panel1': 'Cada conversación llega con su canal de origen y etapa en el embudo.',
-    'auth.panel2': 'Un precio solo sale con fuente citada; sin fuente, pasa al equipo.',
-    'auth.panel3': 'Horarios agendados sin conflicto, con cobro confirmado por el proveedor.',
   },
 });

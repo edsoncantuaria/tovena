@@ -8,6 +8,7 @@ import { requireAuth, type AppVariables } from '../auth/middleware.js';
 import { newId } from '../lib/crypto.js';
 import { createLeadSchema, updateLeadSchema } from '../lib/validation.js';
 import { extractDocumentFromText } from '../extraction/extract.js';
+import { isAcceptableContact } from '../lib/phone.js';
 
 export const leadsRoutes = new Hono<{ Bindings: Env; Variables: AppVariables }>();
 
@@ -30,6 +31,7 @@ leadsRoutes.get('/', async (c) => {
     if (!q) return true;
     return (
       row.name.toLowerCase().includes(q) ||
+      row.contact.toLowerCase().includes(q) ||
       row.channel.toLowerCase().includes(q) ||
       row.summary.toLowerCase().includes(q) ||
       row.origin.toLowerCase().includes(q) ||
@@ -103,6 +105,14 @@ leadsRoutes.patch('/:id', async (c) => {
   if (!existing) return c.json({ error: 'Lead não encontrado.' }, 404);
 
   const updates: Partial<typeof leads.$inferInsert> = {};
+  if (parsed.data.name !== undefined) updates.name = parsed.data.name;
+  const { contact } = parsed.data;
+  if (contact !== undefined && contact !== existing.contact) {
+    if (!isAcceptableContact(contact)) {
+      return c.json({ error: 'Telefone inválido. Use DDD + número.' }, 400);
+    }
+    updates.contact = contact;
+  }
   if (parsed.data.stage !== undefined) {
     updates.stage = parsed.data.stage;
     updates.lostReason = parsed.data.stage === 'perdida' ? (parsed.data.lostReason ?? '') : '';
@@ -115,10 +125,12 @@ leadsRoutes.patch('/:id', async (c) => {
     updates.estimatedValueCents = parsed.data.estimatedValueCents;
   if (parsed.data.photoUrl !== undefined) updates.photoUrl = parsed.data.photoUrl;
 
-  await db
-    .update(leads)
-    .set(updates)
-    .where(and(eq(leads.id, leadId), eq(leads.tenantId, session.tenantId)));
+  if (Object.keys(updates).length > 0) {
+    await db
+      .update(leads)
+      .set(updates)
+      .where(and(eq(leads.id, leadId), eq(leads.tenantId, session.tenantId)));
+  }
   const updated = await db.select().from(leads).where(eq(leads.id, leadId)).get();
   return c.json({ lead: updated });
 });

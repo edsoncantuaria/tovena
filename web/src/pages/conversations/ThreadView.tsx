@@ -5,6 +5,7 @@ import { ChannelIcon, SendIcon } from '../../components/Icons.js';
 import { channelLabel } from '../../lib/format.js';
 import type { LeadItem } from '../../lib/leads.js';
 import { useLocale, useT } from '../../i18n/messages.js';
+import { useOcupado } from '../../lib/useOcupado.js';
 import { ExtractForm, ExtractionList } from './Extractions.js';
 import { Messages } from './Messages.js';
 import { StageBar } from './StageBar.js';
@@ -30,17 +31,21 @@ export function ThreadView(props: ThreadViewProps): ReactNode {
   const [sending, setSending] = useState(false);
   const [extracting, setExtracting] = useState(false);
   const input = useRef<HTMLInputElement>(null);
+  const [ocupado, executar] = useOcupado();
 
   async function send(e: FormEvent): Promise<void> {
     e.preventDefault();
+    if (sending || !reply.trim()) return;
     setSending(true);
     if (await props.onReply(reply.trim())) setReply('');
     setSending(false);
   }
 
-  async function takeover(): Promise<void> {
-    const assuming = lead.assignedHuman !== 1;
-    if ((await props.onToggleTakeover()) && assuming) input.current?.focus();
+  function takeover(): void {
+    executar('takeover', async () => {
+      const assuming = lead.assignedHuman !== 1;
+      if ((await props.onToggleTakeover()) && assuming) input.current?.focus();
+    });
   }
 
   return (
@@ -92,7 +97,12 @@ export function ThreadView(props: ThreadViewProps): ReactNode {
             <span className="longo">{t('conv.tabTrajectory')}</span>
             <span className="curto">{t('conv.tabTrajectory')}</span>
           </button>
-          <button type="button" className="btn btn-contorno" onClick={() => void takeover()}>
+          <button
+            type="button"
+            className="btn btn-contorno"
+            disabled={Boolean(ocupado)}
+            onClick={takeover}
+          >
             {lead.assignedHuman === 1 ? (
               t('conv.returnAgent')
             ) : (

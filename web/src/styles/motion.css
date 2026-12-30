@@ -1,24 +1,85 @@
-@keyframes surge {
+/* Movimento: só opacity e transform, curva única; com redução de movimento tudo nasce no estado final. */
+@keyframes aparece {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes sobe {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+}
+@keyframes sobe-curto {
   from {
     opacity: 0;
     transform: translateY(8px);
   }
 }
-@keyframes entra-lado {
+@keyframes abre-modal {
   from {
     opacity: 0;
-    transform: translateX(24px);
+    transform: translateY(8px) scale(0.98);
   }
 }
-@keyframes preenche {
+@keyframes some-modal {
+  to {
+    opacity: 0;
+    transform: translateY(8px) scale(0.98);
+  }
+}
+@keyframes some {
+  to {
+    opacity: 0;
+  }
+}
+@keyframes folha {
   from {
-    transform: scaleX(0);
+    opacity: 0;
+    transform: translateY(16px);
   }
 }
-.surgir {
-  animation: surge var(--dur-base) var(--ease-out);
+@keyframes desce {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
 }
-.esqueleto {
-  border-radius: var(--r-painel);
-  background: var(--linha-campo);
+@keyframes mascara {
+  from {
+    transform: translateY(110%);
+  }
+}
+
+.surge {
+  opacity: 0;
+  transform: translateY(12px);
+  transition:
+    opacity 420ms var(--ease),
+    transform 420ms var(--ease);
+  transition-delay: var(--atraso, 0ms);
+}
+.surge.visto {
+  opacity: 1;
+  transform: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+  .surge {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.surgir {
+  animation: sobe-curto 140ms var(--ease);
 }

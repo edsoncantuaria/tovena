@@ -103,7 +103,6 @@ export function LeadList({ leads, selectedId, initialQuery, onSelect }: LeadList
             key={lead.id}
             type="button"
             className="item-conversa"
-            data-canal={lead.channel}
             aria-current={lead.id === selectedId ? 'true' : undefined}
             onClick={() => onSelect(lead.id)}
           >
@@ -114,7 +113,7 @@ export function LeadList({ leads, selectedId, initialQuery, onSelect }: LeadList
               </span>
               <time dateTime={lead.lastMessageAt}>{formatElapsed(lead.lastMessageAt, locale)}</time>
             </span>
-            <span className="canal">
+            <span className="canal" data-canal={lead.channel}>
               <ChannelIcon kind={lead.channel} />
               {channelLabel(lead.channel, locale)}
             </span>

@@ -1,8 +1,7 @@
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
-import '@fontsource-variable/bricolage-grotesque/wght.css';
-import '@fontsource-variable/hanken-grotesk/wght.css';
-import '@fontsource-variable/spline-sans-mono/wght.css';
+import '@fontsource-variable/plus-jakarta-sans/wght.css';
+import '@fontsource-variable/jetbrains-mono/wght.css';
 import './styles/tokens.css';
 import './styles/components.css';
 import './styles/pages.css';

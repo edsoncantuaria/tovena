@@ -11,8 +11,8 @@ export interface AppointmentItem {
   status: 'confirmed' | 'done' | 'cancelled';
 }
 
-export const listAppointments = (query = '') =>
-  apiFetch<{ appointments: AppointmentItem[] }>(`/api/appointments${query}`).then(
+export const listAppointments = (query = '', signal?: AbortSignal) =>
+  apiFetch<{ appointments: AppointmentItem[] }>(`/api/appointments${query}`, { signal }).then(
     (r) => r.appointments,
   );
 

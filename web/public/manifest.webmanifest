@@ -2,8 +2,8 @@
   "name": "Tovena — vendedor com IA multicanal",
   "short_name": "Tovena",
   "display": "browser",
-  "background_color": "#f1edf5",
-  "theme_color": "#241433",
+  "background_color": "#F6F7F9",
+  "theme_color": "#3B4BC8",
   "icons": [
     {
       "src": "favicon.svg",

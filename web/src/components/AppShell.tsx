@@ -10,6 +10,7 @@ import {
 } from 'react';
 import { Plus, Search } from 'lucide-react';
 import { AccountMenu } from './AccountMenu.js';
+import { Folha } from './Folha.js';
 import { BrandLogo, NavIcon } from './Icons.js';
 import { Seletor } from './Controles.js';
 import { opcoesIdioma } from './idiomas.js';
@@ -110,9 +111,9 @@ export function AppShell({
       <div className="app">
         <header className="barra">
           <div className="barra-dentro">
-            <a className="marca" href="/" onClick={go('/')}>
+            <a className="marca" href="/" aria-label="Tovena" onClick={go('/')}>
               <BrandLogo />
-              Tovena
+              <span className="marca-nome">Tovena</span>
             </a>
             <nav className="palavras" aria-label={t('nav.sections')}>
               <span className="grupo" role="group" aria-label={t('nav.groupOps')}>
@@ -158,7 +159,7 @@ export function AppShell({
               </div>
             </form>
             {cta && (
-              <button type="button" className="btn btn-cta cta-barra" onClick={cta.onClick}>
+              <button type="button" className="btn btn-primario cta-barra" onClick={cta.onClick}>
                 <Plus size={16} aria-hidden="true" />
                 {cta.label}
               </button>
@@ -176,14 +177,12 @@ export function AppShell({
 
         <main>{children}</main>
 
-        {moreOpen && (
-          <div className="mais-folha" role="menu" aria-label={t('nav.moreTitle')}>
-            {MORE.map((item) => link(item, 'mais-item', true))}
-            <button type="button" className="mais-item" role="menuitem" onClick={onLogout}>
-              {t('account.logout')}
-            </button>
-          </div>
-        )}
+        <Folha open={moreOpen} title={t('nav.moreTitle')} onClose={() => setMoreOpen(false)}>
+          {MORE.map((item) => link(item, 'mais-item', true))}
+          <button type="button" className="mais-item" onClick={onLogout}>
+            {t('account.logout')}
+          </button>
+        </Folha>
         <nav className="barra-baixo" aria-label={t('nav.mobile')}>
           {BOTTOM.map((item) => link(item, '', true))}
           <button

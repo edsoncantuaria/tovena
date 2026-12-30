@@ -3,6 +3,7 @@ import { defineMessages } from './define.js';
 export const integrations = defineMessages({
   'pt-BR': {
     'int.title': 'Integrações',
+    'int.tabInbound': 'Recebimento',
     'int.sub':
       'Receba leads ganhos do ecossistema por webhook assinado e devolva o status do follow-up automaticamente.',
     'int.endpointsTitle': 'Endpoints públicos do ecossistema',
@@ -92,6 +93,7 @@ export const integrations = defineMessages({
   },
   en: {
     'int.title': 'Integrations',
+    'int.tabInbound': 'Inbound',
     'int.sub':
       'Receive won leads from the ecosystem via signed webhooks and return follow-up status automatically.',
     'int.endpointsTitle': 'Public ecosystem endpoints',
@@ -181,6 +183,7 @@ export const integrations = defineMessages({
   },
   es: {
     'int.title': 'Integraciones',
+    'int.tabInbound': 'Recepción',
     'int.sub':
       'Reciba leads ganados del ecosistema mediante webhook firmado y devuelva el estado del seguimiento automáticamente.',
     'int.endpointsTitle': 'Endpoints públicos del ecosistema',

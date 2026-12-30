@@ -1,5 +1,6 @@
-import { useEffect, useRef, useState, type ReactNode } from 'react';
+import type { ReactNode } from 'react';
 import { Download, LogOut } from 'lucide-react';
+import { Menu } from './Menu.js';
 import type { SessionUser } from '../lib/api.js';
 import { useT } from '../i18n/messages.js';
 
@@ -15,6 +16,7 @@ function initials(name: string): string {
 const EXPORTS = [
   ['account.exportLeads', '/api/export/leads.csv'],
   ['account.exportConversations', '/api/export/conversations.csv'],
+  ['account.exportAppointments', '/api/export/appointments.csv'],
   ['account.exportInvoices', '/api/export/invoices.csv'],
   ['account.backup', '/api/export/backup.json'],
 ] as const;
@@ -27,57 +29,37 @@ export function AccountMenu({
   onLogout: () => void;
 }): ReactNode {
   const t = useT();
-  const [open, setOpen] = useState(false);
-  const root = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    if (!open) return;
-    const close = (e: Event) => {
-      const outside = !root.current?.contains(e.target as Node);
-      if (
-        (e instanceof KeyboardEvent && e.key === 'Escape') ||
-        (e.type === 'pointerdown' && outside)
-      ) {
-        setOpen(false);
-      }
-    };
-    window.addEventListener('keydown', close);
-    window.addEventListener('pointerdown', close);
-    return () => {
-      window.removeEventListener('keydown', close);
-      window.removeEventListener('pointerdown', close);
-    };
-  }, [open]);
-
   return (
-    <div className="conta" ref={root}>
-      <button
-        type="button"
-        className="conta-botao"
-        aria-expanded={open}
-        aria-haspopup="menu"
-        aria-label={t('account.label', { name: session.tenantName })}
-        onClick={() => setOpen((v) => !v)}
+    <div className="conta">
+      <Menu
+        rotulo={t('account.label', { name: session.tenantName })}
+        classeBotao="conta-botao"
+        botao={
+          <>
+            <span className="conta-sigla">{initials(session.tenantName)}</span>
+            <span className="nome-conta" title={session.tenantName}>
+              {session.tenantName}
+            </span>
+          </>
+        }
       >
-        <span className="conta-sigla">{initials(session.tenantName)}</span>
-        <span className="nome-conta">{session.tenantName}</span>
-      </button>
-      {open && (
-        <div className="conta-menu" role="menu" aria-label={t('account.menu')}>
-          <strong>{session.tenantName}</strong>
-          {session.isDemo && <span className="chip">{t('account.demoData')}</span>}
-          {EXPORTS.map(([key, href]) => (
-            <a key={href} role="menuitem" className="conta-item" href={href} download>
-              <Download size={15} aria-hidden="true" />
-              {t(key)}
-            </a>
-          ))}
-          <button type="button" role="menuitem" className="conta-item" onClick={onLogout}>
-            <LogOut size={15} aria-hidden="true" />
-            {t('account.logout')}
-          </button>
-        </div>
-      )}
+        {(fechar) => (
+          <>
+            <strong className="menu-titulo">{session.tenantName}</strong>
+            {session.isDemo && <span className="menu-nota">{t('account.demoData')}</span>}
+            {EXPORTS.map(([key, href]) => (
+              <a key={href} role="menuitem" href={href} download onClick={fechar}>
+                <Download size={15} aria-hidden="true" />
+                {t(key)}
+              </a>
+            ))}
+            <button type="button" role="menuitem" onClick={onLogout}>
+              <LogOut size={15} aria-hidden="true" />
+              {t('account.logout')}
+            </button>
+          </>
+        )}
+      </Menu>
     </div>
   );
 }

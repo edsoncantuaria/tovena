@@ -1,17 +1,19 @@
 import { useCallback, useEffect, useState, type ReactNode } from 'react';
-import { CalendarPlus, CircleCheck, Undo2, X } from 'lucide-react';
+import { CalendarPlus, CircleCheck, MessageCircle, Pencil, Phone, Undo2, X } from 'lucide-react';
 import { AvatarLead } from './Controles.js';
 import { ChannelIcon } from './Icons.js';
 import { Selo } from './Selo.js';
 import { AppointmentModal, type LeadOption } from './AppointmentModal.js';
 import { AppointmentRow } from './AppointmentRow.js';
 import { LostReasonModal } from './LostReasonModal.js';
+import { LeadModal } from './LeadModal.js';
+import type { Notify } from './Avisos.js';
+import { exibirContato, linksTelefone } from '../lib/mascaras.js';
+import { useOcupado } from '../lib/useOcupado.js';
 import { listAppointments, type AppointmentItem } from '../lib/appointments.js';
 import { channelLabel, formatBrl } from '../lib/format.js';
 import { fetchLead, nextStep, patchLead, type LeadItem, type Stage } from '../lib/leads.js';
 import { useLocale, useT } from '../i18n/messages.js';
-
-export type Notify = (text: string, actionLabel?: string, run?: () => void) => void;
 
 interface Props {
   lead: LeadItem;
@@ -28,6 +30,9 @@ export function LeadPanel({ lead, onChange, notify, onOpenThread, onClose }: Pro
   const [appointments, setAppointments] = useState<AppointmentItem[]>([]);
   const [scheduling, setScheduling] = useState(false);
   const [asking, setAsking] = useState(false);
+  const [editing, setEditing] = useState(false);
+  const [ocupado, executar] = useOcupado();
+  const links = linksTelefone(lead.contact);
 
   const reload = useCallback(
     () =>
@@ -63,7 +68,12 @@ export function LeadPanel({ lead, onChange, notify, onOpenThread, onClose }: Pro
         void patchLead(lead.id, { stage: before }).then(onChange);
       });
     } catch (err) {
-      notify(err instanceof Error ? err.message : t('lead.moveFailed'));
+      notify(
+        err instanceof Error ? err.message : t('lead.moveFailed'),
+        undefined,
+        undefined,
+        'erro',
+      );
     }
   }
 
@@ -104,7 +114,7 @@ export function LeadPanel({ lead, onChange, notify, onOpenThread, onClose }: Pro
         </div>
         <div>
           <dt>{t('lead.contact')}</dt>
-          <dd>{lead.contact || '—'}</dd>
+          <dd className="tab">{exibirContato(lead.contact) || '—'}</dd>
         </div>
         <div>
           <dt>{t('lead.stage')}</dt>
@@ -137,6 +147,22 @@ export function LeadPanel({ lead, onChange, notify, onOpenThread, onClose }: Pro
       </dl>
       {lead.summary && <p className="resumo">{lead.summary}</p>}
 
+      <div className="lead-atalhos">
+        <button type="button" className="btn btn-contorno" onClick={() => setEditing(true)}>
+          <Pencil size={14} aria-hidden="true" /> {t('lead.edit')}
+        </button>
+        {links && (
+          <>
+            <a className="btn btn-contorno" href={links.tel}>
+              <Phone size={14} aria-hidden="true" /> {t('lead.call')}
+            </a>
+            <a className="btn btn-contorno" href={links.whatsapp} target="_blank" rel="noreferrer">
+              <MessageCircle size={14} aria-hidden="true" /> {t('lead.whatsapp')}
+            </a>
+          </>
+        )}
+      </div>
+
       <section className="lead-agenda" aria-label={t('agenda.upcomingForLead')}>
         <h3>{t('agenda.upcomingForLead')}</h3>
         {open.length === 0 && <p className="ajuda">{t('agenda.noneForLead')}</p>}
@@ -157,7 +183,8 @@ export function LeadPanel({ lead, onChange, notify, onOpenThread, onClose }: Pro
           <button
             type="button"
             className="btn btn-contorno"
-            onClick={() => void move('em-conversa')}
+            disabled={Boolean(ocupado)}
+            onClick={() => executar('etapa', () => move('em-conversa'))}
           >
             <Undo2 size={15} aria-hidden="true" /> {t('funnel.resume')}
           </button>
@@ -172,7 +199,12 @@ export function LeadPanel({ lead, onChange, notify, onOpenThread, onClose }: Pro
           </button>
         )}
         {step?.kind === 'stage' && (
-          <button type="button" className="btn btn-contorno" onClick={() => void move(step.stage)}>
+          <button
+            type="button"
+            className="btn btn-contorno"
+            disabled={Boolean(ocupado)}
+            onClick={() => executar('etapa', () => move(step.stage))}
+          >
             {step.stage === 'cliente' ? (
               <>
                 <CircleCheck size={15} aria-hidden="true" /> {t('funnel.won')}
@@ -198,6 +230,15 @@ export function LeadPanel({ lead, onChange, notify, onOpenThread, onClose }: Pro
           setScheduling(false);
           void refresh();
           notify(t('agenda.booked', { when: apt.startsAt.slice(0, 16).replace('T', ' ') }));
+        }}
+      />
+      <LeadModal
+        open={editing}
+        lead={lead}
+        onClose={() => setEditing(false)}
+        onSaved={(updated) => {
+          setEditing(false);
+          onChange(updated);
         }}
       />
       <LostReasonModal
