@@ -109,7 +109,8 @@ test.describe('Tovena end-to-end flows and responsive layout', () => {
     await expect(page.getByRole('button', { name: 'Tentar reconectar' })).toHaveCount(0);
 
     // Billing: confirm disabled without change, monthly has no 12x, annual has 12x, checkout produces receipt
-    await page.getByRole('link', { name: 'Cobrança' }).first().click();
+    await page.getByRole('button', { name: 'Conta de Estúdio Vento' }).click();
+    await page.getByRole('menuitem', { name: 'Cobrança' }).click();
     await expect(page.getByRole('heading', { name: 'Cobrança' })).toBeVisible();
     await expect(page.getByRole('button', { name: 'Confirmar plano' })).toBeDisabled();
     await expect(page.getByText('Cartão parcelado — 2 a 12× sem juros')).toHaveCount(0);
@@ -465,10 +466,17 @@ test.describe('Tovena end-to-end flows and responsive layout', () => {
       ['/integracoes', 'Integrations'],
       ['/cobranca', 'Billing'],
     ] as const) {
-      await page.getByRole('link', { name: heading }).first().click();
+      if (path === '/cobranca') {
+        await page.getByRole('button', { name: /^Account of / }).click();
+        await page.getByRole('menuitem', { name: heading }).click();
+      } else {
+        await page.getByRole('link', { name: heading }).first().click();
+      }
       await expect(page).toHaveURL(new RegExp(path));
       await expect(page.getByRole('heading', { level: 1, name: heading })).toBeVisible();
     }
+    // billing lives in the account menu: no navigation item is marked as current
+    await expect(page.getByRole('banner').locator('nav [aria-current="page"]')).toHaveCount(0);
     // the interface text is English-only: no leftover Portuguese labels on the billing screen
     await expect(page.locator('main')).not.toContainText(
       /Trocar de plano|Faturas|Forma de pagamento/,

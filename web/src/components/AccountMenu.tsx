@@ -1,5 +1,5 @@
-import type { ReactNode } from 'react';
-import { Download, LogOut } from 'lucide-react';
+import type { MouseEvent, ReactNode } from 'react';
+import { Download, LogOut, Wallet } from 'lucide-react';
 import { Menu } from './Menu.js';
 import type { SessionUser } from '../lib/api.js';
 import { useT } from '../i18n/messages.js';
@@ -23,9 +23,13 @@ const EXPORTS = [
 
 export function AccountMenu({
   session,
+  route,
+  navigate,
   onLogout,
 }: {
   session: SessionUser;
+  route: string;
+  navigate: (path: string) => void;
   onLogout: () => void;
 }): ReactNode {
   const t = useT();
@@ -47,6 +51,19 @@ export function AccountMenu({
           <>
             <strong className="menu-titulo">{session.tenantName}</strong>
             {session.isDemo && <span className="menu-nota">{t('account.demoData')}</span>}
+            <a
+              role="menuitem"
+              href="/cobranca"
+              aria-current={route === '/cobranca' ? 'page' : undefined}
+              onClick={(e: MouseEvent) => {
+                e.preventDefault();
+                fechar();
+                navigate('/cobranca');
+              }}
+            >
+              <Wallet size={15} aria-hidden="true" />
+              {t('nav.billing')}
+            </a>
             {EXPORTS.map(([key, href]) => (
               <a key={href} role="menuitem" href={href} download onClick={fechar}>
                 <Download size={15} aria-hidden="true" />

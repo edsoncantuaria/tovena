@@ -176,6 +176,7 @@ try {
       for (const vp of WIDTHS) {
         await intPage.setViewportSize(vp);
         await intPage.goto(`${BASE}/integracoes`, { waitUntil: 'domcontentloaded' });
+        await intPage.locator('#integracoes-aba-eventos').click();
         await intPage.waitForSelector('.eco-evento-linha', { timeout: 15_000 });
         await intPage.waitForTimeout(300);
         await intPage.screenshot({ path: `capturas/integracoes-${vp.width}.png`, fullPage: true });

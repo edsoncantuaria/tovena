@@ -39,7 +39,6 @@ const SETUP: Item[] = [
   { path: '/agente', key: 'nav.agent' },
   { path: '/canais', key: 'nav.channels' },
   { path: '/integracoes', key: 'nav.integrations' },
-  { path: '/cobranca', key: 'nav.billing' },
 ];
 const BOTTOM: Item[] = [...OPERATION, SETUP[0] as Item];
 const MORE: Item[] = SETUP.slice(1);
@@ -171,7 +170,7 @@ export function AppShell({
               options={opcoesIdioma(t)}
               onChange={(v) => onLocaleChange(v as Locale)}
             />
-            <AccountMenu session={session} onLogout={onLogout} />
+            <AccountMenu session={session} route={route} navigate={navigate} onLogout={onLogout} />
           </div>
         </header>
 
