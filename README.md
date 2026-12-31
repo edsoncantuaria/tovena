@@ -118,6 +118,8 @@ cd python && uv run ruff check . && uv run pytest -q
 ```
 
 ## Configure and deploy
+
+When upgrading an existing D1 database, apply all pending migrations before deploying, including `migrations/0004_lost_reason_and_agenda_index.sql` (loss reason on leads and an index on appointments) and `migrations/0005_ecosystem.sql` (ecosystem integration settings and events).
 1. Create the D1 database (`wrangler d1 create tovena-db`), put its id in `wrangler.toml` and apply migrations with `wrangler d1 migrations apply tovena-db --remote`.
 2. Set secrets with `wrangler secret put <NAME>` (names in `.env.example`): `SESSION_SECRET`, `OPENROUTER_API_KEY` (model via `OPENROUTER_MODEL`), channel secrets and the e-mail/payment providers below. Set `APP_URL` to the public https origin and `TOVENA_ENV=production`.
 3. **E-mail (password recovery):** `SMTP_HOST`, `SMTP_PORT` (587 STARTTLS, 465 implicit TLS), `SMTP_USER`, `SMTP_PASS`, `SMTP_FROM`; or `MAILER_WEBHOOK_URL` (+ `MAILER_WEBHOOK_SECRET`). Without either, recovery fails visibly (HTTP 503).

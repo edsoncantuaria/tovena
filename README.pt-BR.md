@@ -118,6 +118,8 @@ cd python && uv run ruff check . && uv run pytest -q
 ```
 
 ## Configurar e publicar
+
+Ao atualizar um banco D1 existente, aplique todas as migrações pendentes antes do deploy, incluindo `migrations/0004_lost_reason_and_agenda_index.sql` (motivo de perda nos leads e índice nos agendamentos) e `migrations/0005_ecosystem.sql` (configurações e eventos das integrações do ecossistema).
 1. Crie o D1 (`wrangler d1 create tovena-db`), coloque o id em `wrangler.toml` e aplique as migrações com `wrangler d1 migrations apply tovena-db --remote`.
 2. Defina os segredos com `wrangler secret put <NOME>` (nomes em `.env.example`): `SESSION_SECRET`, `OPENROUTER_API_KEY` (modelo em `OPENROUTER_MODEL`), segredos dos canais e dos provedores de e-mail/pagamento. Defina `APP_URL` com a origem https pública e `TOVENA_ENV=production`.
 3. **E-mail (recuperação de senha):** `SMTP_HOST`, `SMTP_PORT` (587 STARTTLS, 465 TLS implícito), `SMTP_USER`, `SMTP_PASS`, `SMTP_FROM`; ou `MAILER_WEBHOOK_URL` (+ `MAILER_WEBHOOK_SECRET`). Sem nenhum dos dois, a recuperação falha de forma visível (HTTP 503).
